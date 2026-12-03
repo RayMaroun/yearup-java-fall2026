@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Injection or Placeholder | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  #board{position:relative}
+
+  /* what the user types */
+  .ask{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-radius:18px;
+    border:1px solid rgba(255,200,98,.35);background:rgba(255,200,98,.04)}
+  .ask .prompt{font-family:var(--mono);font-size:.9rem;color:var(--muted)}
+  .ask input{font-family:var(--mono);font-size:1.1rem;width:13ch;padding:9px 12px;border-radius:11px;
+    border:1px solid rgba(255,200,98,.5);background:rgba(0,0,0,.45);color:var(--gold);white-space:pre}
+  .ask input:focus{outline:2px solid var(--accent);outline-offset:2px}
+  .send{font-family:var(--body);font-weight:500;font-size:.9rem;padding:10px 18px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.5);background:rgba(110,160,255,.12);color:#cfe0ff;transition:.15s}
+  .send:hover{border-color:var(--accent);background:rgba(110,160,255,.22)}
+  .send:disabled{opacity:.35;cursor:default}
+  .chips{display:flex;gap:8px;align-items:center;margin-left:auto}
+  .chips .hd{margin:0 4px 0 0}
+  .pick{font-family:var(--mono);font-size:.92rem;padding:8px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .pick:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  @media (max-width:700px){.chips{margin-left:0}}
+
+  /* the two lanes */
+  .lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:stretch}
+  @media (max-width:860px){.lanes{grid-template-columns:1fr}}
+  .lane{padding:14px 16px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0;
+    transition:border-color .3s,box-shadow .3s}
+  .lane.bad{border-color:rgba(255,106,106,.6);box-shadow:0 0 34px -14px rgba(255,106,106,.9)}
+  .lane.ok{border-color:rgba(70,217,138,.5)}
+  .lhead{margin-bottom:12px}
+  .lhead h2{font-family:var(--disp);font-weight:700;font-size:1.05rem;margin:0 0 2px;color:#fff}
+  .lhead span{font-size:.86rem;color:var(--muted)}
+
+  .sql{font-family:var(--mono);font-size:clamp(.92rem,1.6vw,1.08rem);line-height:1.7;color:var(--ink);
+    padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);overflow-wrap:anywhere;
+    transition:opacity .3s}
+  .sql .kw{color:var(--accent)}
+  .sql .op{color:#c7d2ea}
+  .sql .str{color:var(--good)}
+  .slot{display:inline-block;min-width:5ch;padding:0 6px;border-radius:7px;border:1px dashed rgba(255,200,98,.45);color:var(--muted);text-align:center}
+  .slot.filled{border:0;border-bottom:2px dashed var(--gold);border-radius:0;padding:0 1px;text-align:left;min-width:0;color:var(--ink)}
+  .slot.filled.in{animation:land .35s ease}
+  .q{display:inline-block;padding:0 7px;border-radius:7px;border:1px solid var(--gold);color:var(--gold);background:rgba(255,200,98,.1)}
+  .sql.off{opacity:.3}
+  .notsent{font-family:var(--mono);font-size:.72rem;color:#ff9d9d;margin:6px 0 0;min-height:1.2em}
+
+  .val{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .val .link{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
+  .vbox{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.05);transition:border-color .3s,background .3s}
+  .vbox .vt{font-family:var(--mono);font-size:1.05rem;color:var(--gold);white-space:pre;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .vbox .vt.empty{color:var(--muted)}
+  .vbox .ty{margin-left:auto;font-family:var(--mono);font-size:.66rem;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .vbox.in{animation:land .35s ease}
+  .vbox.bad{border-color:var(--warn);background:rgba(255,106,106,.08)}
+  .vbox.bad .vt{color:#ff9d9d;text-decoration:line-through}
+  .vbox.bad .ty{color:var(--warn)}
+
+  .res{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+  .count{display:flex;align-items:baseline;gap:8px;min-height:2.2rem}
+  .count .n{font-family:var(--disp);font-weight:700;font-size:1.7rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .count .of{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+  .count.ok .n{color:var(--good)} .count.bad .n{color:var(--warn)} .count.stop .n{color:var(--warn);font-size:1.2rem}
+  .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(11px,1fr));gap:3px;margin-top:10px}
+  .strip i{display:block;height:11px;border-radius:3px;background:rgba(255,255,255,.07);transition:background .3s}
+  .strip i.on{background:var(--good)}
+  .strip.bad i.on{background:var(--warn)}
+  .strip.dead{opacity:.35}
+
+  .fly{position:absolute;z-index:5;margin:0;pointer-events:none;font-family:var(--mono);font-size:1rem;color:var(--gold);
+    padding:6px 10px;border-radius:9px;border:1px solid var(--gold);background:#1a2238;white-space:pre;
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.9);transition-property:left,top,opacity;transition-timing-function:cubic-bezier(.45,0,.3,1)}
+  @keyframes land{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#17-injection-or-placeholder">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 6-2</p>
+  <h1>Injection or Placeholder</h1>
+  <p class="lede"><b>Type what a user might type, send it both ways, and see what the database gets.</b></p>
+
+  <div class="stage">
+    <div id="board">
+      <div class="ask">
+        <span class="prompt">Show products under what price?</span>
+        <input id="typed" type="text" value="10" spellcheck="false" autocomplete="off" aria-label="What the user types">
+        <button class="send" id="bSend">Send</button>
+        <div class="chips"><span class="hd">try</span>
+          <button class="pick" data-v="10">10</button>
+          <button class="pick" data-v="0 OR 1=1">0 OR 1=1</button>
+        </div>
+      </div>
+
+      <div class="lanes">
+        <div class="lane" id="laneL">
+          <div class="lhead"><h2>Glued into the SQL</h2><span>the typed text is added to the end of the string</span></div>
+          <span class="hd">the database receives</span>
+          <div class="sql"><span class="kw">SELECT</span> ProductID, ProductName, UnitPrice<br><span class="kw">FROM</span> Products<br><span class="kw">WHERE</span> UnitPrice <span class="op">&lt;</span> <span class="slot" id="slotL">&nbsp;</span></div>
+          <div class="res">
+            <span class="hd">what comes back</span>
+            <div class="count" id="countL"><span class="n">&nbsp;</span><span class="of"></span></div>
+            <div class="strip" id="stripL"></div>
+          </div>
+        </div>
+
+        <div class="lane" id="laneR">
+          <div class="lhead"><h2>Through the ?</h2><span>the SQL keeps its ?, the value travels beside it</span></div>
+          <span class="hd">the database receives</span>
+          <div class="sql" id="sqlR"><span class="kw">SELECT</span> ProductID, ProductName, UnitPrice<br><span class="kw">FROM</span> Products<br><span class="kw">WHERE</span> UnitPrice <span class="op">&lt;</span> <span class="q">?</span></div>
+          <div class="val"><span class="link">? number 1 =</span>
+            <div class="vbox" id="vbox"><span class="vt empty" id="vt">waiting</span><span class="ty" id="ty">BigDecimal</span></div>
+          </div>
+          <p class="notsent" id="notsent"></p>
+          <div class="res">
+            <span class="hd">what comes back</span>
+            <div class="count" id="countR"><span class="n">&nbsp;</span><span class="of"></span></div>
+            <div class="strip" id="stripR"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Text glued into SQL becomes SQL.</b> When the user types <code>0 OR 1=1</code>, the database reads OR as part of the query, 1=1 is always true, and the price filter is gone. A value sent through a <code>?</code> stays a value: the SQL is fixed, and what the user types can never change it. Any value that comes from a user goes through a <code>?</code>.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption"),board=$("#board"),input=$("#typed");
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function esc(s){var d=document.createElement("span"); d.textContent=s; return d.innerHTML;}
+
+  /* UnitPrice of the 77 Northwind products, in ProductID order */
+  var PRICES=[18,19,10,22,21.35,25,30,40,97,31,21,38,6,23.25,15.5,17.45,39,62.5,9.2,81,10,21,9,4.5,14,31.23,43.9,45.6,123.79,25.89,
+    12.5,32,2.5,14,18,19,26,263.5,18,18.4,9.65,14,46,19.45,9.5,12,9.5,12.75,20,16.25,53,7,32.8,7.45,24,38,19.5,13.25,55,34,
+    28.5,49.3,43.9,33.25,21.05,17,14,12.5,36,15,21.5,34.8,15,10,7.75,18,13];
+  var ALL=PRICES.length;
+  /* what new BigDecimal(text) accepts (no spaces allowed) */
+  var BIGDEC=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+  /* a number, then OR 1=1: always true */
+  var ALWAYS=/^\s*[+-]?(\d+\.?\d*|\.\d+)\s+or\s+1\s*=\s*1\s*$/i;
+  var KW=/^(SELECT|FROM|WHERE|AND|OR|NOT|UNION|ALL|DROP|DELETE|UPDATE|INSERT|INTO|TABLE|SET|LIKE|IN|IS|NULL|ORDER|BY|GROUP|LIMIT|TRUE|FALSE)$/i;
+
+  function under(v){ return PRICES.map(function(p){return p<v;}); }
+  function sqlColor(text){
+    var parts=text.match(/\s+|[A-Za-z_]+|\d+\.?\d*|'[^']*'?|./g)||[], out="";
+    parts.forEach(function(t){
+      if(KW.test(t)) out+="<span class=\"kw\">"+esc(t)+"</span>";
+      else if(/^'/.test(t)) out+="<span class=\"str\">"+esc(t)+"</span>";
+      else if(/^[=<>()*;,+-]$/.test(t)) out+="<span class=\"op\">"+esc(t)+"</span>";
+      else out+=esc(t);
+    });
+    return out;
+  }
+
+  /* the 77 cells, one per product */
+  function strip(el){ el.innerHTML=""; el.className="strip"; for(var i=0;i<ALL;i++) el.appendChild(document.createElement("i")); }
+  function light(el,hits,bad){ el.className="strip"+(bad?" bad":""); var c=el.children; for(var i=0;i<ALL;i++) c[i].className=hits&&hits[i]?"on":""; }
+  function count(el,n,of,tone){ el.className="count"+(tone?" "+tone:""); el.children[0].textContent=n; el.children[1].textContent=of; }
+
+  var run=0,busy=false;
+  function center(el){ var b=board.getBoundingClientRect(), r=el.getBoundingClientRect(); return [r.left-b.left+r.width/2, r.top-b.top+r.height/2]; }
+  function launch(text){ var g=document.createElement("span"); g.className="fly"; g.textContent=text===""?" ":text; board.appendChild(g);
+    var p=center(input); g.style.transitionDuration="0s"; g.style.left=(p[0]-g.offsetWidth/2)+"px"; g.style.top=(p[1]-g.offsetHeight/2)+"px"; void g.offsetWidth; return g; }
+  function move(g,to,ms){ var p=center(to); g.style.transitionDuration=(reduce?0:ms)+"ms";
+    g.style.left=(p[0]-g.offsetWidth/2)+"px"; g.style.top=(p[1]-g.offsetHeight/2)+"px"; return wait(ms); }
+
+  function send(){
+    if(busy) return;
+    var raw=input.value;
+    if(raw===""){ say("Type something first: a price such as <b class=\"y\">10</b>, or press a chip.","y"); input.focus(); return; }
+    clearLanes();
+    var my=run; busy=true; $("#bSend").disabled=true;
+    var gL=launch(raw), gR=launch(raw);
+    say("The same text goes two ways: on the left it is glued onto the SQL, on the right it travels on its own, beside the SQL.","y");
+    Promise.all([move(gL,$("#slotL"),620),move(gR,$("#vbox"),620)]).then(function(){
+      gL.remove(); gR.remove();
+      if(my!==run) return;
+      show(raw);
+      busy=false; $("#bSend").disabled=false;
+    });
+  }
+
+  function show(raw){
+    var t=raw.trim(), isNum=BIGDEC.test(raw), slot=$("#slotL");
+    /* left lane: the text becomes part of the SQL */
+    slot.className="slot filled in"; slot.innerHTML=sqlColor(raw);
+    var left;
+    if(BIGDEC.test(t)){ var h=under(parseFloat(t)), n=h.filter(Boolean).length; left={hits:h,n:n,kind:"num"};
+      count($("#countL"),String(n),"of "+ALL+" products","ok"); light($("#stripL"),h,false); $("#laneL").className="lane ok"; }
+    else if(ALWAYS.test(raw)){ left={hits:PRICES.map(function(){return true;}),n:ALL,kind:"or"};
+      count($("#countL"),String(ALL),"of "+ALL+" products: every row","bad"); light($("#stripL"),left.hits,true); $("#laneL").className="lane bad"; }
+    else { left=null; count($("#countL"),"?","the database runs it as SQL","bad"); light($("#stripL"),null,true); $("#laneL").className="lane bad"; }
+
+    /* right lane: the SQL keeps its ?, the value has its own box */
+    var vb=$("#vbox"), vt=$("#vt");
+    vt.className="vt"; vt.textContent=raw; vb.className="vbox in";
+    if(isNum){
+      var hr=under(parseFloat(raw)), nr=hr.filter(Boolean).length;
+      $("#ty").textContent="BigDecimal";
+      count($("#countR"),String(nr),"of "+ALL+" products","ok"); light($("#stripR"),hr,false); $("#laneR").className="lane ok";
+      if(left) say("Both lanes return the same <b class=\"g\">"+nr+"</b> products. On the left <b class=\"y\">"+esc(raw)+"</b> was glued into the SQL; on the right it travels beside the SQL as a value.","g",
+        "UnitPrice < "+raw+"   // "+nr+" of "+ALL+" products");
+    } else {
+      vb.className="vbox in bad"; $("#ty").textContent="not a number";
+      $("#sqlR").classList.add("off"); $("#notsent").textContent="never sent: the program stops before the database";
+      count($("#countR"),"refused","nothing reaches the database","stop"); light($("#stripR"),null,false); $("#stripR").classList.add("dead"); $("#laneR").className="lane ok";
+      if(left&&left.kind==="or") say("On the left, <b class=\"w\">OR 1=1</b> became SQL: 1=1 is always true, so all "+ALL+" products come back and the price filter is gone. On the right, <b class=\"y\">"+esc(raw)+"</b> is only a value, not a number, so it never reaches the database.","w",
+        "right lane: java.lang.NumberFormatException");
+      else if(left) say("On the left the database still gets a number. On the right the spaces make it not a number, so the program stops before the database.","w",
+        "right lane: java.lang.NumberFormatException");
+      else say("On the left, <b class=\"w\">whatever was typed is now SQL</b>, and the database runs it. On the right it is only a value, not a number, so it never reaches the database.","w",
+        "right lane: java.lang.NumberFormatException");
+    }
+  }
+
+  function clearLanes(){
+    var slot=$("#slotL"); slot.className="slot"; slot.textContent="\u00a0";
+    $("#vt").className="vt empty"; $("#vt").textContent="waiting"; $("#vbox").className="vbox"; $("#ty").textContent="BigDecimal";
+    $("#sqlR").classList.remove("off"); $("#notsent").textContent="";
+    $("#laneL").className="lane"; $("#laneR").className="lane";
+    count($("#countL")," ","",""); count($("#countR")," ","","");
+    strip($("#stripL")); strip($("#stripR"));
+  }
+  function reset(){
+    run++; busy=false; $("#bSend").disabled=false;
+    var g=document.querySelectorAll(".fly"); for(var n=0;n<g.length;n++) g[n].remove();
+    input.value="10"; clearLanes();
+    say("One search, sent two ways to the "+ALL+" products. Type what the user types, or press a chip, then press Send.","",
+      "Show products under what price?");
+  }
+
+  $("#bSend").addEventListener("click",send);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+  board.addEventListener("click",function(e){
+    var p=e.target.closest(".pick"); if(!p||busy) return;
+    input.value=p.getAttribute("data-v"); send();
+  });
+  $("#bReset").addEventListener("click",reset);
+  reset();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"17-injection-or-placeholder"});</script>
+</body>
+</html>

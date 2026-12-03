@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NorthwindTraders | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- companion: everything visible, a checklist you tick ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:1fr}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.78rem;line-height:1.65;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre;overflow-x:auto;max-width:100%}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  .grp{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);margin:10px 0 0}
+  .grp:first-child{margin-top:0}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#northwind-traders">&#8592; Week 9 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 6-4 &middot; Exercise 1</p>
+  <h1>NorthwindTraders</h1>
+  <p class="lede"><b>Your first Java program that reads a real database: a home screen, the products, the customers.</b></p>
+
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>One project, <b>northwind-traders</b>. When it starts it connects to the Northwind database on your own computer and shows a home screen: <b>1</b> lists every product, <b>2</b> lists every customer by country, <b>0</b> exits. The home screen comes back after each list.</p>
+          <p class="no">It only reads. No adding, changing or deleting rows, no searching. Every connection, statement and result set it opens is closed again by try-with-resources.</p>
+        </div>
+
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 8 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">What a finished run looks like</p>
+          <div class="console"><div class="cl">run (one possible)</div>1) Display all products
+2) Display all customers
+0) Exit
+Choose: 1
+ID  Name                          Price   Stock
+1   Chai                          18.00   39
+2   Chang                         19.00   17
+3   Aniseed Syrup                 10.00   13
+<span class="mu">...</span>
+Choose: 2
+Patricio Simpson | Cactus Comidas para llevar | Buenos Aires | Argentina | (1) 135-5555
+<span class="mu">...</span>
+Roland Mendel | Ernst Handel | Graz | Austria | 7675-3425
+<span class="mu">...</span>
+Choose: 0</div>
+          <p class="note">Yours will differ: your layout and wording. The rows come from Northwind, so the values match.</p>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>Communications link failure.</b> MySQL is not running, or the URL has a typo. If Workbench cannot connect either, start MySQL first.</li>
+            <li><b>Access denied for user 'root'@'localhost'.</b> The password in your code is not your MySQL password.</li>
+            <li><b>BasicDataSource is red, or No suitable driver.</b> The dependencies are not loaded: reload Maven.</li>
+            <li><b>Column 'X' not found.</b> The name you read must match Northwind's column exactly. Check it in Workbench.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links">
+            <a href="../visuals/16-the-jdbc-pipeline.html">The JDBC pipeline</a>
+            <a href="../visuals/17-injection-or-placeholder.html">Injection or placeholder</a>
+            <a href="../visuals/18-the-dao-and-jpa.html">The DAO, and JPA</a>
+            <a href="../reference/cheat-sheet.html">Week 9 cheat sheet</a>
+            <a href="../reference/common-errors.html">Common errors</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Borrow, use, close.</b> Each list borrows a connection from the pool, runs one query, walks the rows, and try-with-resources hands everything back, even when something fails.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w9-northwind-traders";
+
+  var STEPS=[
+ {
+  "t": "Create the project <code>northwind-traders</code> in <code>workbook-7</code>, with Git.",
+  "d": "File > New > Project, name <b>northwind-traders</b>, Location Desktop > pluralsight > java-development > <b>workbook-7</b>. Java, Maven, JDK 17, GroupId <b>com.pluralsight</b>, tick <b>Create Git repository</b>. Then Git > GitHub > <b>Share Project on GitHub</b>.",
+  "ok": "Main shows a green run arrow and the repository is on github.com"
+ },
+ {
+  "t": "Add the two dependencies from this module to <code>pom.xml</code> and reload Maven.",
+  "d": "The MySQL driver <b>mysql-connector-j</b> and the connection pool <b>commons-dbcp2</b>, copied from the workbook page \"Two Libraries in pom.xml\" into a <b>dependencies</b> block. Then the small Maven reload icon that appears in the editor, or the Maven panel > <b>Reload All Maven Projects</b>.",
+  "ok": "BasicDataSource is no longer red when you use it"
+ },
+ {
+  "t": "Connect to <code>jdbc:mysql://localhost:3306/northwind</code>.",
+  "d": "Build one <b>BasicDataSource</b> when the program starts, with that URL, the user <b>root</b> and <b>your own</b> MySQL password. Every list borrows its connection from this one pool.",
+  "ok": "the program runs without Communications link failure or Access denied"
+ },
+ {
+  "t": "Build the home screen: 1) Display all products, 2) Display all customers, 0) Exit.",
+  "d": "It shows the three options, reads the choice and keeps coming back until the user chooses 0. A choice that is not 0, 1 or 2 gets a short message, then the home screen again.",
+  "ok": "1 and 2 can be chosen as often as you like, 0 ends the program"
+ },
+ {
+  "t": "Option 1: every product with its id, name, unit price and units in stock.",
+  "d": "The columns are <b>ProductID</b>, <b>ProductName</b>, <b>UnitPrice</b> and <b>UnitsInStock</b> in the <b>products</b> table. Line them up so they read like a table. The price is money: read it as a BigDecimal.",
+  "ok": "Northwind's 77 products appear, Chai first"
+ },
+ {
+  "t": "Option 2: every customer's contact name, company name, city, country and phone, ordered by country.",
+  "d": "The columns are <b>ContactName</b>, <b>CompanyName</b>, <b>City</b>, <b>Country</b> and <b>Phone</b> in the <b>customers</b> table. Let the database do the ordering.",
+  "ok": "the countries come in alphabetical order: Argentina first, after any customer whose country is empty"
+ },
+ {
+  "t": "Use try-with-resources for everything you open.",
+  "d": "The <b>Connection</b>, the <b>PreparedStatement</b> and the <b>ResultSet</b> each sit in the parentheses of a try. Look back at the workbook page \"try-with-resources: Closing Things Automatically\".",
+  "ok": "there is no close() call anywhere in your code"
+ },
+ {
+  "t": "Commit and push.",
+  "d": "Git > Commit, a short message that says what changed, then <b>Commit and Push</b>.",
+  "ok": "github.com shows your pom.xml and your Java files"
+ }
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    stepsEl.innerHTML=STEPS.map(function(s,i){
+      return (s.g?'<p class="grp">'+s.g+'</p>':'')+
+        '<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick">✓</span><span class="num">'+(i+1)+'</span><span class="txt">'+s.t+'</span><span class="more">how</span></div>'+
+        '<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    }).join("");
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest("a")) return;
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(e.target.closest(".hd")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"exercises",current:"northwind-traders"});</script>
+</body>
+</html>

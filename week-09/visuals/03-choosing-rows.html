@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choosing Rows: WHERE | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .zone{padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+
+  /* the statement, big, with the WHERE built from chips */
+  .sql{font-family:var(--mono);font-size:clamp(1rem,2.1vw,1.32rem);line-height:1.9;color:#bcd0ff}
+  .sql .kw{color:#c7a8ff}
+  .sql .wl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .cond,.op{font-family:var(--mono);font-size:inherit;padding:2px 12px;border-radius:11px;cursor:pointer;transition:.2s;line-height:1.5}
+  .cond{border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.12);color:#fff}
+  .cond:hover{border-color:var(--accent);background:rgba(110,160,255,.22)}
+  .cond.off{border-style:dashed;border-color:var(--line);background:transparent;color:rgba(132,150,182,.55);text-decoration:line-through}
+  .op{border:1px solid rgba(199,168,255,.55);background:rgba(139,123,255,.14);color:#c7a8ff;min-width:4.2em}
+  .op:hover{border-color:var(--accent2);background:rgba(139,123,255,.26)}
+  .op:disabled{opacity:.3;cursor:default}
+  .sql .semi{color:#bcd0ff}
+  .sql .wl.nowhere .kw{opacity:.35}
+
+  /* the table, checked one row at a time */
+  .tblzone{margin-top:12px}
+  .tscroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.92rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-weight:500;font-size:.72rem;letter-spacing:.08em;color:var(--muted);padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;transition:opacity .35s,background .3s,color .3s}
+  tbody tr{transition:opacity .35s,background .3s}
+  td.tested{color:#fff}
+  td.ct{color:var(--good)} td.cf{color:#ff9d9d}
+  tr.cur td{background:rgba(255,200,98,.1)}
+  tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  tr.keep td{background:rgba(70,217,138,.07)}
+  tr.keep td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+  tr.out{opacity:.22}
+  td.ev{font-size:.8rem;color:var(--muted);min-width:15em}
+  td.ev b{font-weight:500} td.ev b.t{color:var(--good)} td.ev b.f{color:#ff9d9d}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+  .step{font-family:var(--mono);font-size:.84rem;padding:10px 14px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .step:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .step:disabled{opacity:.4;cursor:default;border-color:var(--line);background:transparent}
+  .count{margin-left:auto;font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .count b{font-family:var(--disp);font-weight:700;font-size:1.3rem;color:var(--good);margin-right:4px}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.count{margin-left:0;width:100%}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#03-choosing-rows">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 2-1 &middot; WHERE Clause</p>
+  <h1>Choosing Rows: WHERE</h1>
+  <p class="lede"><b>Build the WHERE, then check the rows one at a time. Which ones stay?</b></p>
+
+  <div class="stage">
+    <div id="board">
+      <div class="zone">
+        <p class="hd">the statement &middot; tap a condition to switch it off or on, tap AND to make it OR</p>
+        <div class="sql">
+          <div><span class="kw">SELECT</span> film_id, title, rating, length</div>
+          <div><span class="kw">FROM</span> film</div>
+          <div class="wl" id="wl">
+            <span class="kw">WHERE</span>
+            <button class="cond" id="c0">rating = 'G'</button>
+            <button class="op" id="op">AND</button>
+            <button class="cond" id="c1">length &lt; 100</button><span class="semi">;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="zone tblzone">
+        <p class="hd">the first rows of the film table</p>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th>film_id</th><th>title</th><th>rating</th><th>length</th><th>the WHERE says</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="foot">
+          <button class="step" id="one">Check the next row</button>
+          <button class="step" id="all">Run</button>
+          <span class="count" id="count"></span>
+        </div>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>WHERE keeps only the rows whose condition is true.</b> MySQL tests every row on its own. With <code>AND</code> a row stays only when both tests are true; with <code>OR</code> one true test is enough. AND makes the result smaller, OR makes it bigger.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+
+  /* film_id 1 to 8 of sakila.film, checked on the database */
+  var FILMS=[
+    [1,"ACADEMY DINOSAUR","PG",86],[2,"ACE GOLDFINGER","G",48],[3,"ADAPTATION HOLES","NC-17",50],
+    [4,"AFFAIR PREJUDICE","G",117],[5,"AFRICAN EGG","G",130],[6,"AGENT TRUMAN","PG",169],
+    [7,"AIRPLANE SIERRA","PG-13",62],[8,"AIRPORT POLLOCK","R",54]
+  ];
+  /* rows the same statement returns on all 1000 films (checked on the database) */
+  var WHOLE={none:1000,g:178,len:378,and:74,or:482};
+
+  var on=[true,true], op="AND", i=0, kept=0, busy=false, run=0, timer=null;
+  var tbody=$("#rows"), one=$("#one"), all=$("#all"), count=$("#count");
+
+  function test0(f){ return f[2]==="G"; }
+  function test1(f){ return f[3]<100; }
+  function key(){
+    if(on[0]&&on[1]) return op==="AND"?"and":"or";
+    if(on[0]) return "g";
+    if(on[1]) return "len";
+    return "none";
+  }
+  function whereText(){
+    var p=[];
+    if(on[0]) p.push("rating = 'G'");
+    if(on[1]) p.push("length < 100");
+    return p.length?"WHERE "+p.join(" "+op+" "):"(no WHERE)";
+  }
+
+  function paintStatement(){
+    $("#c0").classList.toggle("off",!on[0]);
+    $("#c1").classList.toggle("off",!on[1]);
+    var op_=$("#op"); op_.textContent=op; op_.disabled=!(on[0]&&on[1]);
+    $("#wl").classList.toggle("nowhere",!on[0]&&!on[1]);
+  }
+  function buttons(){
+    var done=i>=FILMS.length;
+    one.disabled=busy||done;
+    all.disabled=busy;
+    all.textContent=done?"Run again":"Run";
+  }
+  function showCount(){
+    count.innerHTML=i?"<b>"+kept+"</b>of "+i+" checked rows kept":"";
+  }
+  function build(){
+    run++; i=0; kept=0; busy=false; if(timer){clearTimeout(timer);timer=null;}
+    tbody.innerHTML="";
+    FILMS.forEach(function(f){
+      var tr=document.createElement("tr");
+      f.forEach(function(v){ var td=document.createElement("td"); td.textContent=String(v); tr.appendChild(td); });
+      var ev=document.createElement("td"); ev.className="ev"; tr.appendChild(ev);
+      tbody.appendChild(tr);
+    });
+    paintStatement(); buttons(); showCount();
+    var k=key();
+    if(k==="none") say("With no WHERE, nothing is tested: every row of the table comes back. Tap a condition to switch it on.","",null);
+    else if(k==="and"||k==="or") say("The WHERE is tested on every row, one row at a time. Press <b class=\"y\">Check the next row</b>.","",whereText());
+    else say("One condition: a row stays when it is true. Press <b class=\"y\">Check the next row</b>.","",whereText());
+  }
+
+  function tf(b){ return b?"true":"false"; }
+  function bt(b){ return "<b class=\""+(b?"t":"f")+"\">"+tf(b)+"</b>"; }
+  function quote(v){ return typeof v==="string"?"'"+v+"'":String(v); }
+
+  /* test one row: light its cells, write what the WHERE says, keep or fade */
+  function checkOne(){
+    if(i>=FILMS.length) return;
+    var prev=tbody.querySelector("tr.cur"); if(prev) prev.classList.remove("cur");
+    var f=FILMS[i], tr=tbody.children[i], tds=tr.children, k=key();
+    var a=test0(f), b=test1(f), pass, html, line, ev;
+    tr.classList.add("cur");
+    if(on[0]){ tds[2].classList.add(a?"ct":"cf"); }
+    if(on[1]){ tds[3].classList.add(b?"ct":"cf"); }
+    var name="<b class=\"y\">"+f[1]+"</b>";
+    if(k==="none"){
+      pass=true; ev="no test";
+      html=name+": there is no WHERE, so the row <b class=\"g\">stays</b>.";
+      line=null;
+    } else if(k==="g"||k==="len"){
+      pass=k==="g"?a:b;
+      ev=bt(pass);
+      html=name+": "+(k==="g"?"rating = 'G'":"length < 100")+" is "+(pass?"<b class=\"g\">true</b>, the row stays.":"<b class=\"w\">false</b>, the row fades.");
+      line=k==="g"?quote(f[2])+" = 'G'   -> "+tf(a):f[3]+" < 100   -> "+tf(b);
+    } else {
+      pass=k==="and"?(a&&b):(a||b);
+      ev=bt(a)+" "+op+" "+bt(b)+" = "+bt(pass);
+      html=name+": rating = 'G' is "+tf(a)+", length < 100 is "+tf(b)+". "+
+        (k==="and"?"AND needs both: ":"OR needs one: ")+
+        (pass?"<b class=\"g\">true</b>, the row stays.":"<b class=\"w\">false</b>, the row fades.");
+      line=quote(f[2])+" = 'G' "+op+" "+f[3]+" < 100   -> "+tf(pass);
+    }
+    tds[4].innerHTML=ev;
+    tr.classList.add(pass?"keep":"out");
+    if(pass) kept++;
+    i++;
+    showCount();
+    if(i>=FILMS.length){
+      tr.classList.remove("cur");
+      var n=WHOLE[k];
+      say(html+" All eight are checked: <b class=\"g\">"+kept+(kept===1?" row":" rows")+" in set</b>. On all 1000 films this statement returns "+n+" rows.",
+        "g",whereText());
+    } else {
+      say(html,pass?"g":"w",line);
+    }
+    buttons();
+  }
+
+  function runAll(){
+    if(busy) return;
+    if(i>=FILMS.length) build();
+    var my=run; busy=true; buttons();
+    (function next(){
+      if(my!==run) return;
+      checkOne();
+      if(i<FILMS.length){ busy=true; buttons(); timer=setTimeout(next,reduce?0:450); }
+      else { busy=false; buttons(); }
+    })();
+  }
+
+  $("#board").addEventListener("click",function(e){
+    var t=e.target.closest("button"); if(!t) return;
+    if(t.id==="c0"){ on[0]=!on[0]; build(); return; }
+    if(t.id==="c1"){ on[1]=!on[1]; build(); return; }
+    if(t.id==="op"){ op=op==="AND"?"OR":"AND"; build(); return; }
+    if(t.id==="one"){ if(!busy) checkOne(); return; }
+    if(t.id==="all") runAll();
+  });
+  $("#bReset").addEventListener("click",function(){ on=[true,true]; op="AND"; build(); });
+  build();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"03-choosing-rows"});</script>
+</body>
+</html>

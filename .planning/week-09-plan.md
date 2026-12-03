@@ -1,0 +1,92 @@
+# Week 9 plan (SQL and JDBC, Dec 7 to 11), written 2026-12-03
+
+Ray (Dec 3): build the full hub for the week without asking him for the list; he reviews after. SQL pages MAY show the SQL
+statement: this week the statement is the subject. So the "no code on the page" rule is relaxed for week 9 only, in this way:
+the page shows ONE SQL statement (the one the learner is acting on), big, in mono, as part of the picture, and the result table
+next to or under it. Everything else in CLAUDE.md stays: one idea, one example, the learner acts and the page answers, one
+sentence in the caption, one `.take`, no decoration, no second example.
+
+Sources: workbook text `.planning/workbook-text/wb7a.txt` (the REVISED workbook, v7.2Y-R: official modules 1 to 5, our Module 6).
+Demos: `../../04.Weeks/Week 09/demos/demo-01-jdbc-northwind/` (JDBC), `../../04.Weeks/Week 09/demos-spring/sql-example-lesson-db.sql`
+(Ray's two join databases), `../../04.Weeks/Week 09/demos-spring/script-school-db/school-db.sql` (Ray's School script).
+The workbook's own examples use the sakila `film` table; the learners have sakila installed and Ray shows those queries live.
+
+NEVER use an exercise on a visual, a game or a reference page. This week's exercises are ALL on the NORTHWIND database
+(products, categories, suppliers, employees, orders, order details, shippers, customers: basic-queries, aggregates-and-grouping,
+nested-queries, joins, insert-update-delete), plus `northwind-traders` (Java: list products and customers) and the PageTurner
+workshop (the `bookstore` database: books, authors, genres, customers, orders, order_items, reviews). Do not use Northwind
+tables or the bookstore tables in SQL examples. EXCEPTION: the JDBC demo itself queries Northwind `Products`
+(`SELECT ProductID, ProductName, UnitPrice FROM Products WHERE UnitPrice < ?`); pages 16 to 18 use exactly that, as the demo does.
+
+Every result shown must be TRUE. Check it on the real database, read only:
+`MYSQL_PWD=yearup26 /opt/homebrew/opt/mysql@8.0/bin/mysql -uroot sakila -e "SELECT ..."` (also `northwind`). SELECT ONLY.
+Never run INSERT, UPDATE, DELETE, CREATE, DROP or ALTER on this server: it is the instructor's own machine.
+For the two join databases and the School database (not installed), use the rows quoted below.
+
+## Example data (real)
+
+sakila `film`, first twelve rows (film_id, title, rating, length, rental_rate, replacement_cost):
+1 ACADEMY DINOSAUR PG 86 0.99 20.99 · 2 ACE GOLDFINGER G 48 4.99 12.99 · 3 ADAPTATION HOLES NC-17 50 2.99 18.99 ·
+4 AFFAIR PREJUDICE G 117 2.99 26.99 · 5 AFRICAN EGG G 130 2.99 22.99 · 6 AGENT TRUMAN PG 169 2.99 17.99 ·
+7 AIRPLANE SIERRA PG-13 62 4.99 28.99 · 8 AIRPORT POLLOCK R 54 4.99 15.99 · 9 ALABAMA DEVIL PG-13 114 2.99 21.99 ·
+10 ALADDIN CALENDAR NC-17 63 4.99 24.99 · 11 ALAMO VIDEOTAPE G 126 0.99 16.99 · 12 ALASKA PHANTOM PG 136 0.99 22.99
+A page that needs a small table uses 6 to 8 of these rows, unchanged, and says "the first rows of the film table".
+Whole table: 1000 films; by rating G 178, PG 194, PG-13 223, R 195, NC-17 210.
+sakila `address`: rows 1 to 4 have address2 NULL; rows 5 and 6 have address2 as empty text ('').
+  1 47 MySakila Drive · 2 28 MySQL Boulevard · 3 23 Workhaven Lane · 4 1411 Lillydale Drive · 5 1913 Hanoi Way · 6 1121 Loja Avenue
+  (`WHERE address2 = NULL` returns 0 rows; `IS NULL` returns 4; `= ''` returns 599.)
+Ray's join database `join_customer_order`:
+  customer(id, name, email): 101 Ezra Aiden theater_guy@gmail.com · 102 Ian Auston gamer05@yahoo.com · 103 Siddalee Grace susa@gmail.com · 104 Elisha Aslan gamer06@yahoo.com
+  `order`(id, sold_date, customer_id): 1 2021-05-21 104 · 2 2021-05-21 102 · 3 2021-05-21 NULL · 4 2021-05-22 103 · 5 2021-05-23 NULL · 6 2021-05-25 103
+  (orders 3 and 5 are cash orders with no customer; customer 101 has no order.)
+Ray's School script: Students(StudentID, FirstName, LastName, ...): 1 John Doe, 2 Jane Smith · Courses(CourseID, CourseName, Credits):
+  1 Introduction to Computer Science 3, 2 Calculus I 4 · StudentCourses(StudentCourseID, StudentID, CourseID): (1,1,1), (2,1,2), (3,2,1).
+  ("Students" is his table name: keep it as content. In prose we still say learners for our class.)
+JDBC demo: `Product(id, name, price)` with BigDecimal price, `ProductDao.getUnderPrice(maxPrice)`, Northwind `Products`;
+  products under 10: Konbu 6.00, Teatime Chocolate Biscuits 9.20, Tunnbrod 9.00, Guarana Fantastica 4.50, Geitost 2.50 (11 in all; 77 products).
+
+## Visuals (18)
+
+| # | File | Idea | Picture and action | Example |
+|---|---|---|---|---|
+| 01 | 01-a-table.html | A table is rows and columns; a row is one thing, a column is one property, the primary key names each row | A small table drawn big. Click a column header, a row, a cell, the key column: that part lights and the sentence names it (column, row or record, value, primary key) | six film rows |
+| 02 | 02-choosing-columns.html | SELECT says which columns, FROM says which table; * means all | The statement `SELECT ___ FROM film;` with column chips to toggle on the table header; only the chosen columns stay in the result. A `*` chip takes them all | film rows |
+| 03 | 03-choosing-rows.html | WHERE keeps the rows that pass a test; AND needs both, OR needs one | The statement with a WHERE the learner builds from two or three chips (`rating = 'G'`, `length < 100`, AND / OR). Rows are checked ONE AT A TIME on a press: pass stays, fail fades | eight film rows |
+| 04 | 04-sorting-the-result.html | ORDER BY sorts the result; DESC reverses; a second column breaks ties | Choose the column and ASC / DESC; rows slide into the new order. A tie (two films with the same rental_rate) shows what a second column does | eight film rows |
+| 05 | 05-like-and-wildcards.html | LIKE matches a pattern; % stands for any text | One input holding the pattern (`A%`, `%EGG`, `%AL%`), with three chips to fill it. Matching titles light, the matched part underlined | twelve film titles |
+| 06 | 06-null-is-not-a-value.html | NULL means "no value"; `= NULL` never matches; use IS NULL | Six address rows: four with a NULL address2 drawn as an empty outlined box, two with empty text. Three buttons: `= NULL`, `IS NULL`, `= ''`. See which rows each one finds | address rows |
+| 07 | 07-many-rows-one-answer.html | An aggregate function reads many rows and gives back one value | Pick COUNT, SUM, AVG, MIN or MAX on the length column of eight rows: the rows fold into one result cell, with the arithmetic shown in the sentence | eight film rows |
+| 08 | 08-group-by.html | GROUP BY makes one group per value and runs the function once per group | Press: the rows drop one at a time into buckets by rating; then each bucket shows its COUNT (or AVG of rental_rate, by a switch). Result table: one row per bucket | twelve film rows |
+| 09 | 09-where-or-having.html | WHERE filters rows before grouping; HAVING filters groups after | The same buckets; two switches: a WHERE (`length > 60`) that removes rows before they drop, a HAVING (`COUNT(*) >= 3`) that removes whole buckets after. The learner sees which one acts where | twelve film rows |
+| 10 | 10-a-nested-query.html | The inner query runs first and its answer is used by the outer query | `SELECT title, length FROM film WHERE film_id IN (SELECT film_id FROM film_category WHERE category_id = 6);` Press once: the inner query runs and returns a list of ids; press again: the list drops into the outer query, which keeps the films in the list | the Documentary example of workbook page 71: film_category rows for category 6 start with film ids 1, 3, 40; use six film rows of which three are in the list |
+| 11 | 11-keys-between-tables.html | A foreign key holds the primary key of a row in another table; a middle table gives many-to-many | The three School tables. Click a StudentCourses row: lines run from its StudentID and CourseID to the rows they point at. Click a student: the courses light through the middle table | School script |
+| 12 | 12-inner-join.html | A join puts a row of one table next to the row it points at; INNER keeps only rows that find a partner | The `order` and customer tables side by side. Press: each order looks for its customer by id, one at a time; matched pairs slide into the result; orders 3 and 5 (NULL) and customer 101 find nobody and stay out | Ray's customer and order |
+| 13 | 13-left-join.html | LEFT JOIN keeps every row of the left table, with NULL where there is no partner | Same tables, a switch INNER / LEFT: with LEFT, orders 3 and 5 enter the result with NULL in the customer columns. The sentence counts the rows: 4 against 6 | Ray's customer and order |
+| 14 | 14-the-where-on-a-change.html | UPDATE and DELETE change every row the WHERE lets through; without a WHERE that is every row | Six customer-like rows (invented names, see roster rule) and an UPDATE statement with a WHERE that can be switched off. Press Run: the changed rows flash and the count shows "1 row affected" or "6 rows affected". Reset restores | invented `guest` table (id, first_name, city) |
+| 15 | 15-create-table.html | CREATE TABLE names the columns, their types, which may be empty, and the key | The School `Courses` statement as lines the learner switches on (NOT NULL, AUTO_INCREMENT, PRIMARY KEY); then two inserts are tried against the table and each is accepted or refused with the reason | School script, Courses |
+| 16 | 16-the-jdbc-pipeline.html | Every database call takes the same five stops | Five stops in a row (DataSource, Connection, PreparedStatement, ResultSet, close) with a pool of three connections drawn in the first. One press per stop: a connection leaves the pool, the SQL goes out, rows come back, the connection returns to the pool | the demo query |
+| 17 | 17-injection-or-placeholder.html | Text glued into SQL becomes SQL; a value sent through ? stays a value | Two lanes: glued and placeholder. One input for what the user types, with chips `10` and `0 OR 1=1`. Each lane shows the exact text the database receives and how many products come back (11 or 77 in the glued lane; 11 or refused in the other) | the demo query |
+| 18 | 18-the-dao-and-jpa.html | A DAO holds one table's SQL; next week JPA writes the same steps for you | One request, "products under 10", sent two ways by a switch: through `productDao.getUnderPrice(...)` (the five steps light one by one inside the DAO box) and through `productRepository.findByUnitPriceLessThan(...)` (the same steps light inside a closed box, greyed, marked "done for you") | the demo |
+
+Groups (the `.tag` eyebrow): pages 01 "Workbook 7a · Section 1-1"; 02 to 06 "Workbook 7a · Section 2-1"; 07 "Section 3-1"; 08, 09 "Section 3-2";
+10 "Section 3-3"; 11 to 13 "Section 4-1"; 14 "Section 5-1"; 15 "Section 5-2"; 16 "Section 6-1"; 17 "Section 6-2"; 18 "Sections 6-3 and 6-4".
+
+## What Ray's reviews of weeks 6 and 7 taught us (binding)
+- A new idea starts from something the learner already does or knows (a spreadsheet, a list, the loop they write), not from the definition.
+- Things move ONE at a time and each press does one thing. Rows are checked, dropped or matched singly.
+- The picture must be correct in mechanism and values. No fact that is not in the workbook or the demo.
+- One example, never the whole demo. No animation for its own sake.
+- Keep the page calm: the statement, the table, the result, one sentence.
+
+## Reference (4)
+cheat-sheet.html (the week's statements on one page: SELECT with every clause in order, the aggregate functions, joins, INSERT / UPDATE / DELETE, CREATE TABLE, the JDBC pattern);
+clause-order.html (the order clauses are WRITTEN and what each does: SELECT, FROM, JOIN ON, WHERE, GROUP BY, HAVING, ORDER BY; one worked statement that the reader can switch clause by clause);
+glossary.html; common-errors.html (real MySQL and JDBC messages: Unknown column, Table doesn't exist, You have an error in your SQL syntax, safe update mode error 1175, Cannot delete or update a parent row (foreign key), Access denied, Communications link failure, Unknown database, Column not found, No suitable driver).
+
+## Exercise companions (8)
+reading-the-exercises.html (invented SQL exercises in the workbook's style, as in earlier weeks), basic-queries, aggregates-and-grouping, nested-queries, joins, insert-update-delete (all on Northwind, .sql files, uploaded to GitHub in the browser as the workbook says; folder `pluralsight/java-development/workbook-7/<name>`; Northwind is already installed), northwind-traders (Java, one project: menu, products, customers; from Module 6's exercise page), pageturner-workshop (text in `.planning/workbook-text/wb7-pageturner.md`; repository `pageturner-sql-workshop`; questions 1 to 25 required, 26 to 30 bonus; due Wed Dec 16 before class; hand in on the hub submission page `../../tools/submit.html`).
+No solutions, no query text that answers a question.
+
+## Games (6)
+query-output-predictor (a statement and a small table: which rows come back), clause-order (put shuffled clauses of a statement in the order they are written), where-or-having (a condition: does it go in WHERE or HAVING), join-matcher (two small tables and a join type: how many rows in the result), like-pattern-match (a pattern and titles: which match), bug-hunter-9 (short SQL and JDBC snippets with one mistake: tap the line).
+Rules from Ray for games and quizzes: 20 seconds minimum where a timer exists, a third of the questions easy, never all tricks.

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clause Order | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- stage: picture first, one toolbar, support below ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .topbar .lab{margin:0 4px 0 0}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.74rem;padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.14);color:var(--ink)}
+  .chip:focus-visible,.btn:focus-visible,.focus:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .focus{margin-left:auto;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;
+    border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s}
+  .focus:hover{border-color:var(--accent);color:var(--accent)}
+  body.solo .focus{border-color:rgba(255,200,98,.6);color:var(--gold);background:rgba(255,200,98,.1)}
+
+  /* ---------- game board ---------- */
+  .pic{position:relative;height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
+  .pic .zone{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.55)}
+  .hud{position:absolute;right:18px;top:12px;display:flex;gap:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .hud b{color:var(--ink);font-weight:500}
+  .code{font-family:var(--mono);font-size:clamp(.95rem,2.1vw,1.3rem);line-height:1.55;color:var(--ink);padding:18px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:300px;max-width:100%;white-space:pre;overflow-x:auto;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .code .ty{color:#c9a7ff} .code .nm{color:var(--gold)} .code .cs{color:var(--accent)} .code .st{color:#9fe6b8}
+  .code .sp{background:rgba(255,200,98,.28);border-radius:3px;box-shadow:0 0 0 1px rgba(255,200,98,.35) inset}
+  .after{font-family:var(--mono);font-size:.82rem;color:var(--muted);min-height:1.3em}
+  .after b{color:var(--ink);font-weight:500}
+  .code.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .code.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+  .opt{font-family:var(--mono);font-size:.9rem;padding:10px 18px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .opt:hover{border-color:var(--accent);color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.hit{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.14);color:var(--good)}
+  .opt.miss{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.12);color:var(--warn)}
+  .opt.dim{opacity:.4}
+  .key{display:inline-block;margin-left:6px;font-size:.62rem;color:var(--muted)}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.92);transition:opacity .25s}
+  .screen.off{opacity:0;pointer-events:none}
+  .screen h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0;color:var(--ink)}
+  .screen p{margin:0;color:var(--muted);font-size:.95rem;text-align:center;max-width:46ch;line-height:1.5}
+  .screen .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .screen .big.gold{color:var(--gold)} .screen .big.good{color:var(--good)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06)}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .misses{font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.6;text-align:left;max-width:680px;max-height:160px;overflow-y:auto;padding:0 8px}
+  .misses b{color:var(--warn);font-weight:500} .misses i{font-style:normal;color:var(--good)}
+  /* caption: the one sentence, right under the picture */
+  .caption{display:flex;gap:16px;align-items:flex-start;margin:14px 4px 0;min-height:56px}
+  .caption .n{flex-shrink:0;font-family:var(--disp);font-weight:700;font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums;
+    line-height:1.2;min-width:3.2rem}
+  .caption .n small{display:block;font-family:var(--mono);font-weight:400;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .caption .t{font-size:1.02rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  body.solo .caption .t{font-size:1.18rem}
+  .caption.cut .t{border-left-color:var(--warn)} .caption.left .t{border-left-color:var(--gold)} .caption.ok .t{border-left-color:var(--good)}
+  .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)} .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)}
+
+  /* toolbar: same on every page */
+  .toolbar{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+  .btn{font-family:var(--body);font-weight:500;font-size:.86rem;padding:9px 16px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{border-color:rgba(110,160,255,.5);background:rgba(110,160,255,.12);padding:9px 22px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted);margin-left:auto}
+  .dots{display:flex;gap:5px;align-items:center;margin:0 6px}
+  .dots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:.2s}
+  .dots i.done{background:rgba(110,160,255,.45)}
+  .dots i.now{background:var(--accent);transform:scale(1.35);box-shadow:0 0 10px rgba(110,160,255,.7)}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent)}
+
+  .toolbar .btn.primary{min-width:120px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  /* ---------- member tile ---------- */
+  .obj{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:320px;max-width:640px;text-align:center;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .obj .cls{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:#c9a7ff;padding:4px 12px;border-radius:999px;
+    border:1px solid rgba(201,167,255,.35);background:rgba(201,167,255,.08)}
+  .obj .say{font-family:var(--disp);font-weight:500;font-size:clamp(1.05rem,2.3vw,1.4rem);line-height:1.4;color:var(--ink)}
+  .obj.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .obj.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  .after code{font-family:var(--mono);color:var(--gold)}
+  .opt small{display:block;font-family:var(--body);font-size:.7rem;color:var(--muted);margin-top:2px}
+  .opt{min-width:180px}
+  .obj .say.call{font-family:var(--mono);font-weight:500;color:var(--gold)}
+  .obj .cls.st{color:var(--gold);border-color:rgba(255,200,98,.35);background:rgba(255,200,98,.08)}
+
+  /* ---------- week 6 game extras ---------- */
+  .pic{height:auto;min-height:430px;padding:50px 20px 24px;gap:14px}
+  .obj{max-width:780px;width:100%;min-width:0}
+  .obj .cls{align-self:center}
+  #stim{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:100%}
+  .code.sm{font-size:clamp(.72rem,1.45vw,.9rem);padding:12px 20px;line-height:1.5;text-align:left;min-width:0;width:fit-content;max-width:100%}
+  .code .cm{color:#6f819f}
+  .code.sp2{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.06)}
+  .slab{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .ask{font-family:var(--disp);font-weight:500;font-size:1.08rem;color:var(--ink);text-align:center;max-width:60ch}
+  .pair{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,3.2vw,2.1rem)}
+  .pair span{padding:14px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.3)}
+  .pair i{font-style:normal;color:var(--muted)}
+  .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:100%}
+  .bx{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:.7rem;line-height:1.55;text-align:left;color:var(--ink);white-space:pre;overflow-x:auto}
+  .bx .bt{font-weight:500;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .slots{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
+  .slot{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:.85rem;padding:7px 12px;border:1px dashed var(--line);border-radius:10px;min-height:38px;color:var(--ink)}
+  .slot b{color:var(--muted);font-weight:500;min-width:1.2em}
+  .slot.on{border-style:solid;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.1)}
+  .slot.show{border-style:solid;border-color:rgba(255,200,98,.6);background:rgba(255,200,98,.08)}
+  .tapcode{padding:10px 12px}
+  .tapcode .ln{display:block;cursor:pointer;padding:1px 8px;border-radius:6px;transition:background .12s}
+  .tapcode .ln:hover{background:rgba(110,160,255,.16)}
+  .tapcode .ln.hit{background:rgba(70,217,138,.24)} .tapcode .ln.bad{background:rgba(255,106,106,.28)}
+  .tapcode .no{display:inline-block;width:2.2em;color:var(--muted)}
+  .opts{max-width:760px}
+  .opt{min-width:150px;max-width:420px;text-align:left}
+  .opt small{white-space:normal}
+  .opt.chip2{font-size:.82rem}
+  .toolbar .btn.ghost{margin-left:0}
+  .caption b.y{color:var(--gold)}
+
+  /* ---------- week 9 SQL game extras ---------- */
+  .code.sql{font-size:clamp(.9rem,1.9vw,1.15rem);padding:14px 24px;line-height:1.55;text-align:left;min-width:0;width:fit-content;max-width:100%}
+  .code .kw{color:var(--accent);font-weight:500} .code .st{color:#9fe6b8} .code .fn{color:var(--gold)} .code .nu{color:#c9a7ff}
+  .checkbar{display:flex;gap:10px;align-items:center;justify-content:center}
+  .check{font-family:var(--body);font-weight:500;font-size:.9rem;padding:10px 26px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.5);background:rgba(110,160,255,.12);color:var(--ink);transition:.15s}
+  .check:hover{border-color:var(--accent);color:var(--accent)}
+  .check:disabled{opacity:.35;cursor:default}
+  .check:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .slots{max-width:760px}
+  .slot{font-size:.88rem;white-space:normal;text-align:left}
+  .opt.chip2{max-width:520px;white-space:normal;line-height:1.45}
+  .opt .kw{color:var(--accent);font-weight:500} .opt .st{color:#9fe6b8} .opt .fn{color:var(--gold)} .opt .nu{color:#c9a7ff}
+  .slot .kw{color:var(--accent);font-weight:500} .slot .st{color:#9fe6b8} .slot .fn{color:var(--gold)} .slot .nu{color:#c9a7ff}
+  .opt.hit .kw,.opt.miss .kw{color:inherit}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#clause-order">&#8592; Week 9 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a · Section 3-2 &middot; Game</p>
+  <h1>Clause Order</h1>
+  <p class="lede"><b>The clauses of a statement, shuffled. Tap them in the order they are written.</b> Nine rounds.</p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Game</span>
+    </div>
+
+    <div class="pic" id="pic">
+      <span class="zone">question, clauses, statement</span>
+      <div class="hud"><span>score <b id="hScore">0</b></span><span>time <b id="hTime">0.0s</b></span></div>
+      <div class="obj" id="value"><span class="cls" id="cls">&nbsp;</span><div class="ask" id="ask"></div><div id="stim"></div></div>
+      <div class="opts" id="opts"></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="screen" id="startScr">
+        <h2>Clause Order</h2>
+        <p>Each round asks a question of the sakila database and gives you the clauses that answer it, shuffled. Tap them from the first clause to the last. One wrong tap shows the right order.</p>
+        <button class="btn primary" id="bStart">Start</button>
+      </div>
+      <div class="screen off" id="endScr">
+        <h2>Round over</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <div class="misses" id="endMiss"></div>
+        <button class="btn primary" id="bAgain">Play again</button>
+      </div>
+    </div>
+
+    <div class="caption" id="caption">
+      <div class="n" id="stepno"><small>round</small>0 / 9</div>
+      <div class="t" id="status">Press <b class="a">Start</b> or Enter.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="bRestart">Restart</button>
+      <span class="hint" style="margin:0">Keys 1 to 6 tap a clause · Enter or Space skips the wait.</span>
+    </div>
+    <p class="hint">SELECT · FROM · JOIN ... ON · WHERE · GROUP BY · HAVING · ORDER BY · a statement skips the clauses it does not need, but never changes their order</p>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The clauses are always written in the same order: SELECT, FROM, JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY.</b> A statement leaves out the ones it does not need, but the ones it keeps never swap places.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/[<>"]/g,function(c){ return AMP+({"<":"lt;",">":"gt;","\"":"quot;"})[c]; }); }
+  function hl(s){
+    var re=/('(?:[^'\\]|\\.)*')|\b(SELECT|FROM|WHERE|AND|OR|NOT|BETWEEN|IN|IS|NULL|LIKE|ORDER|BY|GROUP|HAVING|JOIN|INNER|LEFT|ON|LIMIT|DESC|ASC)\b|\b(COUNT|AVG|SUM|MIN|MAX)\b|(\b\d+(?:\.\d+)?\b)/g;
+    var out="",last=0,m,cl;
+    while((m=re.exec(s))){ out+=esc(s.slice(last,m.index)); cl=m[1]?"st":m[2]?"kw":m[3]?"fn":"nu"; out+='<span class="'+cl+'">'+esc(m[0])+'</span>'; last=re.lastIndex; }
+    return out+esc(s.slice(last));
+  }
+  function codeBlock(text){ return '<div class="code sql">'+text.split("\n").map(hl).join("\n")+'</div>'; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var CFG={n:9,rounds:[
+    {tag:"three clauses",easy:true,q:"Which films run longer than 180 minutes?",
+      order:["SELECT title, length","FROM film","WHERE length > 180"],
+      why:"SELECT names the columns, FROM names the table, and WHERE tests the rows of that table after it"},
+    {tag:"three clauses",easy:true,q:"Every film title, from A to Z.",
+      order:["SELECT title","FROM film","ORDER BY title"],
+      why:"ORDER BY sorts the finished result, so it comes after FROM, at the end"},
+    {tag:"three clauses",easy:true,q:"How many films are there for each rating?",
+      order:["SELECT rating, COUNT(*)","FROM film","GROUP BY rating"],
+      why:"GROUP BY comes after FROM, because the rows have to be read before they can be grouped"},
+    {tag:"four clauses",q:"The G-rated films, longest first.",
+      order:["SELECT title, length","FROM film","WHERE rating = 'G'","ORDER BY length DESC"],
+      why:"WHERE picks the rows first, and ORDER BY sorts only the rows that are left"},
+    {tag:"four clauses",q:"Which ratings have at least 200 films?",
+      order:["SELECT rating, COUNT(*)","FROM film","GROUP BY rating","HAVING COUNT(*) >= 200"],
+      why:"HAVING tests whole groups, so it comes right after GROUP BY has made them"},
+    {tag:"four clauses",q:"Each film over 180 minutes, with the name of its language.",
+      order:["SELECT film.title, language.name","FROM film","JOIN language ON film.language_id = language.language_id","WHERE film.length > 180"],
+      why:"JOIN ... ON follows FROM because it brings in the second table, and WHERE then tests the joined rows"},
+    {tag:"five clauses",q:"The average length per rating, for films that rent for 0.99, sorted by rating.",
+      order:["SELECT rating, AVG(length)","FROM film","WHERE rental_rate = 0.99","GROUP BY rating","ORDER BY rating"],
+      why:"WHERE removes rows before GROUP BY makes the groups, and ORDER BY sorts the groups at the end"},
+    {tag:"six clauses",q:"Counting only films over 60 minutes: which ratings have at least 180 of them, sorted by rating?",
+      order:["SELECT rating, COUNT(*)","FROM film","WHERE length > 60","GROUP BY rating","HAVING COUNT(*) >= 180","ORDER BY rating"],
+      why:"WHERE filters rows before the grouping and HAVING filters groups after it, so GROUP BY sits between them"},
+    {tag:"six clauses",q:"Categories with more than 60 films, sorted by name.",
+      order:["SELECT category.name, COUNT(*)","FROM film_category","JOIN category ON film_category.category_id = category.category_id","GROUP BY category.name","HAVING COUNT(*) > 60","ORDER BY category.name"],
+      why:"There is no WHERE here, so GROUP BY follows the JOIN directly, and the others keep their usual places"}
+  ]};
+
+  var N=Math.min(CFG.n,CFG.rounds.length), round=[], at=0, score=0, misses=[], t0=0, timer=null, busy=false, live=false, waiting=false, nextT=null, pos=0, chips=[];
+  function deal(){ return shuffle(CFG.rounds).slice(0,N); }
+  function tick(){ $("#hTime").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"; }
+  function kwOf(c){ var m=c.match(/^(SELECT|FROM|JOIN|WHERE|GROUP BY|HAVING|ORDER BY)/); return m[1]==="JOIN"?"JOIN ... ON":m[1]; }
+  function btns(){ return Array.prototype.slice.call(document.querySelectorAll("#opts .opt")); }
+  function deranged(order){ var c, k=0; do { c=shuffle(order); k++; } while(k<20&&c.join("|")===order.join("|")); return c; }
+
+  function showRound(){
+    var r=round[at]; pos=0; busy=false; waiting=false;
+    $("#cls").textContent=r.tag; $("#ask").textContent=r.q; $("#value").className="obj";
+    $("#stim").innerHTML='<div class="slab">tap the clauses from first to last</div><div class="slots" id="slots">'+r.order.map(function(l,i){ return '<div class="slot"><b>'+(i+1)+'</b><span></span></div>'; }).join("")+'</div>';
+    chips=deranged(r.order);
+    $("#opts").innerHTML=chips.map(function(c,i){ return '<button class="opt chip2" data-i="'+i+'">'+hl(c)+'<span class="key">'+(i+1)+'</span></button>'; }).join("");
+    $("#stepno").innerHTML="<small>round</small>"+(at+1)+" / "+N; $("#bar").style.width=(100*at/N)+"%";
+    $("#caption").className="caption"; $("#status").innerHTML='Which clause is written <b class="a">first</b>?';
+  }
+  function chip(i){
+    if(!live||busy||waiting) return; var r=round[at], b=btns()[i]; if(!b||b.disabled) return;
+    var slots=document.querySelectorAll("#slots .slot");
+    if(chips[i]===r.order[pos]){
+      b.disabled=true; b.classList.add("hit"); slots[pos].querySelector("span").innerHTML=hl(chips[i]); slots[pos].classList.add("on"); pos++;
+      if(pos===r.order.length) finish(true); else $("#status").innerHTML='Right. Which clause comes <b class="a">next</b>?';
+    } else {
+      b.classList.add("miss"); busy=true; btns().forEach(function(x){ x.disabled=true; });
+      r.order.forEach(function(l,k){ slots[k].querySelector("span").innerHTML=hl(l); slots[k].classList.add(k<pos?"on":"show"); });
+      finish(false);
+    }
+  }
+  function finish(good){
+    var r=round[at]; busy=true;
+    $("#value").className="obj "+(good?"good":"bad");
+    if(good){ score++; $("#hScore").textContent=String(score); $("#caption").className="caption ok"; $("#status").innerHTML='<b class="g">Right.</b> '+esc(r.why)+'.'; }
+    else { misses.push(r); $("#caption").className="caption cut"; $("#status").innerHTML='<b class="w">Not that one.</b> '+esc(r.why)+'.'; }
+    waiting=true;
+    var ms=reduce?600:(good?1800:3600)+Math.min(2500,r.why.length*18);
+    nextT=setTimeout(advance, ms);
+  }
+  function advance(){
+    if(!waiting) return; waiting=false; clearTimeout(nextT); at++; busy=false;
+    if(at>=N) end(); else showRound();
+  }
+  function start(){
+    round=deal(); at=0; score=0; misses=[]; busy=false; live=true; waiting=false; clearTimeout(nextT);
+    $("#hScore").textContent="0"; $("#startScr").classList.add("off"); $("#endScr").classList.add("off");
+    showRound(); t0=performance.now(); if(timer) clearInterval(timer); timer=setInterval(tick,100);
+  }
+  function end(){
+    live=false; clearInterval(timer); tick(); $("#bar").style.width="100%";
+    var secs=((performance.now()-t0)/1000).toFixed(1);
+    $("#endScore").textContent=score+" / "+N; $("#endScore").className="big "+(score===N?"good":score>=Math.round(N*.75)?"":"gold");
+    $("#endMsg").textContent=(score===N?"Perfect. ":score>=Math.round(N*.75)?"Solid. ":"Keep going. ")+secs+" seconds.";
+    $("#endMiss").innerHTML=misses.length?misses.map(function(r){ return '<div><b>'+esc(r.tag)+'</b> <i>'+esc(r.order.map(kwOf).join(", "))+'</i></div>'; }).join(""):"";
+    $("#endScr").classList.remove("off");
+    $("#stepno").innerHTML="<small>round</small>"+N+" / "+N; $("#caption").className="caption"; $("#status").innerHTML="Round over. <b class=\"a\">Play again</b> deals new rounds.";
+  }
+  $("#opts").addEventListener("click",function(e){ var b=e.target.closest(".opt"); if(b) chip(+b.getAttribute("data-i")); });
+  $("#bStart").addEventListener("click",start); $("#bAgain").addEventListener("click",start); $("#bRestart").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){ if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(live&&waiting&&(e.code==="Space"||e.key==="Enter")){ e.preventDefault(); advance(); return; }
+    var n=parseInt(e.key,10);
+    if(live&&!waiting&&n>=1&&n<=9){ var b=btns()[n-1]; if(b&&!b.disabled) b.click(); return; }
+    if((e.code==="Space"||e.key==="Enter")&&!live&&e.target.tagName!=="BUTTON"){ e.preventDefault(); start(); } });
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"games",current:"clause-order"});</script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The JDBC Pipeline | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  [hidden]{display:none!important}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  #board{position:relative}
+
+  /* the five stops: the buttons you press, in order */
+  .stops{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-bottom:18px}
+  .stopc{position:relative;display:flex;flex-direction:column;gap:6px}
+  .stopc + .stopc:before{content:"";position:absolute;left:-17px;top:21px;width:12px;height:2px;background:rgba(132,150,182,.45)}
+  .stopc + .stopc:after{content:"";position:absolute;left:-9px;top:17px;border:5px solid transparent;border-left:6px solid rgba(132,150,182,.45)}
+  .stop{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;font-family:var(--mono);font-size:.8rem;padding:10px 12px;border-radius:11px;
+    border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);cursor:default;transition:.2s;text-align:left}
+  .stop .n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;flex-shrink:0;
+    font-family:var(--disp);font-weight:700;font-size:.72rem;background:rgba(110,160,255,.12);color:var(--accent)}
+  .stop .w{overflow-wrap:anywhere;min-width:0}
+  .stop.nx{border-color:rgba(255,200,98,.6);background:rgba(255,200,98,.08);color:#ffcb6b;cursor:pointer;box-shadow:0 0 22px -8px rgba(255,200,98,.8)}
+  .stop.nx:hover{border-color:var(--gold);background:rgba(255,200,98,.15)}
+  .stop.ps{border-color:rgba(70,217,138,.45);color:var(--ink)}
+  .stop.ps .n{background:rgba(70,217,138,.15);color:var(--good)}
+  .stop.bad{border-color:var(--warn);color:#ff9d9d}
+  .forget{font-family:var(--mono);font-size:.72rem;padding:6px 10px;border-radius:9px;cursor:pointer;border:1px dashed rgba(255,106,106,.55);
+    background:transparent;color:#ff9d9d;transition:.15s}
+  .forget:hover{background:rgba(255,106,106,.1);border-color:var(--warn)}
+  .forget:disabled{opacity:.3;cursor:default;background:transparent}
+  @media (max-width:760px){.stops{grid-template-columns:1fr;gap:8px}.stopc + .stopc:before,.stopc + .stopc:after{display:none}}
+
+  /* the scene: pool, your code, the line, the database */
+  .scene{display:grid;grid-template-columns:210px minmax(0,1fr) 64px 190px;gap:12px;align-items:start}
+  .zone{padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);transition:border-color .3s,box-shadow .3s}
+  .zone.lit{border-color:rgba(255,200,98,.55);box-shadow:0 0 30px -14px rgba(255,200,98,.8)}
+  .zone.dry{border-color:rgba(255,106,106,.6);box-shadow:0 0 30px -14px rgba(255,106,106,.8)}
+  .slots{display:flex;flex-direction:column;gap:8px}
+  .slot{height:44px;border-radius:12px;border:1px dashed rgba(132,150,182,.35);display:flex;align-items:center;justify-content:center;padding:4px}
+  .zone.dry .slot{border-color:rgba(255,106,106,.45)}
+  .conn{display:flex;align-items:center;gap:8px;width:100%;height:34px;padding:0 10px;border-radius:10px;font-family:var(--mono);font-size:.78rem;
+    border:1px solid rgba(110,160,255,.55);background:linear-gradient(180deg,rgba(110,160,255,.2),rgba(110,160,255,.07));color:#dbe6ff;white-space:nowrap}
+  .conn:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 8px var(--good);flex-shrink:0}
+  .conn.lost{border-color:rgba(255,106,106,.6);background:rgba(255,106,106,.08);color:#ffb0b0}
+  .conn.lost:before{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+  .poolc{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin-top:10px}
+  .poolc b{color:var(--ink);font-weight:500}
+  .zone.dry .poolc b{color:var(--warn)}
+  .tray{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,106,106,.35)}
+  .tray .hd{color:#ff9d9d}
+  .tray .list{display:flex;flex-direction:column;gap:6px}
+
+  .hold{height:48px;border-radius:12px;border:1px dashed rgba(132,150,182,.35);display:flex;align-items:center;padding:6px;
+    font-family:var(--mono);font-size:.76rem;color:var(--muted);transition:border-color .3s}
+  .hold.on{border-style:solid;border-color:rgba(110,160,255,.45)}
+  .hold.wait{border-color:var(--warn);color:#ff9d9d;justify-content:center}
+  .hold .empty{width:100%;text-align:center}
+  .wait .empty{animation:blink 1.2s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .sql{margin-top:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);opacity:.45;transition:opacity .3s,border-color .3s}
+  .sql.on{opacity:1;border-color:rgba(255,200,98,.5)}
+  .sql .stmt{font-family:var(--mono);font-size:1rem;line-height:1.5;color:#dbe6ff;overflow-wrap:anywhere}
+  .sql .stmt b{font-weight:500;color:var(--accent)}
+  .sql .stmt .q{color:var(--gold);font-weight:500}
+  .sql .val{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:.78rem;padding:4px 9px;border-radius:999px;
+    border:1px solid rgba(255,200,98,.45);color:var(--gold);background:rgba(255,200,98,.07)}
+  .rs{margin-top:14px;opacity:.45;transition:opacity .3s}
+  .rs.on{opacity:1}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:.76rem;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th{text-align:left;font-weight:500;color:var(--accent);background:rgba(110,160,255,.08);padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--ink);white-space:nowrap;transition:background .25s}
+  td.r,th.r{text-align:right}
+  tbody tr:last-child td{border-bottom:0}
+  tr.in td{animation:land .3s ease}
+  tr.cur td{background:rgba(255,200,98,.12)}
+  tr.cur td:first-child{box-shadow:3px 0 0 var(--gold) inset}
+  tr.end td{color:var(--muted);text-align:center;font-style:italic;border-top:1px dashed rgba(132,150,182,.35)}
+  tr.none td{color:var(--muted);text-align:center}
+  @keyframes land{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .wire{position:relative;height:100%;min-height:60px}
+  .wire .ln{position:absolute;left:-12px;right:-12px;top:61px;height:2px;margin-top:-1px;border-top:2px dashed rgba(132,150,182,.3);transition:border-color .3s}
+  .wire.on .ln{border-top:2px solid rgba(110,160,255,.85);box-shadow:0 0 12px rgba(110,160,255,.7)}
+  .db{text-align:center}
+  .cyl{position:relative;margin:4px auto 0;width:120px;height:92px;border-radius:50% / 14px;border:1px solid rgba(139,123,255,.55);
+    background:linear-gradient(180deg,rgba(139,123,255,.2),rgba(139,123,255,.06));display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .3s}
+  .cyl.run{box-shadow:0 0 30px -6px rgba(139,123,255,.9)}
+  .cyl .nm{font-family:var(--disp);font-weight:700;font-size:1rem;color:#fff}
+  .cyl .tb{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:4px}
+  .dbs{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin-top:12px;min-height:3em;line-height:1.45}
+  .dbs b{color:var(--gold);font-weight:500}
+
+  .fly{position:absolute;z-index:5;margin:0;pointer-events:none;transition-property:left,top,opacity;transition-timing-function:cubic-bezier(.45,0,.3,1);
+    box-shadow:0 10px 30px -10px rgba(0,0,0,.9)}
+  .fly.conn{width:180px}
+  .pkt{font-family:var(--mono);font-size:.72rem;padding:5px 9px;border-radius:9px;border:1px solid var(--gold);background:#1a2238;color:var(--gold);white-space:nowrap}
+  .pkt.row{border-color:rgba(139,123,255,.7);color:#d6cfff}
+
+  @media (max-width:960px){
+    .scene{grid-template-columns:1fr}
+    .wire{min-height:0;height:22px}
+    .wire .ln{left:50%;right:auto;top:0;bottom:0;height:auto;width:0;border-top:0!important;border-left:2px dashed rgba(132,150,182,.3)}
+    .wire.on .ln{border-left:2px solid rgba(110,160,255,.85)}
+    .slots{flex-direction:row}.slot{flex:1}
+  }
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#16-the-jdbc-pipeline">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 6-1 &middot; Setting Up the Connection</p>
+  <h1>The JDBC Pipeline</h1>
+  <p class="lede"><b>Every trip to the database takes the same five stops.</b> Press them in order.</p>
+
+  <div class="stage">
+    <div id="board">
+      <div class="stops" id="stops">
+        <div class="stopc"><button class="stop" data-i="0"><span class="n">1</span><span class="w">DataSource</span></button></div>
+        <div class="stopc"><button class="stop" data-i="1"><span class="n">2</span><span class="w">Connection</span></button></div>
+        <div class="stopc"><button class="stop" data-i="2"><span class="n">3</span><span class="w">PreparedStatement</span></button></div>
+        <div class="stopc"><button class="stop" data-i="3"><span class="n">4</span><span class="w">ResultSet</span></button></div>
+        <div class="stopc"><button class="stop" data-i="4"><span class="n">5</span><span class="w">close</span></button>
+          <button class="forget" id="forget">forget to close</button></div>
+      </div>
+
+      <div class="scene">
+        <div class="zone" id="pool">
+          <p class="hd">DataSource &middot; the pool</p>
+          <div class="slots" id="slots"></div>
+          <div class="poolc" id="poolc"></div>
+          <div class="tray" id="tray" hidden>
+            <p class="hd">borrowed, never closed</p>
+            <div class="list" id="lost"></div>
+          </div>
+        </div>
+
+        <div class="zone" id="code">
+          <p class="hd">your code</p>
+          <div class="hold" id="hold"><span class="empty">no connection</span></div>
+          <div class="sql" id="sql">
+            <div class="stmt"><b>SELECT</b> ProductID, ProductName, UnitPrice <b>FROM</b> Products <b>WHERE</b> UnitPrice &lt; <span class="q">?</span></div>
+            <span class="val">? = 10</span>
+          </div>
+          <div class="rs" id="rs">
+            <table>
+              <thead><tr><th>ProductID</th><th>ProductName</th><th class="r">UnitPrice</th></tr></thead>
+              <tbody id="rows"><tr class="none"><td colspan="3">no rows yet</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="wire" id="wire"><span class="ln"></span></div>
+
+        <div class="zone db" id="dbz">
+          <p class="hd">MySQL</p>
+          <div class="cyl" id="cyl"><span class="nm">northwind</span><span class="tb">Products &middot; 77 rows</span></div>
+          <div class="dbs" id="dbs"></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>DataSource, Connection, PreparedStatement, ResultSet, close.</b> Every database call borrows a connection from the pool, sends its SQL, reads the rows one at a time and gives the connection back. Forget the close and the pool runs dry, so let try-with-resources close it for you.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption"),board=$("#board");
+  /* the one sentence: html for the prose, plain text for the Java statement */
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+
+  /* SELECT ProductID, ProductName, UnitPrice FROM Products WHERE UnitPrice < 10, as northwind returns it */
+  var ROWS=[[13,"Konbu","6.0000"],[19,"Teatime Chocolate Biscuits","9.2000"],[23,"Tunnbrd","9.0000"],[24,"Guaran Fantstica","4.5000"],
+    [33,"Geitost","2.5000"],[41,"Jack's New England Clam Chowder","9.6500"],[45,"Rogede sild","9.5000"],[47,"Zaanse koeken","9.5000"],
+    [52,"Filo Mix","7.0000"],[54,"Tourtire","7.4500"],[75,"Rhnbru Klosterbier","7.7500"]];
+  var N=3;
+  var run=0, step=0, busy=false, frozen=false, pool=[], held=-1, lost=[];
+  var stops=document.querySelectorAll(".stop");
+
+  function connEl(i){ var c=document.createElement("div"); c.className="conn"; c.textContent="connection "+(i+1); return c; }
+  function center(el){ var b=board.getBoundingClientRect(), r=el.getBoundingClientRect(); return [r.left-b.left+r.width/2, r.top-b.top+r.height/2]; }
+  function launch(g,from){ g.classList.add("fly"); board.appendChild(g);
+    var p=center(from); g.style.transitionDuration="0s"; g.style.left=(p[0]-g.offsetWidth/2)+"px"; g.style.top=(p[1]-g.offsetHeight/2)+"px"; void g.offsetWidth; return g; }
+  function move(g,to,ms){ var p=center(to); g.style.transitionDuration=(reduce?0:ms)+"ms";
+    g.style.left=(p[0]-g.offsetWidth/2)+"px"; g.style.top=(p[1]-g.offsetHeight/2)+"px"; return wait(ms); }
+  function free(){ var n=0; pool.forEach(function(p){ if(p) n++; }); return n; }
+
+  function drawPool(){
+    var s=$("#slots"); s.innerHTML="";
+    for(var i=0;i<N;i++){ var d=document.createElement("div"); d.className="slot"; if(pool[i]) d.appendChild(connEl(i)); s.appendChild(d); }
+    var n=free(); $("#poolc").innerHTML="ready: <b>"+n+" of "+N+"</b>";
+    $("#pool").classList.toggle("dry",n===0);
+    $("#tray").hidden=lost.length===0;
+    var l=$("#lost"); l.innerHTML=""; lost.forEach(function(i){ var c=connEl(i); c.classList.add("lost"); l.appendChild(c); });
+  }
+  function drawHold(){
+    var h=$("#hold"); h.innerHTML=""; h.className="hold";
+    if(held>=0){ h.classList.add("on"); h.appendChild(connEl(held)); }
+    else { var e=document.createElement("span"); e.className="empty"; e.textContent=frozen?"waiting for a connection":"no connection"; h.appendChild(e); if(frozen) h.classList.add("wait"); }
+    $("#wire").classList.toggle("on",held>=0);
+  }
+  function buttons(){
+    for(var i=0;i<stops.length;i++){
+      var b=stops[i]; b.classList.remove("nx","ps","bad");
+      if(frozen){ if(i===1) b.classList.add("bad"); else if(i<1) b.classList.add("ps"); b.disabled=true; continue; }
+      if(i<step) b.classList.add("ps");
+      if(i===step&&!busy) b.classList.add("nx");
+      b.disabled=busy||i!==step;
+    }
+    $("#forget").disabled=busy||frozen||step!==4;
+  }
+  function clearRows(){ $("#rows").innerHTML='<tr class="none"><td colspan="3">no rows yet</td></tr>'; }
+
+  function stop0(){
+    var n=free();
+    clearRows(); $("#rs").classList.remove("on"); $("#sql").classList.remove("on"); $("#dbs").textContent="";
+    $("#pool").classList.add("lit");
+    if(n===0) say("The pool is empty: all "+N+" connections were borrowed and never closed. Your code asks it for one anyway.","w");
+    else say("<b class=\"a\">DataSource</b>: a pool of connections opened ahead of time and kept ready. "+n+" of "+N+" are waiting. Your code asks it for one.","");
+    step=1; buttons();
+  }
+  function stop1(my){
+    $("#pool").classList.remove("lit");
+    var i=pool.indexOf(true);
+    if(i<0){
+      frozen=true; drawHold(); buttons();
+      say("<b class=\"w\">getConnection() waits</b> for a connection to come back, and none ever will. The application freezes. try-with-resources closes every connection for you, so this never happens.","w",
+        "Connection connection = dataSource.getConnection();   // waits, nothing comes back");
+      return Promise.resolve(false);
+    }
+    var from=$("#slots").children[i].firstChild, g=launch(connEl(i),from);
+    pool[i]=false; drawPool();
+    return move(g,$("#hold"),620).then(function(){
+      g.remove(); if(my!==run) return false;
+      held=i; drawHold();
+      say("<b class=\"y\">Connection</b>: one connection leaves the pool. It is your open line to the database until you give it back.","y",
+        "Connection connection = dataSource.getConnection();");
+      return true;
+    });
+  }
+  function stop2(my){
+    $("#sql").classList.add("on");
+    var g=document.createElement("span"); g.className="pkt"; g.textContent="SELECT ... < ?   ? = 10";
+    launch(g,$("#sql"));
+    say("<b class=\"y\">PreparedStatement</b>: the SQL travels over your connection to the database, and the 10 goes in its own slot to fill the ?.","y",
+      "PreparedStatement statement = connection.prepareStatement(sql);");
+    return move(g,$("#wire"),520).then(function(){ if(my!==run) return false; return move(g,$("#cyl"),420); }).then(function(){
+      g.remove(); if(my!==run) return false;
+      $("#cyl").classList.add("run");
+      var d=$("#dbs"); d.textContent="WHERE UnitPrice < 10"; d.appendChild(document.createElement("br")); var m=document.createElement("b"); m.textContent="11 of 77 rows match"; d.appendChild(m);
+      return true;
+    });
+  }
+  function stop3(my){
+    var body=$("#rows"); body.innerHTML=""; $("#rs").classList.add("on");
+    var p=Promise.resolve(true);
+    ROWS.forEach(function(r,k){
+      p=p.then(function(ok){
+        if(!ok||my!==run) return false;
+        var g=document.createElement("span"); g.className="pkt row"; g.textContent=r[1];
+        launch(g,$("#cyl"));
+        say("<b class=\"y\">ResultSet</b>: the rows come back one at a time. next() steps onto row "+(k+1)+": "+r[1]+", "+r[2]+".","y",
+          "while (results.next())   // true");
+        return move(g,$("#rs"),300).then(function(){
+          g.remove(); if(my!==run) return false;
+          var old=body.querySelector("tr.cur"); if(old) old.classList.remove("cur");
+          var tr=document.createElement("tr"); tr.className="in cur";
+          [String(r[0]),r[1],r[2]].forEach(function(v,c){ var td=document.createElement("td"); td.textContent=v; if(c===2) td.className="r"; tr.appendChild(td); });
+          body.appendChild(tr);
+          return wait(150).then(function(){ return my===run; });
+        });
+      });
+    });
+    return p.then(function(ok){
+      if(!ok||my!==run) return false;
+      var old=body.querySelector("tr.cur"); if(old) old.classList.remove("cur");
+      var tr=document.createElement("tr"); tr.className="end in"; var td=document.createElement("td"); td.colSpan=3; td.textContent="no more rows"; tr.appendChild(td); body.appendChild(tr);
+      $("#cyl").classList.remove("run");
+      say("next() returns <b class=\"w\">false</b>: no rows left, so the loop ends. "+ROWS.length+" rows came back, one at a time.","g",
+        "while (results.next())   // false, the loop ends");
+      return true;
+    });
+  }
+  function stop4(my){
+    var i=held, g=launch(connEl(i),$("#hold"));
+    held=-1; drawHold();
+    return move(g,$("#slots").children[i],620).then(function(){
+      g.remove(); if(my!==run) return false;
+      pool[i]=true; drawPool();
+      say("<b class=\"g\">close</b>: the connection is not destroyed, it goes back to the pool for the next call. The next call starts at stop 1 again.","g",
+        "}   // try-with-resources closes the connection here");
+      return true;
+    });
+  }
+  function forget(){
+    if(busy||frozen||step!==4) return;
+    var my=run, i=held, g=launch(connEl(i),$("#hold"));
+    busy=true; buttons(); held=-1; drawHold();
+    move(g,$("#tray").hidden?$("#poolc"):$("#lost"),620).then(function(){
+      g.remove(); if(my!==run) return;
+      lost.push(i); drawPool();
+      var n=free();
+      say("Nobody called close(). <b class=\"w\">Connection "+(i+1)+" never goes back</b> to the pool: "+n+" of "+N+" left."+(n===0?" The next call will find the pool empty.":" Run the five stops again."),"w",
+        "// no connection.close(): it stays borrowed");
+      step=0; busy=false; buttons();
+    });
+  }
+
+  var STOPS=[null,stop1,stop2,stop3,stop4];
+  function press(i){
+    if(busy||frozen||i!==step) return;
+    if(i===0){ stop0(); return; }
+    var my=run; busy=true; buttons();
+    STOPS[i](my).then(function(ok){
+      if(my!==run) return;
+      busy=false;
+      if(ok) step=(i+1)%5;
+      buttons();
+    });
+  }
+  function reset(){
+    run++; step=0; busy=false; frozen=false; held=-1; lost=[]; pool=[];
+    for(var i=0;i<N;i++) pool.push(true);
+    var g=document.querySelectorAll(".fly"); for(var n=0;n<g.length;n++) g[n].remove();
+    clearRows(); $("#rs").classList.remove("on"); $("#sql").classList.remove("on"); $("#dbs").textContent="";
+    $("#cyl").classList.remove("run"); $("#pool").classList.remove("lit");
+    drawPool(); drawHold(); buttons();
+    say("A pool of three ready connections, your code with one query to run, and the database. Press the five stops in order, starting with DataSource.","",
+      "SELECT ProductID, ProductName, UnitPrice FROM Products WHERE UnitPrice < 10");
+  }
+  $("#stops").addEventListener("click",function(e){
+    var b=e.target.closest(".stop"); if(b){ press(Number(b.getAttribute("data-i"))); return; }
+    if(e.target.closest("#forget")) forget();
+  });
+  $("#bReset").addEventListener("click",reset);
+  reset();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"16-the-jdbc-pipeline"});</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Nested Query | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .zone{padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+
+  /* the one statement, big */
+  .sql{font-family:var(--mono);font-size:clamp(.92rem,1.7vw,1.2rem);line-height:1.6;color:var(--ink);white-space:pre;overflow-x:auto;margin:0}
+  .sql .kw{color:var(--accent)}
+  .inner{display:inline-block;vertical-align:top;white-space:pre;padding:2px 8px;margin:-3px 0;border-radius:10px;
+    border:1px dashed rgba(255,200,98,.55);background:rgba(255,200,98,.05);transition:border-color .3s,background .3s,box-shadow .3s}
+  .inner.lit{border-style:solid;border-color:var(--gold);background:rgba(255,200,98,.13);box-shadow:0 0 0 3px rgba(255,200,98,.12)}
+  .inner.list{border-style:solid;border-color:var(--gold);color:var(--gold);animation:land .35s ease}
+  .arrow{text-align:center;font-family:var(--mono);color:var(--muted);font-size:.9rem;line-height:1;padding:9px 0}
+
+  /* three tables side by side */
+  .tables{display:grid;grid-template-columns:190px minmax(0,1fr) 270px;gap:12px;align-items:start}
+  @media (max-width:980px){.tables{grid-template-columns:190px minmax(0,1fr)}.tables .outz{grid-column:1 / -1}}
+  @media (max-width:600px){.tables{grid-template-columns:1fr}}
+  .innerz{border-color:rgba(255,200,98,.45);background:rgba(255,200,98,.04)}
+  .step{font-family:var(--mono);font-size:.84rem;padding:10px 14px;border-radius:10px;cursor:pointer;width:100%;margin-bottom:12px;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .step:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .step:disabled{opacity:.35;cursor:default;border-color:var(--line);background:transparent;color:var(--muted)}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--mono);font-size:.86rem}
+  th{text-align:left;font-weight:500;font-size:.7rem;letter-spacing:.08em;color:var(--muted);padding:7px 10px;
+    border-bottom:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+  td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap;transition:background .3s,color .3s,opacity .3s}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr td:first-child{border-left:3px solid transparent}
+  tr.chk td{background:rgba(255,200,98,.12)} tr.chk td:first-child{border-left-color:var(--gold)}
+  tr.keep td{background:rgba(70,217,138,.1);color:#d8ffe9} tr.keep td:first-child{border-left-color:var(--good)}
+  tr.out td{opacity:.3}
+  td.mark{width:1%;font-size:.72rem;color:var(--muted)}
+  tr.keep td.mark{color:var(--good)} tr.out td.mark{opacity:1;color:var(--warn)}
+  .ids td{color:var(--gold)}
+  .ids tr.hit td{background:rgba(70,217,138,.14);color:var(--good);border-left-color:var(--good)}
+  .ids tr.land td{animation:land .3s ease}
+  .more td{color:var(--muted);font-size:.74rem;white-space:normal}
+  .res tr.land td{animation:land .35s ease}
+  .none{font-family:var(--mono);font-size:.74rem;color:rgba(132,150,182,.7);padding:10px 2px}
+  @keyframes land{from{transform:scale(.9);opacity:.3}to{transform:none;opacity:1}}
+  .ghost{position:fixed;z-index:50;margin:0;pointer-events:none;font-family:var(--mono);font-size:.9rem;color:var(--gold);
+    padding:6px 12px;border-radius:10px;border:1px solid var(--gold);background:#1a2238;box-shadow:0 14px 40px -10px rgba(0,0,0,.9)}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#10-a-nested-query">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 3-3 &middot; Nested Queries</p>
+  <h1>A Nested Query</h1>
+  <p class="lede"><b>Run the inner query, then watch its answer feed the outer one.</b></p>
+
+  <div class="stage">
+    <div class="zone">
+      <p class="hd">Which films are Documentaries, and how long do they run?</p>
+      <pre class="sql" id="sql"></pre>
+    </div>
+    <div class="arrow">&#8595;</div>
+    <div class="tables">
+      <div class="zone innerz">
+        <p class="hd">inner query &middot; answer</p>
+        <button class="step" id="bInner">Run the inner query</button>
+        <div id="ids"></div>
+      </div>
+      <div class="zone">
+        <p class="hd">film &middot; six of its 1,000 rows</p>
+        <button class="step" id="bOuter">Run the outer query</button>
+        <table id="film"><thead><tr><th class="n">film_id</th><th>title</th><th class="n">length</th><th></th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="zone outz">
+        <p class="hd">the result</p>
+        <div id="res"></div>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The inner query runs first, and its answer becomes part of the outer query.</b> Here the answer is a list of film_id values, so the outer WHERE uses <code>IN</code>: a row is kept when its film_id is in the list. When the inner query gives back a single value, <code>=</code> works. The inner query always sits in parentheses.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+
+  /* sakila, checked on the database: SELECT film_id FROM film_category WHERE category_id = 6 gives 68 rows, starting with these */
+  var IDS=[1,3,40,58,62,72,85,101], TOTAL=68;
+  /* six rows of film; 1, 3 and 40 are Documentaries */
+  var FILMS=[[1,"ACADEMY DINOSAUR",86],[2,"ACE GOLDFINGER",48],[3,"ADAPTATION HOLES",50],
+             [4,"AFFAIR PREJUDICE",117],[40,"ARMY FLINTSTONES",148],[41,"ARSENIC INDEPENDENCE",137]];
+  var LIST_TXT="("+IDS.join(", ")+", ...)";
+  var INNER_SQL="SELECT film_id FROM film_category WHERE category_id = 6;";
+
+  var phase=0, run=0, busy=false, innerSpan, idsBody, resBody;
+  var bInner=$("#bInner"), bOuter=$("#bOuter"), fBody=$("#film tbody");
+
+  function kw(w){ return '<span class="kw">'+w+'</span>'; }
+  function drawSql(asList){
+    var s=$("#sql");
+    s.innerHTML=kw("SELECT")+" title, length\n"+kw("FROM")+"   film\n"+kw("WHERE")+"  film_id "+kw("IN")+" <span class=\"inner\" id=\"inner\"></span>;";
+    innerSpan=$("#inner");
+    if(asList){ innerSpan.textContent=LIST_TXT; innerSpan.classList.add("list"); }
+    else innerSpan.innerHTML="("+kw("SELECT")+" film_id\n "+kw("FROM")+" film_category\n "+kw("WHERE")+" category_id = 6)";
+  }
+  function buttons(){
+    bInner.disabled=busy||phase>0;
+    bOuter.disabled=busy||phase<1;
+    bOuter.textContent=phase>=2?"Run the outer query again":"Run the outer query";
+  }
+  function build(){
+    run++; busy=false; phase=0;
+    var g=document.querySelectorAll(".ghost"); for(var n=0;n<g.length;n++) g[n].remove();
+    drawSql(false);
+    $("#ids").innerHTML=""; $("#ids").appendChild(el("div","none","not run yet"));
+    fBody.innerHTML="";
+    FILMS.forEach(function(f){
+      var tr=el("tr"); tr.appendChild(el("td","n",String(f[0]))); tr.appendChild(el("td","",f[1]));
+      tr.appendChild(el("td","n",String(f[2]))); tr.appendChild(el("td","mark","")); fBody.appendChild(tr);
+    });
+    $("#res").innerHTML=""; $("#res").appendChild(el("div","none","nothing yet"));
+    buttons();
+    say("Two queries, one inside the other. The inner one, in the <b class=\"y\">gold box</b>, has to run first.","");
+  }
+  function idsTable(){
+    var t=el("table","ids"), h=el("thead"), hr=el("tr");
+    hr.appendChild(el("th","n","film_id")); h.appendChild(hr); t.appendChild(h);
+    idsBody=el("tbody"); t.appendChild(idsBody);
+    var box=$("#ids"); box.innerHTML=""; box.appendChild(t);
+  }
+  function resTable(){
+    var t=el("table","res"), h=el("thead"), hr=el("tr");
+    hr.appendChild(el("th","","title")); hr.appendChild(el("th","n","length")); h.appendChild(hr); t.appendChild(h);
+    resBody=el("tbody"); t.appendChild(resBody);
+    var box=$("#res"); box.innerHTML=""; box.appendChild(t);
+  }
+
+  /* press 1: the inner query runs on its own and gives back one column */
+  function runInner(){
+    if(busy||phase>0) return;
+    var my=run; busy=true; buttons();
+    innerSpan.classList.add("lit");
+    idsTable();
+    var chain=Promise.resolve();
+    IDS.forEach(function(id){
+      chain=chain.then(function(){ if(my!==run) return;
+        var tr=el("tr","land"); tr.appendChild(el("td","n",String(id))); idsBody.appendChild(tr); return wait(110); });
+    });
+    chain.then(function(){
+      if(my!==run) return;
+      var tr=el("tr","more"); tr.appendChild(el("td","","... "+(TOTAL-IDS.length)+" more, "+TOTAL+" rows")); idsBody.appendChild(tr);
+      innerSpan.classList.remove("lit");
+      phase=1; busy=false; buttons();
+      say("The inner query ran first, on its own. It gave back one column: the <b class=\"y\">film_id</b> of all "+TOTAL+" Documentary films.","y",INNER_SQL);
+    });
+  }
+
+  function fly(from,to,txt){
+    if(reduce||!from.animate) return Promise.resolve();
+    var a=from.getBoundingClientRect(), b=to.getBoundingClientRect(), g=el("span","ghost",txt);
+    g.style.left=a.left+"px"; g.style.top=a.top+"px";
+    document.body.appendChild(g);
+    var gw=g.getBoundingClientRect(), dx=b.left+b.width/2-(a.left+gw.width/2), dy=b.top+b.height/2-(a.top+gw.height/2);
+    return new Promise(function(r){
+      g.animate([{transform:"translate(0,0)"},{transform:"translate("+dx+"px,"+dy+"px)"}],{duration:620,easing:"cubic-bezier(.5,0,.3,1)"})
+        .onfinish=function(){ g.remove(); r(); };
+    });
+  }
+
+  /* press 2: the list takes the place of the inner query, then the film rows are checked one at a time */
+  function runOuter(){
+    if(busy||phase<1) return;
+    var my=run; busy=true; buttons();
+    var start;
+    if(phase===1){
+      start=fly($("#ids"),innerSpan,LIST_TXT).then(function(){
+        if(my!==run) return;
+        drawSql(true);
+        say("The answer takes the place of the inner query. The outer query is now a plain WHERE with a list.","y","WHERE film_id IN "+LIST_TXT);
+        return wait(1300);
+      });
+    } else {
+      var rows=fBody.children; for(var n=0;n<rows.length;n++){ rows[n].className=""; rows[n].lastChild.textContent=""; }
+      var hits=idsBody.querySelectorAll("tr.hit"); for(var k=0;k<hits.length;k++) hits[k].classList.remove("hit");
+      start=Promise.resolve();
+    }
+    start=start.then(function(){ if(my===run) resTable(); });
+    var kept=0;
+    FILMS.forEach(function(f,n){
+      start=start.then(function(){
+        if(my!==run) return;
+        var tr=fBody.children[n]; tr.className="chk";
+        say("Is film_id <b class=\"y\">"+f[0]+"</b> in the list?","y","WHERE film_id IN "+LIST_TXT);
+        return wait(450).then(function(){
+          if(my!==run) return;
+          var at=IDS.indexOf(f[0]);
+          if(at>=0){
+            kept++; tr.className="keep"; tr.lastChild.textContent="in the list";
+            idsBody.children[at].classList.add("hit");
+            var r=el("tr","land"); r.appendChild(el("td","",f[1])); r.appendChild(el("td","n",String(f[2]))); resBody.appendChild(r);
+            say("film_id <b class=\"g\">"+f[0]+"</b> is in the list: "+f[1]+" is kept.","g");
+          } else {
+            tr.className="out"; tr.lastChild.textContent="not in it";
+            say("film_id <b class=\"w\">"+f[0]+"</b> is not in the list: "+f[1]+" is left out.","w");
+          }
+          return wait(450);
+        });
+      });
+    });
+    start.then(function(){
+      if(my!==run) return;
+      phase=2; busy=false; buttons();
+      say("The outer query kept <b class=\"g\">"+kept+" of these 6 rows</b>, the ones whose film_id is in the list. On all 1,000 films it keeps "+TOTAL+".","g",
+        "SELECT title, length FROM film WHERE film_id IN "+LIST_TXT+";");
+    });
+  }
+
+  bInner.addEventListener("click",runInner);
+  bOuter.addEventListener("click",runOuter);
+  $("#bReset").addEventListener("click",build);
+  build();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"10-a-nested-query"});</script>
+</body>
+</html>

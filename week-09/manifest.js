@@ -1,0 +1,51 @@
+/* Week 9 manifest: every page of the week, per kind, in order. The rail and the week index read this.
+ * Visuals follow the idea list in .planning/week-09-plan.md (2026-12-03): file number = position in this list. */
+window.HUB_MANIFEST = {
+  week: 9,
+  title: "Introduction to SQL",
+  live: false,            // built 2026-12-03 ahead of Ray's review; local only
+  visuals: [
+    { file: "01-a-table.html", title: "A Table", group: "Workbook 7a · Section 1-1" },
+    { file: "02-choosing-columns.html", title: "Choosing Columns: SELECT and FROM", group: "Workbook 7a · Section 2-1" },
+    { file: "03-choosing-rows.html", title: "Choosing Rows: WHERE", group: "Workbook 7a · Section 2-1" },
+    { file: "04-sorting-the-result.html", title: "Sorting the Result: ORDER BY", group: "Workbook 7a · Section 2-1" },
+    { file: "05-like-and-wildcards.html", title: "LIKE and Wildcards", group: "Workbook 7a · Section 2-1" },
+    { file: "06-null-is-not-a-value.html", title: "NULL Is Not a Value", group: "Workbook 7a · Section 2-1" },
+    { file: "07-many-rows-one-answer.html", title: "Many Rows, One Answer", group: "Workbook 7a · Section 3-1" },
+    { file: "08-group-by.html", title: "GROUP BY", group: "Workbook 7a · Section 3-2" },
+    { file: "09-where-or-having.html", title: "WHERE or HAVING", group: "Workbook 7a · Section 3-2" },
+    { file: "10-a-nested-query.html", title: "A Nested Query", group: "Workbook 7a · Section 3-3" },
+    { file: "11-keys-between-tables.html", title: "Keys Between Tables", group: "Workbook 7a · Section 4-1" },
+    { file: "12-inner-join.html", title: "INNER JOIN", group: "Workbook 7a · Section 4-1" },
+    { file: "13-left-join.html", title: "LEFT JOIN", group: "Workbook 7a · Section 4-1" },
+    { file: "14-the-where-on-a-change.html", title: "The WHERE on a Change", group: "Workbook 7a · Section 5-1" },
+    { file: "15-create-table.html", title: "CREATE TABLE", group: "Workbook 7a · Section 5-2" },
+    { file: "16-the-jdbc-pipeline.html", title: "The JDBC Pipeline", group: "Workbook 7a · Section 6-1" },
+    { file: "17-injection-or-placeholder.html", title: "Injection or Placeholder", group: "Workbook 7a · Section 6-2" },
+    { file: "18-the-dao-and-jpa.html", title: "The DAO, and What JPA Will Do", group: "Workbook 7a · Sections 6-3 and 6-4" }
+  ],
+  reference: [
+    { file: "cheat-sheet.html", title: "Week 9 Cheat Sheet", group: "Reference", desc: "The statements of the week on one page: SELECT with every clause, the aggregate functions, joins, INSERT, UPDATE, DELETE, CREATE TABLE, and the JDBC pattern." },
+    { file: "clause-order.html", title: "The Order of the Clauses", group: "Reference", desc: "SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY: the order they are written in and what each one does, on one statement you can switch on clause by clause." },
+    { file: "glossary.html", title: "Glossary", group: "Reference", desc: "The words of the week, each in one sentence, with the page that shows it." },
+    { file: "common-errors.html", title: "Common Errors", group: "Reference", desc: "Unknown column, a table that does not exist, a syntax error, safe update mode, a row another table still points at, access denied, column not found: what it says, what to do." }
+  ],
+  exercises: [
+    { file: "reading-the-exercises.html", title: "Reading This Week's Exercises", group: "Before you start", desc: "Tap any sentence of a workbook-style SQL exercise and see what it asks you to write. Invented exercises, this week's words." },
+    { file: "basic-queries.html", title: "Basic Queries", group: "Workbook 7a · Section 2-1", desc: "Sixteen questions about Northwind answered with SELECT, WHERE, ORDER BY, LIKE, BETWEEN and DISTINCT, saved as .sql files." },
+    { file: "aggregates-and-grouping.html", title: "Aggregates and Grouping", group: "Workbook 7a · Section 3-2", desc: "Nine questions about Northwind answered with COUNT, SUM, AVG, MIN, MAX, GROUP BY and HAVING." },
+    { file: "nested-queries.html", title: "Nested Queries", group: "Workbook 7a · Section 3-3", desc: "Five questions about Northwind where one query needs the answer of another." },
+    { file: "joins.html", title: "Joins", group: "Workbook 7a · Section 4-1", desc: "Six questions about Northwind whose answer sits in two or three tables at once." },
+    { file: "insert-update-delete.html", title: "Insert, Update and Delete", group: "Workbook 7a · Section 5-1", desc: "Add a supplier and a product to Northwind, change the price, then remove both again." },
+    { file: "northwind-traders.html", title: "NorthwindTraders", group: "Workbook 7a · Section 6-4", desc: "A Java program with a home screen that lists the products and the customers of Northwind." },
+    { file: "pageturner-workshop.html", title: "Workshop: PageTurner Bookstore", group: "Workshop", desc: "Twenty-five questions for an online bookstore's database, from one table to joins and nested queries, with five bonus questions." }
+  ],
+  games: [
+    { file: "query-output-predictor.html", title: "Query Output Predictor", group: "Workbook 7a · Section 2-1", desc: "A statement and a small table: pick the rows that come back." },
+    { file: "like-pattern-match.html", title: "LIKE Pattern Match", group: "Workbook 7a · Section 2-1", desc: "A pattern with % and a list of titles: tap the ones that match." },
+    { file: "clause-order.html", title: "Clause Order", group: "Workbook 7a · Section 3-2", desc: "The clauses of a statement, shuffled: put them back in the order they are written." },
+    { file: "where-or-having.html", title: "WHERE or HAVING", group: "Workbook 7a · Section 3-2", desc: "A condition and a question: does the condition belong in WHERE or in HAVING." },
+    { file: "join-matcher.html", title: "Join Matcher", group: "Workbook 7a · Section 4-1", desc: "Two small tables and a join: how many rows are in the result." },
+    { file: "bug-hunter-9.html", title: "Bug Hunter 9", group: "Workbook 7a", desc: "Short SQL and JDBC snippets, one mistake each: tap the line that breaks it." }
+  ]
+};

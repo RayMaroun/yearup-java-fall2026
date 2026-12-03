@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Order of the Clauses | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the one statement, one clause per line */
+  .sql{border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);padding:10px 12px;margin-bottom:16px}
+  .cl{display:grid;grid-template-columns:44px minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:center;
+    padding:6px 6px;border-radius:10px;transition:background .2s}
+  .cl + .cl{border-top:1px dashed rgba(255,255,255,.05)}
+  .cl.last{background:rgba(110,160,255,.07)}
+  .sw{width:40px;height:22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);cursor:pointer;
+    position:relative;transition:.2s;padding:0}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw[aria-pressed="true"]{background:rgba(70,217,138,.18);border-color:rgba(70,217,138,.6)}
+  .sw[aria-pressed="true"]::after{left:21px;background:var(--good)}
+  .sw.lock{cursor:pointer;border-style:dashed}
+  .sw.lock::after{left:21px;background:rgba(70,217,138,.55)}
+  .sw.ghost{border-style:dotted;background:transparent}
+  .sw.ghost::after{display:none}
+  .sw[aria-disabled="true"]{opacity:.4}
+  .sw:hover{border-color:var(--accent)}
+  .stmt{font-family:var(--mono);font-size:clamp(.95rem,1.8vw,1.22rem);color:var(--ink);white-space:nowrap;overflow-x:auto;transition:opacity .25s;cursor:pointer;
+    background:none;border:0;text-align:left;padding:0}
+  .stmt .kw{color:var(--accent)}
+  .stmt .chg{color:var(--gold);border-radius:4px;transition:background .6s}
+  .stmt .chg.flash{background:rgba(255,200,98,.22)}
+  .cl.off .stmt{opacity:.3;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+  .cl.ghost .stmt{opacity:.5;font-style:italic;font-size:clamp(.8rem,1.4vw,.95rem)}
+  .does{font-size:.84rem;color:var(--muted);line-height:1.4}
+  .cl.off .does{opacity:.55}
+
+  /* the result */
+  .zone{padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+  .rhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .cnt{font-family:var(--disp);font-weight:700;font-size:1.45rem;font-variant-numeric:tabular-nums;color:var(--good)}
+  .cnt span{font-family:var(--mono);font-weight:400;font-size:.7rem;color:var(--muted);letter-spacing:.08em;margin-left:6px}
+  table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.84rem;margin-top:6px}
+  th{text-align:left;font-weight:500;color:var(--muted);font-size:.68rem;letter-spacing:.08em;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.16)}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  tbody.in tr{animation:land .35s ease both}
+  @keyframes land{from{opacity:.15;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .more{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:8px 2px 0}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){
+    .cl{grid-template-columns:44px minmax(0,1fr)}
+    .does{grid-column:2}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#clause-order">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Week 9 &middot; Reference</p>
+  <h1>The Order of the Clauses</h1>
+  <p class="lede"><b>One statement on the film table. Switch its clauses on and off and watch the result change.</b></p>
+
+  <div class="stage">
+    <span class="hd">the statement &middot; clauses in the order they are written</span>
+    <div class="sql" id="sql"></div>
+
+    <div class="zone">
+      <div class="rhead">
+        <span class="hd">the result</span>
+        <span class="cnt" id="cnt"></span>
+      </div>
+      <table>
+        <thead id="rh"></thead>
+        <tbody id="rb"></tbody>
+      </table>
+      <p class="more" id="more"></p>
+    </div>
+
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Clauses are always written in the same order: SELECT, FROM, JOIN ... ON, WHERE, GROUP BY, HAVING, ORDER BY, and LIMIT last.</b> Any of them after FROM can be left out, but the ones you use keep their place. WHERE picks rows before the groups are made; HAVING picks groups after.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Every result below was run on sakila (MySQL 8.0.46), read only. */
+  var ROWS={
+    plain:{total:1000,rows:[
+      ["ACADEMY DINOSAUR","PG",86],["ACE GOLDFINGER","G",48],["ADAPTATION HOLES","NC-17",50],["AFFAIR PREJUDICE","G",117],
+      ["AFRICAN EGG","G",130],["AGENT TRUMAN","PG",169],["AIRPLANE SIERRA","PG-13",62],["AIRPORT POLLOCK","R",54]]},
+    where:{total:457,rows:[
+      ["AFRICAN EGG","G",130],["AGENT TRUMAN","PG",169],["ALAMO VIDEOTAPE","G",126],["ALASKA PHANTOM","PG",136],
+      ["ALI FOREVER","PG",150],["ALLEY EVOLUTION","NC-17",180],["AMERICAN CIRCUS","R",129],["ANALYZE HOOSIERS","R",181]]},
+    order:{total:1000,rows:[
+      ["ALIEN CENTER","NC-17",46],["IRON MOON","PG",46],["KWAI HOMEWARD","PG-13",46],["LABYRINTH LEAGUE","PG-13",46],
+      ["RIDGEMONT SUBMARINE","PG-13",46],["DIVORCE SHINING","G",47],["DOWNHILL ENOUGH","G",47],["HALLOWEEN NUTS","PG-13",47]]},
+    whereorder:{total:457,rows:[
+      ["ARIZONA BANG","PG",121],["BOOGIE AMELIE","R",121],["BRANNIGAN SUNRISE","PG",121],["DANGEROUS UPTOWN","PG",121],
+      ["HARRY IDAHO","PG-13",121],["JUMANJI BLADE","G",121],["PARIS WEEKEND","PG-13",121],["PURE RUNNER","NC-17",121]]}
+  };
+  /* grouped: key = W (where) H (having) O (order by), 0 or 1 */
+  var GROUPS={
+    "000":[["PG",194],["G",178],["NC-17",210],["PG-13",223],["R",195]],
+    "001":[["G",178],["PG",194],["R",195],["NC-17",210],["PG-13",223]],
+    "010":[["PG",194],["G",178],["NC-17",210],["PG-13",223],["R",195]],
+    "011":[["G",178],["PG",194],["R",195],["NC-17",210],["PG-13",223]],
+    "100":[["G",72],["PG",82],["NC-17",95],["R",90],["PG-13",118]],
+    "101":[["G",72],["PG",82],["R",90],["NC-17",95],["PG-13",118]],
+    "110":[["NC-17",95],["R",90],["PG-13",118]],
+    "111":[["R",90],["NC-17",95],["PG-13",118]]
+  };
+
+  var on={where:false,group:false,having:false,order:false};
+  var last=null, lastChanged=false;
+
+  var LINES=[
+    {id:"select",kind:"lock",does:"Names the columns the result shows."},
+    {id:"from",kind:"lock",does:"Names the table the rows come from."},
+    {id:"join",kind:"ghost",does:"Adds a second table, right after FROM. This statement reads one table, so it has none."},
+    {id:"where",kind:"sw",does:"Keeps only the rows that pass the test."},
+    {id:"group",kind:"sw",does:"Makes one group per rating; COUNT(*) runs once per group."},
+    {id:"having",kind:"sw",does:"Keeps only the groups that pass the test. Needs GROUP BY."},
+    {id:"order",kind:"sw",does:"Sorts the result."},
+    {id:"limit",kind:"ghost",does:"Keeps only the first rows. Always the very last clause."}
+  ];
+
+  function text(id){
+    var g=on.group;
+    switch(id){
+      case "select": return '<span class="kw">SELECT</span> '+(g?'<span class="chg">rating, COUNT(*) AS films</span>':'<span class="chg">title, rating, length</span>');
+      case "from": return '<span class="kw">FROM</span> film';
+      case "join": return '<span class="kw">JOIN</span> another_table <span class="kw">ON</span> ... would go here';
+      case "where": return '<span class="kw">WHERE</span> length > 120';
+      case "group": return '<span class="kw">GROUP BY</span> rating';
+      case "having": return '<span class="kw">HAVING</span> COUNT(*) >= 90';
+      case "order": return '<span class="kw">ORDER BY</span> '+(g?'<span class="chg">films</span>':'<span class="chg">length, title</span>');
+      case "limit": return '<span class="kw">LIMIT</span> ... would go last';
+    }
+    return "";
+  }
+
+  function drawSql(flash){
+    var h="";
+    LINES.forEach(function(L){
+      var cls="cl", sw;
+      if(L.kind==="lock"){ sw='<button class="sw lock" data-id="'+L.id+'" aria-pressed="true" aria-label="'+L.id+' is always needed"></button>'; }
+      else if(L.kind==="ghost"){ cls+=" ghost"; sw='<button class="sw ghost" data-id="'+L.id+'" aria-label="where '+L.id+' goes"></button>'; }
+      else {
+        if(!on[L.id]) cls+=" off";
+        var dis=(L.id==="having"&&!on.group)?' aria-disabled="true"':'';
+        sw='<button class="sw" data-id="'+L.id+'" aria-pressed="'+(on[L.id]?"true":"false")+'"'+dis+' aria-label="switch '+L.id+'"></button>';
+      }
+      if(L.id===last) cls+=" last";
+      h+='<div class="'+cls+'">'+sw+'<button class="stmt" data-id="'+L.id+'" tabindex="-1">'+text(L.id)+'</button><span class="does">'+L.does+'</span></div>';
+    });
+    $("#sql").innerHTML=h;
+    if(flash){
+      var chg=document.querySelectorAll("#sql .chg");
+      Array.prototype.forEach.call(chg,function(c){ c.classList.add("flash"); setTimeout(function(){c.classList.remove("flash");},900); });
+    }
+  }
+
+  function key(){ return (on.where?"1":"0")+(on.having?"1":"0")+(on.order?"1":"0"); }
+  function plainKey(){ return on.where&&on.order?"whereorder":on.where?"where":on.order?"order":"plain"; }
+
+  function drawResult(){
+    var rh=$("#rh"), rb=$("#rb"), h="", n, shown;
+    if(on.group){
+      rh.innerHTML='<tr><th>rating</th><th class="num">films</th></tr>';
+      var g=GROUPS[key()];
+      g.forEach(function(r){ h+='<tr><td>'+r[0]+'</td><td class="num">'+r[1]+'</td></tr>'; });
+      n=g.length; shown=n;
+      $("#more").textContent=on.order?"":"No ORDER BY: the groups come back in no promised order.";
+    } else {
+      rh.innerHTML='<tr><th>title</th><th>rating</th><th class="num">length</th></tr>';
+      var d=ROWS[plainKey()];
+      d.rows.forEach(function(r){ h+='<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="num">'+r[2]+'</td></tr>'; });
+      n=d.total; shown=d.rows.length;
+      $("#more").textContent="The first "+shown+" rows shown, "+(n-shown)+" more below."+(on.order?"":" No ORDER BY: no promised order.");
+    }
+    rb.innerHTML=h;
+    if(!reduce){ rb.classList.remove("in"); void rb.offsetWidth; rb.classList.add("in");
+      Array.prototype.forEach.call(rb.rows,function(tr,i){ tr.style.animationDelay=(i*40)+"ms"; }); }
+    $("#cnt").innerHTML=n+'<span>'+(n===1?"ROW":"ROWS")+'</span>';
+  }
+
+  function say(html,tone){
+    $("#caption").className="caption"+(tone?" "+tone:"");
+    $("#status").innerHTML=html;
+  }
+
+  function counts(){
+    var g=GROUPS[key()];
+    return g.map(function(r){return r[0]+" "+r[1];}).join(", ");
+  }
+
+  function explain(id){
+    var w=on.where;
+    switch(id){
+      case "select":
+        return say(on.group?'SELECT shows <b class="y">rating</b> and the count of each group. Once rows are grouped, it can only show the grouped column and aggregates.'
+                           :'SELECT shows three columns: <b class="y">title, rating, length</b>. The film table has more, but only these come back.');
+      case "from": return say('FROM says the rows come from the <b class="y">film</b> table: 1000 films in all.');
+      case "join": return say('A JOIN ... ON would go <b class="y">right after FROM</b>, before WHERE. This statement needs one table, so there is no JOIN.');
+      case "limit": return say('LIMIT would go <b class="y">last</b>, after ORDER BY: LIMIT 3 keeps only the first 3 rows of the sorted result.');
+    }
+  }
+
+  function press(id){
+    var L=null; LINES.forEach(function(x){ if(x.id===id) L=x; });
+    if(!L) return;
+    last=id;
+    if(L.kind!=="sw"){ drawSql(false); explain(id); return; }
+    if(id==="having"&&!on.group){ drawSql(false); say('HAVING filters <b class="w">groups</b>, so it needs GROUP BY. Switch GROUP BY on first.','w'); return; }
+
+    on[id]=!on[id];
+    var groupChanged=(id==="group");
+    if(id==="group"&&!on.group&&on.having){ on.having=false; }
+    drawSql(groupChanged); drawResult();
+
+    var w=on.where, s;
+    if(id==="where"){
+      if(on.group) s=on.where?'WHERE drops the short films <b class="g">before</b> the groups are made, so every count falls: '+counts()+'.'
+                             :'Without WHERE every film is counted: '+counts()+'.';
+      else s=on.where?'WHERE length > 120 keeps <b class="g">457</b> of the 1000 films.':'Without WHERE all <b class="g">1000</b> films come back.';
+      return say(s,on.where?"g":"");
+    }
+    if(id==="group"){
+      if(on.group) return say('GROUP BY turns '+(w?"457":"1000")+' rows into <b class="y">5 groups</b>. SELECT and ORDER BY change with it: a grouped result can only show the group column and aggregates like COUNT(*).','y');
+      return say('Without GROUP BY each film is its own row again'+(w?', 457 of them':'')+'. HAVING switches off with it.','y');
+    }
+    if(id==="having"){
+      if(!on.having) return say('Without HAVING every group stays: '+counts()+'.');
+      if(!w) return say('Every rating has at least 178 films, so HAVING COUNT(*) >= 90 <b class="g">removes no group</b>. Switch WHERE on and see.','g');
+      return say('G (72) and PG (82) have fewer than 90 films, so HAVING removes <b class="w">those two groups</b>. R stays with exactly 90.','g');
+    }
+    if(id==="order"){
+      if(on.order){
+        if(on.group) return say('ORDER BY films sorts the groups from the smallest count up: '+counts()+'.','g');
+        return say('ORDER BY length, title sorts the shortest first, '+(w?'121 minutes':'46 minutes')+'; films of the same length go by title.','g');
+      }
+      return say('Without ORDER BY the rows come back in no promised order.');
+    }
+  }
+
+  function reset(){
+    on={where:false,group:false,having:false,order:false}; last=null;
+    drawSql(false); drawResult();
+    say('SELECT and FROM are always there. Switch on <b class="y">WHERE</b>, <b class="y">GROUP BY</b>, <b class="y">HAVING</b> or <b class="y">ORDER BY</b>; a line that is off is struck through.');
+  }
+
+  $("#sql").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-id]"); if(!b) return;
+    press(b.getAttribute("data-id"));
+    var again=document.querySelector('#sql .sw[data-id="'+b.getAttribute("data-id")+'"]');
+    if(again&&b.classList.contains("sw")) again.focus();
+  });
+  $("#bReset").addEventListener("click",reset);
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+  reset();
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"reference",current:"clause-order"});</script>
+</body>
+</html>

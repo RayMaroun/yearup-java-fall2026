@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The DAO, and What JPA Will Do | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  @media (max-width:560px){.wrap{padding:18px 16px 60px}.back{padding:22px 16px 0}}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  [hidden]{display:none!important}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the switch: today or next week */
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .tab{font-family:var(--mono);font-size:.84rem;padding:9px 15px;border-radius:999px;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--muted);transition:.15s}
+  .tab:hover{border-color:var(--accent);color:var(--ink)}
+  .tab.on{background:rgba(110,160,255,.2);border-color:var(--accent);color:#fff}
+
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+  .ask{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+  .var{font-family:var(--mono);font-size:.84rem;color:var(--muted);padding:7px 12px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.3);white-space:nowrap}
+  .var b{color:var(--ink);font-weight:500;margin-left:6px}
+  .call{flex:1;min-width:240px;font-family:var(--mono);font-size:1.05rem;color:var(--gold);overflow-wrap:anywhere}
+  .call .obj{color:#bcd0ff}
+  .send{font-family:var(--mono);font-size:.84rem;padding:10px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .send:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .send:disabled{opacity:.35;cursor:default;border-color:var(--line);background:transparent}
+  .arrow{text-align:center;font-family:var(--mono);color:var(--muted);font-size:.9rem;line-height:1;padding:8px 0;transition:color .3s}
+  .arrow.on{color:var(--gold)}
+
+  /* the box that does the work */
+  .box{border-radius:18px;padding:16px;border:1px solid rgba(110,160,255,.45);background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.03));transition:border-color .3s,background .3s}
+  .boxhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .boxname{font-family:var(--mono);font-size:1.05rem;color:#fff}
+  .badge{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid rgba(110,160,255,.5);color:var(--accent)}
+  .box.closed{border:1px dashed rgba(132,150,182,.5);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,rgba(255,255,255,.01) 10px 20px)}
+  .box.closed .boxname{color:var(--muted)}
+  .box.closed .badge{border-color:rgba(70,217,138,.55);color:var(--good)}
+
+  .pool{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-bottom:10px}
+  .conn{width:42px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;
+    font-size:.62rem;color:var(--muted);transition:transform .35s,border-color .3s,background .3s,color .3s}
+  .conn.out{transform:translateY(-6px);border-color:var(--gold);background:rgba(255,200,98,.14);color:var(--gold)}
+  .sql{font-family:var(--mono);font-size:1rem;line-height:1.5;color:#bcd0ff;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);
+    overflow-wrap:anywhere;margin-bottom:12px;opacity:.35;transition:opacity .3s,border-color .3s}
+  .sql.on{opacity:1;border-color:rgba(255,200,98,.45)}
+  .sql .q{color:var(--gold);padding:0 3px;border-radius:5px;transition:background .3s}
+  .sql .q.lit{background:rgba(255,200,98,.18)}
+  .param{display:inline-flex;align-items:center;gap:8px;margin-left:12px;font-size:.78rem;color:var(--muted);white-space:nowrap}
+  .param .slot{min-width:40px;text-align:center;padding:2px 8px;border-radius:7px;border:1px dashed rgba(255,200,98,.45);color:var(--gold)}
+  .param .slot.full{border-style:solid;background:rgba(255,200,98,.12)}
+
+  .steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .st{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);
+    font-size:.95rem;color:var(--muted);transition:border-color .3s,background .3s,color .3s,opacity .3s}
+  .st .n{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--disp);font-weight:700;font-size:.8rem;border:1px solid var(--line);color:var(--muted);transition:.3s}
+  .st .tx{flex:1;min-width:180px}
+  .st.lit{border-color:var(--gold);background:rgba(255,200,98,.1);color:var(--ink)}
+  .st.lit .n{border-color:var(--gold);color:var(--gold)}
+  .st.ok{color:var(--ink)}
+  .st.ok .n{border-color:rgba(70,217,138,.6);color:var(--good)}
+  .box.closed .st{opacity:.55}
+  .box.closed .st.lit{opacity:.9;background:rgba(255,200,98,.06)}
+  .box.closed .st.ok{opacity:.75}
+  .rows{display:flex;flex-wrap:wrap;gap:5px;width:100%;padding-left:36px}
+  .rows:empty{display:none}
+  .cnt{font-family:var(--mono);font-size:.8rem;color:var(--gold);white-space:nowrap}
+
+  .chip{font-family:var(--mono);font-size:.78rem;padding:5px 9px;border-radius:9px;border:1px solid rgba(70,217,138,.5);background:rgba(0,0,0,.35);
+    color:var(--ink);white-space:nowrap}
+  .chip i{font-style:normal;color:var(--good);margin-left:6px}
+  .chip.in{animation:land .3s ease}
+  @keyframes land{from{transform:scale(.85);opacity:.3}to{transform:none;opacity:1}}
+  .got{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:34px}
+  .got .chip{font-size:.84rem;padding:6px 10px}
+  .none{font-family:var(--mono);font-size:.74rem;color:rgba(132,150,182,.7)}
+  .gothd{display:flex;justify-content:space-between;gap:10px}
+  .gothd .total{font-family:var(--mono);font-size:.72rem;color:var(--good)}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:560px){.rows{padding-left:0}.param{margin-left:0;margin-top:6px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#18-the-dao-and-jpa">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Sections 6-3 and 6-4</p>
+  <h1>The DAO, and What JPA Will Do</h1>
+  <p class="lede"><b>One request, two ways.</b> Send it today, then switch to next week and send it again.</p>
+
+  <div class="stage">
+    <div id="board">
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-m="dao">Today: JDBC, by hand</button>
+        <button class="tab" data-m="jpa">Next week: JPA</button>
+      </div>
+
+      <div class="zone">
+        <p class="hd">Main asks</p>
+        <div class="ask">
+          <span class="var">maxPrice<b>10</b></span>
+          <span class="call" id="call"></span>
+          <button class="send" id="send">Send the request</button>
+        </div>
+      </div>
+      <div class="arrow" id="a1">&#8595;</div>
+
+      <div class="box" id="box">
+        <div class="boxhd">
+          <span class="boxname" id="boxname"></span>
+          <span class="badge" id="badge"></span>
+        </div>
+        <div id="inside">
+          <div class="pool"><span>the pool</span><span class="conn" id="c0">conn</span><span class="conn">conn</span><span class="conn">conn</span></div>
+          <div class="sql" id="sql">SELECT ProductID, ProductName, UnitPrice FROM Products WHERE UnitPrice &lt; <span class="q" id="q">?</span><span class="param">? 1 = <span class="slot" id="slot">&#160;</span></span></div>
+        </div>
+        <ol class="steps" id="steps"></ol>
+      </div>
+
+      <div class="arrow" id="a2">&#8595;</div>
+      <div class="zone">
+        <div class="gothd"><p class="hd">Main gets back</p><span class="total" id="total"></span></div>
+        <div class="got" id="got"><span class="none">nothing yet</span></div>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A DAO keeps one table's database code in one class.</b> Main builds the pool once, hands it to <code>ProductDao</code> through the constructor, and only calls <code>getUnderPrice</code>. Next week a JPA repository answers the same request in one line: the five steps still run, written for you.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+
+  /* northwind: SELECT ProductID, ProductName, UnitPrice FROM Products WHERE UnitPrice < 10 (names exactly as stored) */
+  var ROWS=[["Konbu","6.00"],["Teatime Chocolate Biscuits","9.20"],["Tunnbrd","9.00"],["Guaran Fantstica","4.50"],["Geitost","2.50"],
+    ["Jack's New England Clam Chowder","9.65"],["Rogede sild","9.50"],["Zaanse koeken","9.50"],["Filo Mix","7.00"],["Tourtire","7.45"],["Rhnbru Klosterbier","7.75"]];
+  var STEPS=["Borrow a connection from the pool","Prepare the SQL, with a ? for the price","Fill the ? with 10","Loop over the rows, one Product for each","Give the connection back"];
+  var MODE={
+    dao:{obj:"productDao",meth:".getUnderPrice(maxPrice)",name:"ProductDao",badge:"you write this",
+      intro:"Today Main hands the request to <b class=\"a\">ProductDao</b>, the one class that holds the SQL for Products. Send it.",
+      say:[
+        "Step 1: the DAO borrows a connection from the pool that Main handed it.",
+        "Step 2: it prepares the SQL. The price is a <b class=\"y\">?</b>, not glued into the text.",
+        "Step 3: the ? gets its value, 10, sent apart from the SQL.",
+        null,
+        "Step 5: the connection goes back to the pool, ready for the next request."],
+      end:"Main gets <b class=\"g\">11 Products</b> and prints them. It never saw a line of SQL."},
+    jpa:{obj:"productRepository",meth:".findByUnitPriceLessThan(maxPrice)",name:"productRepository",badge:"done for you",
+      intro:"Next week the same request is <b class=\"y\">one line</b>, and the box that answers it is written for you. Send it.",
+      say:[
+        "Step 1, done for you: a connection is borrowed from the pool.",
+        "Step 2, done for you: the SQL is prepared, with a ?.",
+        "Step 3, done for you: the ? is filled with 10.",
+        null,
+        "Step 5, done for you: the connection goes back to the pool."],
+      end:"<b class=\"g\">Same 11 products.</b> The pool, the connection, the ?, the loop and the mapping all still ran: JPA wrote them for you."}
+  };
+  var mode="dao", run=0, busy=false;
+  var send=$("#send"), box=$("#box"), steps=$("#steps"), got=$("#got");
+
+  function line(){ return MODE[mode].obj+MODE[mode].meth; }
+  function build(){
+    run++; busy=false;
+    var M=MODE[mode];
+    var tb=document.querySelectorAll(".tab");
+    for(var k=0;k<tb.length;k++) tb[k].classList.toggle("on",tb[k].getAttribute("data-m")===mode);
+    var c=$("#call"); c.innerHTML=""; c.appendChild(el("span","obj",M.obj)); c.appendChild(document.createTextNode(M.meth));
+    $("#boxname").textContent=M.name; $("#badge").textContent=M.badge;
+    box.classList.toggle("closed",mode==="jpa");
+    $("#inside").hidden=mode==="jpa";
+    $("#c0").classList.remove("out"); $("#c0").textContent="conn";
+    $("#sql").classList.remove("on"); $("#q").classList.remove("lit");
+    var sl=$("#slot"); sl.textContent=" "; sl.classList.remove("full");
+    steps.innerHTML="";
+    STEPS.forEach(function(t,n){
+      var li=el("li","st"); li.appendChild(el("span","n",String(n+1))); li.appendChild(el("span","tx",t));
+      if(n===3){ li.appendChild(el("span","cnt","")); li.appendChild(el("div","rows")); }
+      steps.appendChild(li);
+    });
+    got.innerHTML=""; got.appendChild(el("span","none","nothing yet")); $("#total").textContent="";
+    $("#a1").classList.remove("on"); $("#a2").classList.remove("on");
+    send.disabled=false; send.textContent="Send the request";
+    say(M.intro,"",line());
+  }
+  function light(n){
+    var li=steps.children[n]; li.classList.add("lit");
+    if(n>0) { steps.children[n-1].classList.remove("lit"); steps.children[n-1].classList.add("ok"); }
+    return li;
+  }
+  function go(){
+    if(busy) return;
+    if(send.textContent!=="Send the request") build();
+    var my=++run, M=MODE[mode], dao=mode==="dao"; busy=true; send.disabled=true;
+    function alive(){ return my===run; }
+    $("#a1").classList.add("on");
+    var chain=wait(300);
+    /* steps 1 to 3 */
+    [0,1,2].forEach(function(n){
+      chain=chain.then(function(){
+        if(!alive()) return;
+        light(n);
+        if(dao&&n===0){ $("#c0").classList.add("out"); $("#c0").textContent="in use"; }
+        if(dao&&n===1){ $("#sql").classList.add("on"); $("#q").classList.add("lit"); }
+        if(dao&&n===2){ var sl=$("#slot"); sl.textContent="10"; sl.classList.add("full"); }
+        say(M.say[n],"y",line());
+        return wait(1300);
+      });
+    });
+    /* step 4: one row, one Product */
+    chain=chain.then(function(){ if(alive()) light(3); });
+    ROWS.forEach(function(r,n){
+      chain=chain.then(function(){
+        if(!alive()) return;
+        var li=steps.children[3];
+        li.querySelector(".cnt").textContent=(n+1)+" of 11";
+        if(dao){ var ch=el("span","chip in",r[0]); ch.appendChild(el("i","",r[1])); li.querySelector(".rows").appendChild(ch); }
+        say(dao?"Step 4, row "+(n+1)+": <b class=\"y\">"+r[0]+"</b>, "+r[1]+", becomes a new Product in the list."
+               :"Step 4, done for you: row "+(n+1)+", "+r[0]+", becomes a Product.","y",line());
+        return wait(n===ROWS.length-1?900:420);
+      });
+    });
+    chain=chain.then(function(){
+      if(!alive()) return;
+      light(4);
+      if(dao){ $("#c0").classList.remove("out"); $("#c0").textContent="conn"; $("#q").classList.remove("lit"); }
+      say(M.say[4],"y",line());
+      return wait(1300);
+    }).then(function(){
+      if(!alive()) return;
+      steps.children[4].classList.remove("lit"); steps.children[4].classList.add("ok");
+      $("#a2").classList.add("on");
+      got.innerHTML="";
+      ROWS.forEach(function(r){ var ch=el("span","chip in",r[0]); ch.appendChild(el("i","",r[1])); got.appendChild(ch); });
+      $("#total").textContent="11 Products";
+      say(M.end,"g",line()+"   // 11 Products");
+      busy=false; send.disabled=false; send.textContent="Send again";
+    });
+  }
+  $("#board").addEventListener("click",function(e){
+    var t=e.target.closest(".tab");
+    if(t){ mode=t.getAttribute("data-m"); build(); return; }
+    if(e.target.closest("#send")) go();
+  });
+  $("#bReset").addEventListener("click",build);
+  build();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"18-the-dao-and-jpa"});</script>
+</body>
+</html>

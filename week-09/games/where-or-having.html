@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WHERE or HAVING | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- stage: picture first, one toolbar, support below ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .topbar .lab{margin:0 4px 0 0}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.74rem;padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.14);color:var(--ink)}
+  .chip:focus-visible,.btn:focus-visible,.focus:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .focus{margin-left:auto;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;
+    border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s}
+  .focus:hover{border-color:var(--accent);color:var(--accent)}
+  body.solo .focus{border-color:rgba(255,200,98,.6);color:var(--gold);background:rgba(255,200,98,.1)}
+
+  /* ---------- game board ---------- */
+  .pic{position:relative;height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
+  .pic .zone{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.55)}
+  .hud{position:absolute;right:18px;top:12px;display:flex;gap:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .hud b{color:var(--ink);font-weight:500}
+  .code{font-family:var(--mono);font-size:clamp(.95rem,2.1vw,1.3rem);line-height:1.55;color:var(--ink);padding:18px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:300px;max-width:100%;white-space:pre;overflow-x:auto;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .code .ty{color:#c9a7ff} .code .nm{color:var(--gold)} .code .cs{color:var(--accent)} .code .st{color:#9fe6b8}
+  .code .sp{background:rgba(255,200,98,.28);border-radius:3px;box-shadow:0 0 0 1px rgba(255,200,98,.35) inset}
+  .after{font-family:var(--mono);font-size:.82rem;color:var(--muted);min-height:1.3em}
+  .after b{color:var(--ink);font-weight:500}
+  .code.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .code.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+  .opt{font-family:var(--mono);font-size:.9rem;padding:10px 18px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .opt:hover{border-color:var(--accent);color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.hit{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.14);color:var(--good)}
+  .opt.miss{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.12);color:var(--warn)}
+  .opt.dim{opacity:.4}
+  .key{display:inline-block;margin-left:6px;font-size:.62rem;color:var(--muted)}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.92);transition:opacity .25s}
+  .screen.off{opacity:0;pointer-events:none}
+  .screen h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0;color:var(--ink)}
+  .screen p{margin:0;color:var(--muted);font-size:.95rem;text-align:center;max-width:46ch;line-height:1.5}
+  .screen .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .screen .big.gold{color:var(--gold)} .screen .big.good{color:var(--good)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06)}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .misses{font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.6;text-align:left;max-width:680px;max-height:160px;overflow-y:auto;padding:0 8px}
+  .misses b{color:var(--warn);font-weight:500} .misses i{font-style:normal;color:var(--good)}
+  /* caption: the one sentence, right under the picture */
+  .caption{display:flex;gap:16px;align-items:flex-start;margin:14px 4px 0;min-height:56px}
+  .caption .n{flex-shrink:0;font-family:var(--disp);font-weight:700;font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums;
+    line-height:1.2;min-width:3.2rem}
+  .caption .n small{display:block;font-family:var(--mono);font-weight:400;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .caption .t{font-size:1.02rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  body.solo .caption .t{font-size:1.18rem}
+  .caption.cut .t{border-left-color:var(--warn)} .caption.left .t{border-left-color:var(--gold)} .caption.ok .t{border-left-color:var(--good)}
+  .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)} .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)}
+
+  /* toolbar: same on every page */
+  .toolbar{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+  .btn{font-family:var(--body);font-weight:500;font-size:.86rem;padding:9px 16px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{border-color:rgba(110,160,255,.5);background:rgba(110,160,255,.12);padding:9px 22px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted);margin-left:auto}
+  .dots{display:flex;gap:5px;align-items:center;margin:0 6px}
+  .dots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:.2s}
+  .dots i.done{background:rgba(110,160,255,.45)}
+  .dots i.now{background:var(--accent);transform:scale(1.35);box-shadow:0 0 10px rgba(110,160,255,.7)}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent)}
+
+  .toolbar .btn.primary{min-width:120px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  /* ---------- member tile ---------- */
+  .obj{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:320px;max-width:640px;text-align:center;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .obj .cls{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:#c9a7ff;padding:4px 12px;border-radius:999px;
+    border:1px solid rgba(201,167,255,.35);background:rgba(201,167,255,.08)}
+  .obj .say{font-family:var(--disp);font-weight:500;font-size:clamp(1.05rem,2.3vw,1.4rem);line-height:1.4;color:var(--ink)}
+  .obj.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .obj.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  .after code{font-family:var(--mono);color:var(--gold)}
+  .opt small{display:block;font-family:var(--body);font-size:.7rem;color:var(--muted);margin-top:2px}
+  .opt{min-width:180px}
+  .obj .say.call{font-family:var(--mono);font-weight:500;color:var(--gold)}
+  .obj .cls.st{color:var(--gold);border-color:rgba(255,200,98,.35);background:rgba(255,200,98,.08)}
+
+  /* ---------- week 6 game extras ---------- */
+  .pic{height:auto;min-height:430px;padding:50px 20px 24px;gap:14px}
+  .obj{max-width:780px;width:100%;min-width:0}
+  .obj .cls{align-self:center}
+  #stim{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:100%}
+  .code.sm{font-size:clamp(.72rem,1.45vw,.9rem);padding:12px 20px;line-height:1.5;text-align:left;min-width:0;width:fit-content;max-width:100%}
+  .code .cm{color:#6f819f}
+  .code.sp2{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.06)}
+  .slab{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .ask{font-family:var(--disp);font-weight:500;font-size:1.08rem;color:var(--ink);text-align:center;max-width:60ch}
+  .pair{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,3.2vw,2.1rem)}
+  .pair span{padding:14px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.3)}
+  .pair i{font-style:normal;color:var(--muted)}
+  .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:100%}
+  .bx{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:.7rem;line-height:1.55;text-align:left;color:var(--ink);white-space:pre;overflow-x:auto}
+  .bx .bt{font-weight:500;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .slots{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
+  .slot{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:.85rem;padding:7px 12px;border:1px dashed var(--line);border-radius:10px;min-height:38px;color:var(--ink)}
+  .slot b{color:var(--muted);font-weight:500;min-width:1.2em}
+  .slot.on{border-style:solid;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.1)}
+  .slot.show{border-style:solid;border-color:rgba(255,200,98,.6);background:rgba(255,200,98,.08)}
+  .tapcode{padding:10px 12px}
+  .tapcode .ln{display:block;cursor:pointer;padding:1px 8px;border-radius:6px;transition:background .12s}
+  .tapcode .ln:hover{background:rgba(110,160,255,.16)}
+  .tapcode .ln.hit{background:rgba(70,217,138,.24)} .tapcode .ln.bad{background:rgba(255,106,106,.28)}
+  .tapcode .no{display:inline-block;width:2.2em;color:var(--muted)}
+  .opts{max-width:760px}
+  .opt{min-width:150px;max-width:420px;text-align:left}
+  .opt small{white-space:normal}
+  .opt.chip2{font-size:.82rem}
+  .toolbar .btn.ghost{margin-left:0}
+  .caption b.y{color:var(--gold)}
+
+  /* ---------- week 9 game extras ---------- */
+  .obj{max-width:980px}
+  .ask.q{font-size:1.15rem;line-height:1.45;max-width:58ch}
+  .cond{font-family:var(--mono);font-size:clamp(1.2rem,2.8vw,1.75rem);padding:14px 28px;border:1px solid rgba(255,200,98,.5);border-radius:16px;
+    background:rgba(255,200,98,.07);color:var(--ink)}
+  .code .sp{display:inline-block}
+  #reveal{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+  #reveal:empty{display:none}
+  .tabs{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;width:100%}
+  .tb{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .tname{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:#c9a7ff}
+  .tb table{border-collapse:collapse;font-family:var(--mono);font-size:.74rem;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .tb th{font-weight:500;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .tb td{padding:5px 10px;color:var(--ink);border-top:1px solid rgba(255,255,255,.04);white-space:nowrap}
+  .tb td.nul{color:var(--muted);font-style:italic}
+  .tb tr{transition:background .25s,opacity .25s}
+  .tb tr.lit td{background:rgba(70,217,138,.16)}
+  .tb tr.kept td{background:rgba(255,200,98,.16)}
+  .tb tr.out{opacity:.35}
+  .legend{font-family:var(--mono);font-size:.66rem;color:var(--muted)}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 5px 0 12px;vertical-align:-1px}
+  .legend i.g{background:rgba(70,217,138,.5)} .legend i.y{background:rgba(255,200,98,.5)}
+  .opt .key{float:right}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#where-or-having">&#8592; Week 9 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a · Section 3-2 &middot; Game</p>
+  <h1>WHERE or HAVING</h1>
+  <p class="lede"><b>A question about the film table and one condition. Does it test a row or a group?</b> Ten rounds.</p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Game</span>
+    </div>
+
+    <div class="pic" id="pic">
+      <span class="zone">row or group?</span>
+      <div class="hud"><span>score <b id="hScore">0</b></span><span>time <b id="hTime">0.0s</b></span></div>
+      <div class="obj" id="value"><span class="cls" id="cls">&nbsp;</span><div id="stim"></div><div class="ask" id="ask"></div></div>
+      <div class="after" id="after"></div>
+      <div class="opts" id="opts"></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="screen" id="startScr">
+        <h2>WHERE or HAVING</h2>
+        <p>Read the question, then the condition under it. A test on one film goes in WHERE; a test on a whole group, such as COUNT(*) or AVG, goes in HAVING. Keys 1 and 2 answer.</p>
+        <button class="btn primary" id="bStart">Start</button>
+      </div>
+      <div class="screen off" id="endScr">
+        <h2>Round over</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <div class="misses" id="endMiss"></div>
+        <button class="btn primary" id="bAgain">Play again</button>
+      </div>
+    </div>
+
+    <div class="caption" id="caption">
+      <div class="n" id="stepno"><small>round</small>0 / 10</div>
+      <div class="t" id="status">Press <b class="a">Start</b> or Enter.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="bRestart">Restart</button>
+      <span class="hint" style="margin:0">Enter or Space skips the wait after an answer.</span>
+    </div>
+    <p class="hint">WHERE tests each row before GROUP BY · HAVING tests each group after GROUP BY · COUNT, SUM, AVG, MIN and MAX describe a group</p>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>WHERE picks rows, HAVING picks groups.</b> Ask what the condition is about: one film's length, price or title is a row fact and goes in WHERE, before the grouping. A count, a total or an average only exists once the group is built, so it goes in HAVING, after <code>GROUP BY</code>.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T={};
+  var CFG={n:10,extra:2600,tapLab:"",
+    status:"Does this condition test <b class=\"a\">one row</b> or <b class=\"a\">one group</b>?",
+    ask:"Where does the condition go?",
+    choices:[{id:"WHERE",label:"WHERE",sub:"it tests a row"},{id:"HAVING",label:"HAVING",sub:"it tests a group"}],
+    rounds:[
+    {easy:true,tag:"groups of 200",sum:"COUNT(*) >= 200",res:"HAVING",ans:"HAVING",
+     q:"How many films does each rating have? Show only the ratings with at least 200 films.",
+     cond:"COUNT(*) >= 200",
+     why:"COUNT(*) is the size of a whole group, and a group exists only after GROUP BY, so the test goes in HAVING",
+     full:["SELECT rating, COUNT(*)","FROM film","GROUP BY rating","HAVING COUNT(*) >= 200","ORDER BY rating;"],mark:3,
+     out:"<b>2 rows</b>: PG-13 223, NC-17 210"},
+    {easy:true,tag:"long films",sum:"length > 120",res:"WHERE",ans:"WHERE",
+     q:"How many films does each rating have, counting only the films longer than 120 minutes?",
+     cond:"length > 120",
+     why:"length belongs to one film, so the test throws out single rows before they are grouped: WHERE",
+     full:["SELECT rating, COUNT(*)","FROM film","WHERE length > 120","GROUP BY rating","ORDER BY rating;"],mark:2,
+     out:"<b>5 rows</b>: G 72, PG 82, PG-13 118, R 90, NC-17 95"},
+    {easy:true,tag:"cheap films",sum:"rental_rate = 0.99",res:"WHERE",ans:"WHERE",
+     q:"List the titles of the films that rent for 0.99.",
+     cond:"rental_rate = 0.99",
+     why:"there are no groups at all here: each film is kept or dropped on its own price, which is WHERE",
+     full:["SELECT title","FROM film","WHERE rental_rate = 0.99;"],mark:2,
+     out:"<b>341 rows</b>, one per film that rents for 0.99"},
+    {easy:true,tag:"titles with A",sum:"title LIKE 'A%'",res:"WHERE",ans:"WHERE",
+     q:"How many films does each rating have, counting only the titles that start with A?",
+     cond:"title LIKE 'A%'",
+     why:"a title belongs to one film, so the rows are filtered first and only the A titles are counted: WHERE",
+     full:["SELECT rating, COUNT(*)","FROM film","WHERE title LIKE 'A%'","GROUP BY rating","ORDER BY rating;"],mark:2,
+     out:"<b>5 rows</b>: G 10, PG 7, PG-13 9, R 9, NC-17 11"},
+    {tag:"average price",sum:"AVG(rental_rate) > 3.00",res:"HAVING",ans:"HAVING",
+     q:"What is the average rental rate of each rating? Show only the ratings whose average is above 3.00.",
+     cond:"AVG(rental_rate) > 3.00",
+     why:"an average is worked out over a whole group, so it can only be tested after grouping, in HAVING",
+     full:["SELECT rating, AVG(rental_rate)","FROM film","GROUP BY rating","HAVING AVG(rental_rate) > 3.00","ORDER BY rating;"],mark:3,
+     out:"<b>2 rows</b>: PG 3.051856, PG-13 3.034843"},
+    {tag:"one price only",sum:"rental_rate = 4.99",res:"WHERE",ans:"WHERE",
+     q:"How many films does each rating have, counting only the films that rent for 4.99?",
+     cond:"rental_rate = 4.99",
+     why:"the price is a value of one film, so the 4.99 rows are picked before the counting starts: WHERE",
+     full:["SELECT rating, COUNT(*)","FROM film","WHERE rental_rate = 4.99","GROUP BY rating","ORDER BY rating;"],mark:2,
+     out:"<b>5 rows</b>: G 55, PG 68, PG-13 77, R 65, NC-17 71"},
+    {tag:"shortest film",sum:"MIN(length) < 47",res:"HAVING",ans:"HAVING",
+     q:"How many films does each rating have? Show only the ratings whose shortest film is under 47 minutes.",
+     cond:"MIN(length) < 47",
+     why:"the shortest film of a rating is known only once the whole group is there, so MIN goes in HAVING",
+     full:["SELECT rating, COUNT(*)","FROM film","GROUP BY rating","HAVING MIN(length) < 47","ORDER BY rating;"],mark:3,
+     out:"<b>3 rows</b>: PG 194, PG-13 223, NC-17 210"},
+    {tag:"busy prices",sum:"COUNT(*) > 330",res:"HAVING",ans:"HAVING",
+     q:"How many films are there at each rental rate? Show only the rates used by more than 330 films.",
+     cond:"COUNT(*) > 330",
+     why:"the test is on how many films a price group holds, a group fact, so it goes in HAVING",
+     full:["SELECT rental_rate, COUNT(*)","FROM film","GROUP BY rental_rate","HAVING COUNT(*) > 330","ORDER BY rental_rate;"],mark:3,
+     out:"<b>2 rows</b>: 0.99 341, 4.99 336"},
+    {tag:"a total, a row test",sum:"replacement_cost > 20.00",res:"WHERE",ans:"WHERE",
+     q:"What is the total replacement cost of each rating, adding up only the films that cost more than 20.00 to replace?",
+     cond:"replacement_cost > 20.00",
+     why:"the question asks for a total, but the condition is about one film's cost, so it filters rows in WHERE before SUM adds them",
+     full:["SELECT rating, SUM(replacement_cost)","FROM film","WHERE replacement_cost > 20.00","GROUP BY rating","ORDER BY rating;"],mark:2,
+     out:"<b>5 rows</b>: G 2170.17, PG 1997.19, PG-13 2918.87, R 2520.99, NC-17 2712.92"},
+    {tag:"long on average",sum:"AVG(length) > 115",res:"HAVING",ans:"HAVING",
+     q:"What is the average length of each rating? Show only the ratings whose films average more than 115 minutes.",
+     cond:"AVG(length) > 115",
+     why:"one film has a length, but only a group has an average length, so the test goes in HAVING",
+     full:["SELECT rating, AVG(length)","FROM film","GROUP BY rating","HAVING AVG(length) > 115","ORDER BY rating;"],mark:3,
+     out:"<b>2 rows</b>: PG-13 120.4439, R 118.6615"}
+  ]};
+
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/[<>"]/g,function(c){ return AMP+({"<":"lt;",">":"gt;","\"":"quot;"})[c]; }); }
+  var RE_SQL=/('(?:[^'\\]|\\.)*')|(--.*$)|(`[^`]*`)|\b(SELECT|FROM|WHERE|GROUP|BY|HAVING|ORDER|ASC|DESC|AND|OR|NOT|IN|IS|NULL|LIKE|JOIN|INNER|LEFT|RIGHT|OUTER|ON|AS|UPDATE|SET|DELETE|INSERT|INTO|VALUES)\b|\b(COUNT|SUM|AVG|MIN|MAX)\b/g;
+  var RE_JAVA=/("(?:[^"\\]|\\.)*")|(\/\/.*$)|(@\w+)|\b(class|import|public|private|static|final|new|return|void|int|boolean|if|for|while|else|null|true|false|this|try|catch|throws)\b|\b([A-Z][A-Za-z0-9]*)\b/g;
+  function hl(s,lang){
+    var re=lang==="java"?RE_JAVA:RE_SQL, out="", last=0, m, cl;
+    re.lastIndex=0;
+    while((m=re.exec(s))){
+      out+=esc(s.slice(last,m.index));
+      cl=m[1]?"st":m[2]?"cm":m[3]?(lang==="java"?"cs":""):m[4]?"ty":"nm";
+      out+=cl?'<span class="'+cl+'">'+esc(m[0])+'</span>':esc(m[0]);
+      last=re.lastIndex;
+    }
+    return out+esc(s.slice(last));
+  }
+  function codeBlock(lines,lang,cls,mark){
+    return '<div class="code sm '+(cls||"")+'">'+lines.map(function(l,i){ var h=hl(l,lang); return i===mark?'<span class="sp">'+h+'</span>':h; }).join("\n")+'</div>';
+  }
+
+  // joins, computed from the rows drawn on the page
+  function runJoin(j){
+    var L=T[j.l], R=T[j.r], out=[], used={};
+    L.rows.forEach(function(lr,li){
+      var found=false;
+      R.rows.forEach(function(rr,ri){ if(lr[j.lk]!==null&&lr[j.lk]===rr[j.rk]){ out.push([li,ri]); found=true; used[ri]=1; } });
+      if(!found&&j.type==="LEFT JOIN") out.push([li,-1]);
+    });
+    if(j.type==="RIGHT JOIN") R.rows.forEach(function(rr,ri){ if(!used[ri]) out.push([-1,ri]); });
+    if(j.where){
+      var w=j.where;
+      out=out.filter(function(p){
+        var idx=w.side==="l"?p[0]:p[1], row=idx<0?null:(w.side==="l"?L:R).rows[idx], v=row?row[w.c]:null;
+        return w.op==="null"?v===null:v===w.v;
+      });
+    }
+    return out;
+  }
+  function tableHTML(t,id){
+    return '<div class="tb"><div class="tname">'+esc(t.name)+'</div><table id="'+id+'"><thead><tr>'+t.cols.map(function(c){ return '<th>'+esc(c)+'</th>'; }).join("")+'</tr></thead><tbody>'+
+      t.rows.map(function(r,i){ return '<tr data-i="'+i+'">'+r.map(function(v){ return v===null?'<td class="nul">NULL</td>':'<td>'+esc(v)+'</td>'; }).join("")+'</tr>'; }).join("")+'</tbody></table></div>';
+  }
+  function lightJoin(r){
+    var res=runJoin(r.join), lt={}, rt={};
+    res.forEach(function(p){
+      if(p[0]>=0) lt[p[0]]=(p[1]>=0?"m":"k");
+      if(p[1]>=0) rt[p[1]]=(p[0]>=0?"m":"k");
+    });
+    function paint(id,map){ Array.prototype.forEach.call(document.querySelectorAll("#"+id+" tbody tr"),function(tr){ var i=+tr.getAttribute("data-i"); tr.className=map[i]==="m"?"lit":map[i]==="k"?"kept":"out"; }); }
+    paint("tL",lt); paint("tR",rt);
+    var L=T[r.join.l], R=T[r.join.r];
+    return '<b>'+res.length+(res.length===1?" row":" rows")+'</b> ('+esc(L.short)+' + '+esc(R.short)+'): '+res.map(function(p){
+      return (p[0]>=0?esc(L.rows[p[0]][0]):"NULL")+' + '+(p[1]>=0?esc(R.rows[p[1]][0]):"NULL"); }).join(", ");
+  }
+
+  var N=Math.min(CFG.n,CFG.rounds.length), round=[], at=0, score=0, misses=[], t0=0, timer=null, busy=false, live=false, waiting=false, nextT=null;
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  // a third of every deal is easy, and the first round is always an easy one
+  function deal(){
+    var easy=shuffle(CFG.rounds.filter(function(r){ return r.easy; })), rest=shuffle(CFG.rounds.filter(function(r){ return !r.easy; }));
+    var ne=Math.min(easy.length,Math.ceil(N/3)), pick=easy.slice(0,ne).concat(rest.slice(0,N-ne));
+    if(pick.length<N) pick=pick.concat(easy.slice(ne,ne+N-pick.length));
+    var first=pick[0]; pick=shuffle(pick.slice(1)); pick.unshift(first);
+    return pick;
+  }
+  function tick(){ $("#hTime").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"; }
+
+  function stimHTML(r){
+    var h="";
+    if(r.q) h+='<div class="ask q">'+esc(r.q)+'</div>';
+    if(r.cond) h+='<div class="slab">the condition</div><div class="cond">'+hl(r.cond,"sql")+'</div>';
+    if(r.join) h+=codeBlock(r.stmt,"sql","sp2")+'<div class="tabs">'+tableHTML(T[r.join.l],"tL")+tableHTML(T[r.join.r],"tR")+'</div>';
+    if(r.lines) h+='<div class="slab">'+esc(CFG.tapLab)+'</div><div class="code sm tapcode" id="tap">'+r.lines.map(function(l,i){ return '<span class="ln" data-i="'+(i+1)+'"><span class="no">'+(i+1)+'</span>'+hl(l,r.lang)+'</span>'; }).join("")+'</div>';
+    h+='<div id="reveal"></div>';
+    return h;
+  }
+  function showRound(){
+    var r=round[at]; busy=false; waiting=false;
+    $("#cls").textContent=r.tag; $("#stim").innerHTML=stimHTML(r); $("#value").className="obj"; $("#after").innerHTML="";
+    $("#stepno").innerHTML="<small>round</small>"+(at+1)+" / "+N; $("#bar").style.width=(100*at/N)+"%";
+    $("#caption").className="caption"; $("#status").innerHTML=r.prompt||CFG.status;
+    $("#ask").textContent=r.ask||CFG.ask;
+    var cs=r.choices||CFG.choices||[];
+    $("#opts").innerHTML=cs.map(function(c,i){ return '<button class="opt" data-id="'+esc(c.id)+'">'+hl(c.label,"sql")+'<span class="key">'+(i+1)+'</span>'+(c.sub?'<small>'+esc(c.sub)+'</small>':"")+'</button>'; }).join("");
+  }
+  function start(){
+    round=deal(); at=0; score=0; misses=[]; busy=false; live=true; waiting=false; clearTimeout(nextT);
+    $("#hScore").textContent="0"; $("#startScr").classList.add("off"); $("#endScr").classList.add("off");
+    showRound(); t0=performance.now(); if(timer) clearInterval(timer); timer=setInterval(tick,100);
+  }
+  function btns(){ return Array.prototype.slice.call(document.querySelectorAll("#opts .opt")); }
+  function pick(id){
+    if(!live||busy||waiting) return; var r=round[at]; busy=true;
+    var ans=String(r.ans), good=id===ans;
+    btns().forEach(function(b){ b.disabled=true; var v=b.getAttribute("data-id");
+      if(v===ans) b.classList.add("hit"); else if(v===id) b.classList.add("miss"); else b.classList.add("dim"); });
+    finish(good);
+  }
+  function finish(good){
+    var r=round[at]; busy=true;
+    $("#value").className="obj "+(good?"good":"bad");
+    if(r.full){ $("#reveal").innerHTML='<div class="slab">the full statement</div>'+codeBlock(r.full,"sql","",r.mark); }
+    if(r.out) $("#after").innerHTML=r.out;
+    if(r.join) $("#after").innerHTML=lightJoin(r);
+    var tail=r.res?'<b class="'+(good?"g":"y")+'">'+esc(r.res)+'</b>: ':"";
+    if(good){ score++; $("#hScore").textContent=String(score); $("#caption").className="caption ok"; $("#status").innerHTML=tail+esc(r.why)+'.'; }
+    else { misses.push(r); $("#caption").className="caption cut"; $("#status").innerHTML='<b class="w">Not quite.</b> '+tail+esc(r.why)+'.'; }
+    waiting=true;
+    var ms=reduce?300:(good?1500:3400)+Math.min(2500,r.why.length*18)+(CFG.extra||0);
+    nextT=setTimeout(advance, ms);
+  }
+  function advance(){
+    if(!waiting) return; waiting=false; clearTimeout(nextT); at++; busy=false;
+    if(at>=N) end(); else showRound();
+  }
+  function end(){
+    live=false; clearInterval(timer); tick(); $("#bar").style.width="100%";
+    var secs=((performance.now()-t0)/1000).toFixed(1);
+    $("#endScore").textContent=score+" / "+N; $("#endScore").className="big "+(score===N?"good":score>=Math.round(N*.75)?"":"gold");
+    $("#endMsg").textContent=(score===N?"Perfect. ":score>=Math.round(N*.75)?"Solid. ":"Keep going. ")+secs+" seconds.";
+    $("#endMiss").innerHTML=misses.length?misses.map(function(r){ return '<div><b>'+esc(r.sum)+'</b> <i>'+esc(r.res)+'</i></div>'; }).join(""):"";
+    $("#endScr").classList.remove("off");
+    $("#stepno").innerHTML="<small>round</small>"+N+" / "+N; $("#caption").className="caption"; $("#status").innerHTML="Round over. <b class=\"a\">Play again</b> deals new rounds.";
+  }
+  function tap(i){
+    if(!live||busy||waiting) return; var r=round[at]; if(!r.lines) return; busy=true;
+    var good=r.bug.indexOf(i)>=0;
+    Array.prototype.forEach.call(document.querySelectorAll("#tap .ln"),function(el){ var k=+el.getAttribute("data-i");
+      if(r.bug.indexOf(k)>=0) el.classList.add("hit"); else if(k===i) el.classList.add("bad"); });
+    finish(good);
+  }
+  $("#opts").addEventListener("click",function(e){ var b=e.target.closest(".opt"); if(b) pick(b.getAttribute("data-id")); });
+  $("#stim").addEventListener("click",function(e){ var l=e.target.closest(".ln"); if(l) tap(+l.getAttribute("data-i")); });
+  $("#bStart").addEventListener("click",start); $("#bAgain").addEventListener("click",start); $("#bRestart").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){ if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(live&&waiting&&(e.code==="Space"||e.key==="Enter")){ e.preventDefault(); advance(); return; }
+    var n=parseInt(e.key,10);
+    if(live&&!waiting&&n>=1&&n<=9){ var b=btns()[n-1]; if(b&&!b.disabled) b.click(); return; }
+    if((e.code==="Space"||e.key==="Enter")&&!live&&e.target.tagName!=="BUTTON"){ e.preventDefault(); start(); } });
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"games",current:"where-or-having"});</script>
+</body>
+</html>

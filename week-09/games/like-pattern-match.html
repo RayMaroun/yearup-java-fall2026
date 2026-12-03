@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIKE Pattern Match | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- stage: picture first, one toolbar, support below ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .topbar .lab{margin:0 4px 0 0}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.74rem;padding:5px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.14);color:var(--ink)}
+  .chip:focus-visible,.btn:focus-visible,.focus:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .focus{margin-left:auto;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;
+    border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s}
+  .focus:hover{border-color:var(--accent);color:var(--accent)}
+  body.solo .focus{border-color:rgba(255,200,98,.6);color:var(--gold);background:rgba(255,200,98,.1)}
+
+  /* ---------- game board ---------- */
+  .pic{position:relative;height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
+  .pic .zone{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.55)}
+  .hud{position:absolute;right:18px;top:12px;display:flex;gap:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .hud b{color:var(--ink);font-weight:500}
+  .code{font-family:var(--mono);font-size:clamp(.95rem,2.1vw,1.3rem);line-height:1.55;color:var(--ink);padding:18px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:300px;max-width:100%;white-space:pre;overflow-x:auto;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .code .ty{color:#c9a7ff} .code .nm{color:var(--gold)} .code .cs{color:var(--accent)} .code .st{color:#9fe6b8}
+  .code .sp{background:rgba(255,200,98,.28);border-radius:3px;box-shadow:0 0 0 1px rgba(255,200,98,.35) inset}
+  .after{font-family:var(--mono);font-size:.82rem;color:var(--muted);min-height:1.3em}
+  .after b{color:var(--ink);font-weight:500}
+  .code.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .code.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+  .opt{font-family:var(--mono);font-size:.9rem;padding:10px 18px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .opt:hover{border-color:var(--accent);color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.hit{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.14);color:var(--good)}
+  .opt.miss{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.12);color:var(--warn)}
+  .opt.dim{opacity:.4}
+  .key{display:inline-block;margin-left:6px;font-size:.62rem;color:var(--muted)}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.92);transition:opacity .25s}
+  .screen.off{opacity:0;pointer-events:none}
+  .screen h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0;color:var(--ink)}
+  .screen p{margin:0;color:var(--muted);font-size:.95rem;text-align:center;max-width:46ch;line-height:1.5}
+  .screen .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .screen .big.gold{color:var(--gold)} .screen .big.good{color:var(--good)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06)}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+  .misses{font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.6;text-align:left;max-width:680px;max-height:160px;overflow-y:auto;padding:0 8px}
+  .misses b{color:var(--warn);font-weight:500} .misses i{font-style:normal;color:var(--good)}
+  /* caption: the one sentence, right under the picture */
+  .caption{display:flex;gap:16px;align-items:flex-start;margin:14px 4px 0;min-height:56px}
+  .caption .n{flex-shrink:0;font-family:var(--disp);font-weight:700;font-size:1.35rem;color:var(--accent);font-variant-numeric:tabular-nums;
+    line-height:1.2;min-width:3.2rem}
+  .caption .n small{display:block;font-family:var(--mono);font-weight:400;font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .caption .t{font-size:1.02rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  body.solo .caption .t{font-size:1.18rem}
+  .caption.cut .t{border-left-color:var(--warn)} .caption.left .t{border-left-color:var(--gold)} .caption.ok .t{border-left-color:var(--good)}
+  .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)} .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)}
+
+  /* toolbar: same on every page */
+  .toolbar{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+  .btn{font-family:var(--body);font-weight:500;font-size:.86rem;padding:9px 16px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{border-color:rgba(110,160,255,.5);background:rgba(110,160,255,.12);padding:9px 22px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted);margin-left:auto}
+  .dots{display:flex;gap:5px;align-items:center;margin:0 6px}
+  .dots i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.12);transition:.2s}
+  .dots i.done{background:rgba(110,160,255,.45)}
+  .dots i.now{background:var(--accent);transform:scale(1.35);box-shadow:0 0 10px rgba(110,160,255,.7)}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent)}
+
+  .toolbar .btn.primary{min-width:120px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  /* ---------- member tile ---------- */
+  .obj{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 30px;border:1px solid var(--line);border-radius:16px;
+    background:rgba(0,0,0,.3);min-width:320px;max-width:640px;text-align:center;transition:border-color .2s,box-shadow .2s,transform .2s}
+  .obj .cls{font-family:var(--mono);font-size:.78rem;letter-spacing:.08em;color:#c9a7ff;padding:4px 12px;border-radius:999px;
+    border:1px solid rgba(201,167,255,.35);background:rgba(201,167,255,.08)}
+  .obj .say{font-family:var(--disp);font-weight:500;font-size:clamp(1.05rem,2.3vw,1.4rem);line-height:1.4;color:var(--ink)}
+  .obj.good{border-color:rgba(70,217,138,.7);box-shadow:0 0 28px -8px rgba(70,217,138,.8)}
+  .obj.bad{border-color:rgba(255,106,106,.7);box-shadow:0 0 28px -8px rgba(255,106,106,.8);animation:shake .3s}
+  .after code{font-family:var(--mono);color:var(--gold)}
+  .opt small{display:block;font-family:var(--body);font-size:.7rem;color:var(--muted);margin-top:2px}
+  .opt{min-width:180px}
+  .obj .say.call{font-family:var(--mono);font-weight:500;color:var(--gold)}
+  .obj .cls.st{color:var(--gold);border-color:rgba(255,200,98,.35);background:rgba(255,200,98,.08)}
+
+  /* ---------- week 6 game extras ---------- */
+  .pic{height:auto;min-height:430px;padding:50px 20px 24px;gap:14px}
+  .obj{max-width:780px;width:100%;min-width:0}
+  .obj .cls{align-self:center}
+  #stim{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:100%}
+  .code.sm{font-size:clamp(.72rem,1.45vw,.9rem);padding:12px 20px;line-height:1.5;text-align:left;min-width:0;width:fit-content;max-width:100%}
+  .code .cm{color:#6f819f}
+  .code.sp2{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.06)}
+  .slab{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .ask{font-family:var(--disp);font-weight:500;font-size:1.08rem;color:var(--ink);text-align:center;max-width:60ch}
+  .pair{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,3.2vw,2.1rem)}
+  .pair span{padding:14px 26px;border:1px solid var(--line);border-radius:16px;background:rgba(0,0,0,.3)}
+  .pair i{font-style:normal;color:var(--muted)}
+  .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:100%}
+  .bx{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:rgba(0,0,0,.28);font-family:var(--mono);font-size:.7rem;line-height:1.55;text-align:left;color:var(--ink);white-space:pre;overflow-x:auto}
+  .bx .bt{font-weight:500;padding-bottom:4px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+  .slots{display:flex;flex-direction:column;gap:6px;width:100%;max-width:520px}
+  .slot{display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:.85rem;padding:7px 12px;border:1px dashed var(--line);border-radius:10px;min-height:38px;color:var(--ink)}
+  .slot b{color:var(--muted);font-weight:500;min-width:1.2em}
+  .slot.on{border-style:solid;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.1)}
+  .slot.show{border-style:solid;border-color:rgba(255,200,98,.6);background:rgba(255,200,98,.08)}
+  .tapcode{padding:10px 12px}
+  .tapcode .ln{display:block;cursor:pointer;padding:1px 8px;border-radius:6px;transition:background .12s}
+  .tapcode .ln:hover{background:rgba(110,160,255,.16)}
+  .tapcode .ln.hit{background:rgba(70,217,138,.24)} .tapcode .ln.bad{background:rgba(255,106,106,.28)}
+  .tapcode .no{display:inline-block;width:2.2em;color:var(--muted)}
+  .opts{max-width:760px}
+  .opt{min-width:150px;max-width:420px;text-align:left}
+  .opt small{white-space:normal}
+  .opt.chip2{font-size:.82rem}
+  .toolbar .btn.ghost{margin-left:0}
+  .caption b.y{color:var(--gold)}
+
+  /* ---------- week 9 SQL game extras ---------- */
+  .code.sql{font-size:clamp(.9rem,1.9vw,1.15rem);padding:14px 24px;line-height:1.55;text-align:left;min-width:0;width:fit-content;max-width:100%}
+  .code .kw{color:var(--accent);font-weight:500} .code .st{color:#9fe6b8} .code .fn{color:var(--gold)} .code .nu{color:#c9a7ff}
+  .checkbar{display:flex;gap:10px;align-items:center;justify-content:center}
+  .check{font-family:var(--body);font-weight:500;font-size:.9rem;padding:10px 26px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.5);background:rgba(110,160,255,.12);color:var(--ink);transition:.15s}
+  .check:hover{border-color:var(--accent);color:var(--accent)}
+  .check:disabled{opacity:.35;cursor:default}
+  .check:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .tlab{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:center}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:720px}
+  .tile{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.9rem;padding:10px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);text-align:left;transition:background .2s,border-color .2s,opacity .2s}
+  .tile:hover{border-color:var(--accent)}
+  .tile .no{font-size:.66rem;color:var(--muted);min-width:1em}
+  .tile .ti{flex:1}
+  .tile .res{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .tile.pick{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.16)}
+  .tile.pick .res{color:var(--accent)}
+  .tile.locked{cursor:default}
+  .tile.in{border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.13)}
+  .tile.in .res{color:var(--good)}
+  .tile.out{opacity:.42;background:transparent;border-color:var(--line)}
+  .tile.bad{border-color:rgba(255,106,106,.75);opacity:1}
+  .tile.bad .res{color:var(--warn)}
+  .tile u{text-decoration:none;border-bottom:2px solid var(--good);padding-bottom:1px}
+  .tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:640px){.tiles{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#like-pattern-match">&#8592; Week 9 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a · Section 2-1 &middot; Game</p>
+  <h1>LIKE Pattern Match</h1>
+  <p class="lede"><b>A pattern with % and eight film titles. Tap the ones that match, then check.</b> Ten rounds.</p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Game</span>
+    </div>
+
+    <div class="pic" id="pic">
+      <span class="zone">pattern, titles, matches</span>
+      <div class="hud"><span>score <b id="hScore">0</b></span><span>time <b id="hTime">0.0s</b></span></div>
+      <div class="obj" id="value"><span class="cls" id="cls">&nbsp;</span><div id="stim"></div></div>
+      <div class="opts" id="opts"></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="screen" id="startScr">
+        <h2>LIKE Pattern Match</h2>
+        <p>% stands for any text, even no text at all. Where there is no %, the title must be exactly that text. Tap every title the pattern matches and press Check. Sometimes none match.</p>
+        <button class="btn primary" id="bStart">Start</button>
+      </div>
+      <div class="screen off" id="endScr">
+        <h2>Round over</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <div class="misses" id="endMiss"></div>
+        <button class="btn primary" id="bAgain">Play again</button>
+      </div>
+    </div>
+
+    <div class="caption" id="caption">
+      <div class="n" id="stepno"><small>round</small>0 / 10</div>
+      <div class="t" id="status">Press <b class="a">Start</b> or Enter.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="bRestart">Restart</button>
+      <span class="hint" style="margin:0">Keys 1 to 8 tap a title · Enter checks · Enter or Space skips the wait.</span>
+    </div>
+    <p class="hint">'TH%' starts with TH · '%ER' ends with ER · '%OO%' has OO anywhere · no % means the whole title · here LIKE ignores upper and lower case</p>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>% stands for any text, so where you put it decides what must match.</b> A % at the end means "starts with", at the start means "ends with", on both sides means "contains". With no % at all, the whole title must be exactly the pattern.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/[<>"]/g,function(c){ return AMP+({"<":"lt;",">":"gt;","\"":"quot;"})[c]; }); }
+  function hl(s){
+    var re=/('(?:[^'\\]|\\.)*')|\b(SELECT|FROM|WHERE|AND|OR|NOT|BETWEEN|IN|IS|NULL|LIKE|ORDER|BY|GROUP|HAVING|JOIN|INNER|LEFT|ON|LIMIT|DESC|ASC)\b|\b(COUNT|AVG|SUM|MIN|MAX)\b|(\b\d+(?:\.\d+)?\b)/g;
+    var out="",last=0,m,cl;
+    while((m=re.exec(s))){ out+=esc(s.slice(last,m.index)); cl=m[1]?"st":m[2]?"kw":m[3]?"fn":"nu"; out+='<span class="'+cl+'">'+esc(m[0])+'</span>'; last=re.lastIndex; }
+    return out+esc(s.slice(last));
+  }
+  function codeBlock(text){ return '<div class="code sql">'+text.split("\n").map(hl).join("\n")+'</div>'; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var CFG={n:10,rounds:[
+    {tag:"% at the end",easy:true,pat:"AL%",ans:["ALABAMA DEVIL","ALAMO VIDEOTAPE","ALASKA PHANTOM"],
+      no:["ACADEMY DINOSAUR","AFRICAN EGG","AGENT TRUMAN","BAKED CLEOPATRA","IDAHO LOVE"],
+      why:"AL% means the title starts with AL, and only three of these do"},
+    {tag:"% on both sides",easy:true,pat:"%LOVE%",ans:["GRAFFITI LOVE","LOVE SUICIDES","STRANGELOVE DESIRE","LOVER TRUMAN","IDAHO LOVE"],
+      no:["AFRICAN EGG","ALASKA PHANTOM","ACE GOLDFINGER"],
+      why:"%LOVE% matches LOVE anywhere: at the start, at the end, or inside a longer word"},
+    {tag:"no % at all",easy:true,pat:"AFRICAN EGG",ans:["AFRICAN EGG"],
+      no:["ACADEMY DINOSAUR","ACE GOLDFINGER","AGENT TRUMAN","AIRPORT POLLOCK","ALAMO VIDEOTAPE","AFFAIR PREJUDICE","ADAPTATION HOLES"],
+      why:"With no % the title must be exactly AFRICAN EGG, so only one title matches"},
+    {tag:"% on both sides",easy:true,pat:"%SEC%",ans:["DINOSAUR SECRETARY","INSECTS STONE","MERMAID INSECTS","SECRET GROUNDHOG","SECRETS PARADISE"],
+      no:["ACADEMY DINOSAUR","ALASKA PHANTOM","AIRPORT POLLOCK"],
+      why:"%SEC% finds SEC anywhere in the title, even in the middle of INSECTS"},
+    {tag:"% at the start",pat:"%MAN",ans:["AGENT TRUMAN","MATRIX SNOWMAN","ANONYMOUS HUMAN","MARS ROMAN"],
+      no:["HUMAN GRAFFITI","MANCHURIAN CURTAIN","BADMAN DAWN","JUMANJI BLADE"],
+      why:"%MAN means the title ends with MAN, so a title with MAN only at the start or in the middle does not match"},
+    {tag:"no % at all",pat:"DINOSAUR",ans:[],
+      no:["ACADEMY DINOSAUR","CENTER DINOSAUR","DINOSAUR SECRETARY","AFRICAN EGG","ACE GOLDFINGER","ALASKA PHANTOM","SECRETARY ROUGE","MOD SECRETARY"],
+      why:"Without a % the whole title must be exactly DINOSAUR, and no film has that title"},
+    {tag:"% at the end",pat:"DINOSAUR%",ans:["DINOSAUR SECRETARY"],
+      no:["ACADEMY DINOSAUR","CENTER DINOSAUR","SECRETARY ROUGE","MOD SECRETARY","LEGALLY SECRETARY","AFRICAN EGG","ALASKA PHANTOM"],
+      why:"DINOSAUR% means the title starts with DINOSAUR, and only DINOSAUR SECRETARY does"},
+    {tag:"upper and lower case",pat:"a%",ans:["ACE GOLDFINGER","AIRPLANE SIERRA","AFRICAN EGG","ALICE FANTASIA"],
+      no:["HOCUS FRIDA","BAKED CLEOPATRA","INSTINCT AIRPORT","RAGING AIRPLANE"],
+      why:"Here LIKE ignores case, so a% matches every title that starts with A"},
+    {tag:"% at the start",pat:"%A",ans:["AIRPLANE SIERRA","BAKED CLEOPATRA","HOCUS FRIDA","ARABIA DOGMA"],
+      no:["ACADEMY DINOSAUR","AFRICAN EGG","ALASKA PHANTOM","ALAMO VIDEOTAPE"],
+      why:"%A means the title ends with A, and a title that only starts with A does not count"},
+    {tag:"% on both sides",pat:"%AIR%",ans:["AFFAIR PREJUDICE","AIRPLANE SIERRA","HURRICANE AFFAIR","INSTINCT AIRPORT"],
+      no:["ARABIA DOGMA","ALICE FANTASIA","ACADEMY DINOSAUR","AGENT TRUMAN"],
+      why:"%AIR% needs the three letters A, I, R together in that order, wherever they are"}
+  ]};
+
+  // where the pattern matches, for the underline; the answers themselves are the lists above
+  function span(pat,title){
+    var s=title.toUpperCase(), a=pat.charAt(0)==="%", b=pat.length>1&&pat.charAt(pat.length-1)==="%";
+    var p=pat.replace(/^%/,"").replace(/%$/,"").toUpperCase(), i;
+    if(a&&b){ i=s.indexOf(p); return i<0?null:[i,i+p.length]; }
+    if(a) return s.length>=p.length&&s.slice(s.length-p.length)===p?[s.length-p.length,s.length]:null;
+    if(b) return s.slice(0,p.length)===p?[0,p.length]:null;
+    return s===p?[0,s.length]:null;
+  }
+
+  var N=Math.min(CFG.n,CFG.rounds.length), round=[], at=0, score=0, misses=[], t0=0, timer=null, live=false, waiting=false, nextT=null, revT=null, phase="", picked={}, revAt=0, titles=[];
+  function deal(){ return shuffle(CFG.rounds).slice(0,N); }
+  function tick(){ $("#hTime").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"; }
+  function tilesEls(){ return Array.prototype.slice.call(document.querySelectorAll("#tiles .tile")); }
+  function resText(r){ return r.ans.length?r.ans.length+(r.ans.length===1?" match":" matches"):"no match"; }
+
+  function showRound(){
+    var r=round[at]; phase="pick"; picked={}; waiting=false;
+    titles=shuffle(r.ans.concat(r.no));
+    var h=codeBlock("SELECT title\nFROM film\nWHERE title LIKE '"+r.pat+"';")+'<div class="tlab">some titles from the film table</div><div class="tiles" id="tiles">'+
+      titles.map(function(t,i){ return '<button class="tile" data-i="'+i+'"><span class="no">'+(i+1)+'</span><span class="ti">'+esc(t)+'</span><span class="res"></span></button>'; }).join("")+'</div>';
+    $("#cls").textContent=r.tag; $("#stim").innerHTML=h; $("#value").className="obj"; $("#opts").innerHTML='<div class="checkbar"><button class="check" id="bCheck">Check</button></div>';
+    $("#stepno").innerHTML="<small>round</small>"+(at+1)+" / "+N; $("#bar").style.width=(100*at/N)+"%";
+    $("#caption").className="caption"; $("#status").innerHTML='Tap the titles that match, then press <b class="a">Check</b>.';
+  }
+  function toggle(i){
+    if(!live||phase!=="pick") return; var el=tilesEls()[i]; if(!el) return;
+    picked[i]=!picked[i]; el.classList.toggle("pick",picked[i]); el.querySelector(".res").textContent=picked[i]?"picked":"";
+  }
+  function check(){
+    if(!live||phase!=="pick") return; phase="reveal"; revAt=0;
+    $("#bCheck").disabled=true; tilesEls().forEach(function(el){ el.classList.add("locked"); });
+    $("#status").innerHTML="Checking the titles one at a time...";
+    revealNext();
+  }
+  function revealOne(el){
+    var r=round[at], i=+el.getAttribute("data-i"), t=titles[i], isIn=r.ans.indexOf(t)>=0, mine=!!picked[i], sp=span(r.pat,t);
+    el.classList.remove("pick"); el.classList.add(isIn?"in":"out"); if(isIn!==mine) el.classList.add("bad");
+    if(isIn&&sp) el.querySelector(".ti").innerHTML=esc(t.slice(0,sp[0]))+'<u>'+esc(t.slice(sp[0],sp[1]))+'</u>'+esc(t.slice(sp[1]));
+    el.querySelector(".res").textContent=isIn?"match":"no match";
+  }
+  function revealNext(){
+    var els=tilesEls();
+    if(revAt>=els.length){ done(); return; }
+    revealOne(els[revAt]); revAt++;
+    revT=setTimeout(revealNext, reduce?0:450);
+  }
+  function revealAll(){ clearTimeout(revT); var els=tilesEls(); while(revAt<els.length){ revealOne(els[revAt]); revAt++; } done(); }
+  function done(){
+    if(phase!=="reveal") return; phase="done";
+    var r=round[at], good=true;
+    titles.forEach(function(t,i){ if((r.ans.indexOf(t)>=0)!==!!picked[i]) good=false; });
+    finish(good);
+  }
+  function finish(good){
+    var r=round[at];
+    $("#value").className="obj "+(good?"good":"bad");
+    var tail='<b class="'+(good?"g":"y")+'">'+esc(resText(r))+'</b>: ';
+    if(good){ score++; $("#hScore").textContent=String(score); $("#caption").className="caption ok"; $("#status").innerHTML=tail+esc(r.why)+'.'; }
+    else { misses.push(r); $("#caption").className="caption cut"; $("#status").innerHTML='<b class="w">Not quite.</b> '+tail+esc(r.why)+'.'; }
+    waiting=true;
+    var ms=reduce?600:(good?1800:3600)+Math.min(2500,r.why.length*18);
+    nextT=setTimeout(advance, ms);
+  }
+  function advance(){
+    if(!waiting) return; waiting=false; clearTimeout(nextT); at++;
+    if(at>=N) end(); else showRound();
+  }
+  function start(){
+    round=deal(); at=0; score=0; misses=[]; live=true; waiting=false; clearTimeout(nextT); clearTimeout(revT);
+    $("#hScore").textContent="0"; $("#startScr").classList.add("off"); $("#endScr").classList.add("off");
+    showRound(); t0=performance.now(); if(timer) clearInterval(timer); timer=setInterval(tick,100);
+  }
+  function end(){
+    live=false; phase=""; clearInterval(timer); tick(); $("#bar").style.width="100%";
+    var secs=((performance.now()-t0)/1000).toFixed(1);
+    $("#endScore").textContent=score+" / "+N; $("#endScore").className="big "+(score===N?"good":score>=Math.round(N*.75)?"":"gold");
+    $("#endMsg").textContent=(score===N?"Perfect. ":score>=Math.round(N*.75)?"Solid. ":"Keep going. ")+secs+" seconds.";
+    $("#endMiss").innerHTML=misses.length?misses.map(function(r){ return '<div><b>'+esc("LIKE '"+r.pat+"'")+'</b> <i>'+esc(r.ans.length?r.ans.join(", "):"no match")+'</i></div>'; }).join(""):"";
+    $("#endScr").classList.remove("off");
+    $("#stepno").innerHTML="<small>round</small>"+N+" / "+N; $("#caption").className="caption"; $("#status").innerHTML="Round over. <b class=\"a\">Play again</b> deals new rounds.";
+  }
+  $("#stim").addEventListener("click",function(e){ var t=e.target.closest(".tile"); if(t) toggle(+t.getAttribute("data-i")); });
+  $("#opts").addEventListener("click",function(e){ if(e.target.closest("#bCheck")) check(); });
+  $("#bStart").addEventListener("click",start); $("#bAgain").addEventListener("click",start); $("#bRestart").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){ if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
+    if(live&&waiting&&(e.code==="Space"||e.key==="Enter")){ e.preventDefault(); advance(); return; }
+    if(live&&phase==="reveal"&&(e.code==="Space"||e.key==="Enter")){ e.preventDefault(); revealAll(); return; }
+    if(live&&phase==="pick"&&e.key==="Enter"){ e.preventDefault(); check(); return; }
+    var n=parseInt(e.key,10);
+    if(live&&phase==="pick"&&n>=1&&n<=9){ toggle(n-1); return; }
+    if((e.code==="Space"||e.key==="Enter")&&!live&&e.target.tagName!=="BUTTON"){ e.preventDefault(); start(); } });
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"games",current:"like-pattern-match"});</script>
+</body>
+</html>

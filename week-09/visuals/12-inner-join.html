@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INNER JOIN | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the one statement */
+  .sql{font-family:var(--mono);font-size:clamp(.95rem,1.9vw,1.2rem);line-height:1.6;color:var(--ink);
+    padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.5);margin:0 0 16px;overflow-x:auto}
+  .sql div{white-space:pre;padding:0 6px;border-radius:8px;transition:background .3s,box-shadow .3s}
+  .sql .kw{color:var(--accent)}
+  .sql .ot{color:#9fc0ff} .sql .ct{color:#b7acff}
+  .sql .on.lit{background:rgba(255,200,98,.1);box-shadow:inset 3px 0 0 var(--gold)}
+
+  /* the two tables */
+  .pair{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+  @media (max-width:860px){.pair{grid-template-columns:1fr;gap:34px}}
+  .tbox{padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0;overflow-x:auto;position:relative;z-index:1}
+  .tbox.o{border-color:rgba(110,160,255,.35)} .tbox.c{border-color:rgba(139,123,255,.4)}
+  .tname{font-family:var(--mono);font-size:.9rem;margin:0 0 8px} .o .tname{color:#9fc0ff} .c .tname{color:#b7acff}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:.82rem}
+  th{text-align:left;font-weight:500;color:var(--muted);font-size:.72rem;padding:6px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;transition:background .3s,color .3s,box-shadow .3s,opacity .4s}
+  tr{transition:opacity .4s}
+  td.key{box-shadow:inset 0 0 0 1px transparent}
+  .nul{display:inline-block;padding:0 7px;border:1px dashed rgba(132,150,182,.6);border-radius:6px;color:var(--muted);font-size:.74rem}
+  tr.cur td{background:rgba(255,200,98,.08)}
+  tr.cur td.key{color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+  tr.cur td.key .nul{border-color:var(--warn);color:var(--warn)}
+  td.look{color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,200,98,.7)}
+  td.nope{color:#ff9d9d;box-shadow:inset 0 0 0 1px rgba(255,106,106,.5)}
+  tr.paired td{background:rgba(70,217,138,.07)}
+  tr.paired td.key{color:var(--good)}
+  tr.hit td{background:rgba(70,217,138,.12)}
+  tr.hit td.key{color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+  tr.left{opacity:.34}
+  tr.left td.key{color:var(--warn)}
+  tr.leftnow td{background:rgba(255,106,106,.1)}
+  .wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+  .wire path{fill:none;stroke:var(--good);stroke-width:2.5;stroke-linecap:round}
+  .wire circle{fill:var(--good)}
+
+  .press{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin:16px 0 6px}
+  .step{font-family:var(--mono);font-size:.9rem;padding:11px 18px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .step:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .step:disabled{opacity:.4;cursor:default;border-color:var(--line);background:transparent;color:var(--muted)}
+  .arrow{font-family:var(--mono);color:var(--muted);font-size:.9rem}
+
+  /* the result */
+  .res{margin-top:10px;padding:12px;border-radius:14px;border:1px solid rgba(70,217,138,.35);background:rgba(6,10,20,.5);overflow-x:auto}
+  .res .tname{color:var(--good)}
+  .res .cnt{color:var(--muted);font-size:.78rem}
+  .res th.fo{border-bottom-color:rgba(110,160,255,.7);color:#9fc0ff}
+  .res th.fc{border-bottom-color:rgba(139,123,255,.8);color:#b7acff}
+  .res tr.in td{animation:land .45s ease}
+  .res .empty td{color:rgba(132,150,182,.7);font-size:.76rem}
+  @keyframes land{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#12-inner-join">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 4-1 &middot; Querying Multiple Tables (JOINS)</p>
+  <h1>INNER JOIN</h1>
+  <p class="lede"><b>Each order looks for its customer. Press and see who finds a partner.</b></p>
+
+  <div class="stage">
+    <div class="sql" id="sql">
+      <div><span class="kw">SELECT</span> <span class="ot">`order`</span>.id, sold_date, name, email</div>
+      <div><span class="kw">FROM</span> <span class="ot">`order`</span></div>
+      <div><span class="kw">JOIN</span> <span class="ct">customer</span></div>
+      <div class="on" id="onLine">  <span class="kw">ON</span> <span class="ot">`order`</span>.customer_id = <span class="ct">customer</span>.id;</div>
+    </div>
+
+    <div class="pair" id="pair">
+      <div class="tbox o">
+        <p class="tname">`order`</p>
+        <table><thead><tr><th>id</th><th>sold_date</th><th>customer_id</th></tr></thead><tbody id="oBody"></tbody></table>
+      </div>
+      <div class="tbox c">
+        <p class="tname">customer</p>
+        <table><thead><tr><th>id</th><th>name</th><th>email</th></tr></thead><tbody id="cBody"></tbody></table>
+      </div>
+      <svg class="wire" id="wire" aria-hidden="true"></svg>
+    </div>
+
+    <div class="press">
+      <button class="step" id="go">Match order 1</button>
+      <span class="arrow">&#8595; the result</span>
+    </div>
+
+    <div class="res">
+      <p class="tname">the result <span class="cnt" id="cnt">&middot; 0 rows</span></p>
+      <table><thead><tr><th class="fo">id</th><th class="fo">sold_date</th><th class="fc">name</th><th class="fc">email</th></tr></thead><tbody id="rBody"></tbody></table>
+    </div>
+
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. JOIN on its own means INNER JOIN, and an INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=document.createElement("span"); sp.className="line"; sp.textContent=line; status.appendChild(sp); }
+  }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+
+  /* the two tables, as in the join_customer_order script */
+  var ORDERS=[
+    {id:1,sold:"2021-05-21 10:02:00",cid:104},
+    {id:2,sold:"2021-05-21 11:13:45",cid:102},
+    {id:3,sold:"2021-05-21 12:06:13",cid:null},
+    {id:4,sold:"2021-05-22 10:00:00",cid:103},
+    {id:5,sold:"2021-05-23 11:02:34",cid:null},
+    {id:6,sold:"2021-05-25 11:39:40",cid:103}
+  ];
+  var CUSTOMERS=[
+    {id:101,name:"Ezra Aiden",email:"theater_guy@gmail.com"},
+    {id:102,name:"Ian Auston",email:"gamer05@yahoo.com"},
+    {id:103,name:"Siddalee Grace",email:"susa@gmail.com"},
+    {id:104,name:"Elisha Aslan",email:"gamer06@yahoo.com"}
+  ];
+  var ON="ON `order`.customer_id = customer.id";
+  var oBody=$("#oBody"),cBody=$("#cBody"),rBody=$("#rBody"),wire=$("#wire"),pair=$("#pair"),go=$("#go"),onLine=$("#onLine");
+  var step=0,busy=false,run=0,oRows=[],cRows=[],used={},rows=0;
+
+  function cell(tr,txt,cls){ var td=el("td",cls||"",txt); tr.appendChild(td); return td; }
+  function build(){
+    run++; step=0; busy=false; used={}; rows=0;
+    oBody.innerHTML=""; cBody.innerHTML=""; rBody.innerHTML=""; wire.innerHTML=""; oRows=[]; cRows=[];
+    onLine.classList.remove("lit");
+    ORDERS.forEach(function(o){
+      var tr=el("tr"); cell(tr,String(o.id)); cell(tr,o.sold);
+      var k=cell(tr,"","key");
+      if(o.cid===null) k.appendChild(el("span","nul","NULL")); else k.textContent=String(o.cid);
+      oBody.appendChild(tr); oRows.push(tr);
+    });
+    CUSTOMERS.forEach(function(c){
+      var tr=el("tr"); cell(tr,String(c.id),"key"); cell(tr,c.name); cell(tr,c.email);
+      cBody.appendChild(tr); cRows.push(tr);
+    });
+    var e=el("tr","empty"); var td=el("td","","no rows yet"); td.colSpan=4; e.appendChild(td); rBody.appendChild(e);
+    count(); label();
+    say("Six orders on the left, four customers on the right. The <b class=\"y\">ON</b> line says how an order finds its customer: by the id it holds in <b class=\"y\">customer_id</b>.","",ON);
+  }
+  function count(){ $("#cnt").textContent="· "+rows+(rows===1?" row":" rows"); }
+  function label(){
+    if(step<ORDERS.length) go.textContent="Match order "+ORDERS[step].id;
+    else if(step===ORDERS.length) go.textContent="Any customer without an order?";
+    else go.textContent="Done";
+    go.disabled=busy||step>ORDERS.length;
+  }
+  /* a line from the order's customer_id cell to the customer's id cell */
+  function drawWire(a,b){
+    var p=pair.getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect(),x1,y1,x2,y2,d;
+    if(rb.left>ra.right){ x1=ra.right-p.left; y1=ra.top+ra.height/2-p.top; x2=rb.left-p.left; y2=rb.top+rb.height/2-p.top;
+      d="M"+x1+","+y1+" C"+(x1+40)+","+y1+" "+(x2-40)+","+y2+" "+x2+","+y2; }
+    else { x1=ra.left+ra.width/2-p.left; y1=ra.bottom-p.top; x2=rb.left+rb.width/2-p.left; y2=rb.top-p.top;
+      d="M"+x1+","+y1+" C"+x1+","+(y1+60)+" "+x2+","+(y2-60)+" "+x2+","+y2; }
+    var ns="http://www.w3.org/2000/svg",path=document.createElementNS(ns,"path");
+    path.setAttribute("d",d); wire.appendChild(path);
+    [[x1,y1],[x2,y2]].forEach(function(q){ var c=document.createElementNS(ns,"circle"); c.setAttribute("cx",q[0]); c.setAttribute("cy",q[1]); c.setAttribute("r",3.5); wire.appendChild(c); });
+    if(!reduce&&path.getTotalLength&&path.animate){ var L=path.getTotalLength(); path.style.strokeDasharray=L;
+      path.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:420,easing:"ease-out"}); }
+  }
+  function addResult(o,c){
+    var e=rBody.querySelector(".empty"); if(e) e.remove();
+    var tr=el("tr","in"); cell(tr,String(o.id)); cell(tr,o.sold); cell(tr,c.name); cell(tr,c.email);
+    rBody.appendChild(tr); rows++; count();
+  }
+  function clearCur(){
+    oRows.forEach(function(r){r.classList.remove("cur","leftnow");});
+    cRows.forEach(function(r){ r.classList.remove("hit"); var k=r.querySelector(".key"); k.classList.remove("look","nope"); });
+    wire.innerHTML="";
+  }
+  /* one order: it compares its customer_id with each customer id, top to bottom */
+  function matchOrder(my){
+    var n=step,o=ORDERS[n],tr=oRows[n];
+    clearCur(); tr.classList.add("cur"); onLine.classList.add("lit");
+    say("Order <b class=\"y\">"+o.id+"</b> holds <b class=\"y\">"+(o.cid===null?"NULL":o.cid)+"</b> in customer_id. It checks the customer ids one by one.","y",
+      o.cid===null?"ON NULL = customer.id":"ON "+o.cid+" = customer.id");
+    var chain=wait(450),found=-1;
+    CUSTOMERS.forEach(function(c,i){
+      chain=chain.then(function(){
+        if(my!==run||found>=0) return;
+        var k=cRows[i].querySelector(".key");
+        k.classList.add("look");
+        return wait(450).then(function(){
+          if(my!==run) return;
+          k.classList.remove("look");
+          if(o.cid!==null&&c.id===o.cid){ found=i; cRows[i].classList.add("hit"); }
+          else k.classList.add("nope");
+        });
+      });
+    });
+    return chain.then(function(){
+      if(my!==run) return;
+      cRows.forEach(function(r){ r.querySelector(".key").classList.remove("nope"); });
+      if(found>=0){
+        var c=CUSTOMERS[found],again=used[c.id];
+        used[c.id]=true;
+        drawWire(tr.querySelector(".key"),cRows[found].querySelector(".key"));
+        tr.classList.add("paired");
+        return wait(500).then(function(){
+          if(my!==run) return;
+          addResult(o,c);
+          say(again
+            ?"Order <b class=\"y\">"+o.id+"</b> also points at <b class=\"g\">"+c.id+"</b>. "+c.name+" is used again: one customer can sit next to many orders."
+            :"Order <b class=\"y\">"+o.id+"</b> found customer <b class=\"g\">"+c.id+"</b>, "+c.name+". The two rows become one row of the result.",
+            "g",ON+"   ->   "+o.cid+" = "+c.id);
+        });
+      }
+      tr.classList.remove("cur"); tr.classList.add("left","leftnow");
+      say("Order <b class=\"y\">"+o.id+"</b> has <b class=\"w\">NULL</b> in customer_id: no value. A comparison with NULL is never true, so order "+o.id+" finds no partner and <b class=\"w\">stays out</b>.",
+        "w",ON+"   ->   NULL = 101, 102, 103, 104: never true");
+    });
+  }
+  /* last press: the customers no order pointed at */
+  function customersLeft(){
+    clearCur(); onLine.classList.remove("lit");
+    var names=[];
+    CUSTOMERS.forEach(function(c,i){ if(!used[c.id]){ cRows[i].classList.add("left","leftnow"); names.push(c.id+", "+c.name); } });
+    say("No order holds <b class=\"w\">"+names.join(" or ")+"</b>, so that customer is not in the result either. Six orders, four customers, <b class=\"g\">"+rows+" rows</b>: some rows were left out.",
+      "w","INNER JOIN keeps only the pairs: "+rows+" rows");
+  }
+  function press(){
+    if(busy||step>ORDERS.length) return;
+    var my=run;
+    if(step===ORDERS.length){ customersLeft(); step++; label(); return; }
+    busy=true; label();
+    matchOrder(my).then(function(){ if(my!==run) return; step++; busy=false; label(); });
+  }
+  go.addEventListener("click",press);
+  $("#bReset").addEventListener("click",build);
+  addEventListener("resize",function(){ wire.innerHTML=""; });
+  build();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"12-inner-join"});</script>
+</body>
+</html>
