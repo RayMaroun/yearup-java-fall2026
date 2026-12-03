@@ -105,20 +105,23 @@
   .chip.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
   .rule{margin:0 0 16px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020;font-size:1rem;line-height:1.5;color:var(--ink)}
   .rule .hd{margin-bottom:5px;color:var(--accent)}
-  .forms{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
-  .forms .tbox{flex:1 1 260px;animation:rise .45s ease-out both}
-  .forms .tbox.wide{flex-basis:100%}
-  .forms .tbox:nth-child(2){animation-delay:.12s} .forms .tbox:nth-child(3){animation-delay:.24s}
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .forms{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;min-height:330px}
+  .forms .tbox{flex:0 0 auto;padding:12px}
+  .forms table{width:auto;font-size:.86rem}
+  .forms th,.forms td{white-space:nowrap;padding:9px 9px}
+  @media (min-width:1100px){.forms{flex-wrap:nowrap;gap:14px}}
   .forms tbody tr{cursor:default}
   .forms tbody tr:hover td{background:transparent}
   td.bad{background:rgba(255,106,106,.1);box-shadow:inset 0 -2px 0 rgba(255,106,106,.55)}
+  td.leave,th.leave{background:rgba(255,200,98,.2)!important;box-shadow:inset 0 0 0 2px rgba(255,200,98,.75);color:var(--gold)}
   td.chg{background:rgba(255,200,98,.2)!important;color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  .fly{position:relative;z-index:5;background:#101a36}
   .btns{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
   .go{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
     border:1px solid var(--accent);background:rgba(110,160,255,.12);color:#fff;transition:.15s}
   .go:hover{background:rgba(110,160,255,.22)}
-  @media (max-width:760px){.caption{flex-direction:column}}
+  button:disabled{opacity:.4;cursor:default}
+  @media (max-width:760px){.caption{flex-direction:column}.forms th,.forms td{white-space:normal;padding:8px 7px}}
 </style>
 </head>
 <body>
@@ -127,7 +130,7 @@
 <div class="wrap">
   <p class="tag">Workbook 7a &middot; Section 1-1</p>
   <h1>Normalization</h1>
-  <p class="lede"><b>The same three orders, written four ways. Step through the forms and watch the repeats disappear.</b></p>
+  <p class="lede"><b>The same three orders, from one sheet to three linked tables. Press Next form and watch where each column goes.</b></p>
 
   <div class="stage">
     <div class="chips" id="chips" role="tablist" aria-label="The forms"></div>
@@ -136,8 +139,8 @@
     <div class="caption" id="caption">
       <div class="t" id="status"></div>
       <div class="btns">
-        <button class="go" id="bMove"></button>
-        <button class="reset" id="bNext"></button>
+        <button class="go" id="bNext"></button>
+        <button class="reset" id="bMove"></button>
       </div>
     </div>
   </div>
@@ -155,77 +158,146 @@
   var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var status=$("#status"),caption=$("#caption"),forms=$("#forms"),chips=$("#chips");
   function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
   function say(html,tone,line){
     caption.className="caption"+(tone?" "+tone:"");
     status.innerHTML=html;
-    if(line){ var sp=el("span","line",line); status.appendChild(sp); }
+    if(line){ status.appendChild(el("span","line",line)); }
   }
-  var A="Alfreds Futterkiste", B="Bon app'", OLD="Berlin", NEW="Munich";
-  /* the same three orders, written four ways. bad = the columns that break the next rule */
+  /* the facts: three orders, two customers, five order lines */
+  var OLD="Berlin", NEW="Munich";
+  var CUS={ALFKI:{n:"Alfreds Futterkiste",c:OLD},BONAP:{n:"Bon app'",c:"Marseille"}};
+  var ORD=[{id:10248,cu:"ALFKI"},{id:10249,cu:"ALFKI"},{id:10250,cu:"BONAP"}];
+  var ITM=[[10248,"Chai",2],[10248,"Tofu",1],[10249,"Chai",5],[10250,"Tofu",1],[10250,"Konbu",3]];
+  function ord(id){ return ORD.filter(function(o){return o.id===id;})[0]; }
+  function firstOrder(cu){ return ORD.filter(function(o){return o.cu===cu;})[0].id; }
+  var itemRows=ITM.map(function(i){ return {rk:i[0]+"/"+i[1],v:{OrderID:i[0],Product:i[1],Quantity:i[2]}}; });
+  /* the same facts written four ways. A table keeps its slot (a, b, c) from the form where it appears.
+     bad = the columns that break the next rule, the ones that will move */
   var F=[
    {chip:"One sheet", hd:"No form yet", rule:"Everything about an order sits on one row, and one cell holds a whole list.",
     why:"The marked cells hold a list. You cannot ask how many Chai were sold without cutting the text apart.",
-    tables:[{name:"OrderSheet", wide:true, cols:[["OrderID","pk"],["Customer"],["City"],["Items"]], bad:[3],
-      rows:[[10248,A,OLD,"2 Chai, 1 Tofu"],[10249,A,OLD,"5 Chai"],[10250,B,"Marseille","1 Tofu, 3 Konbu"]]}]},
-   {chip:"First form", hd:"First normal form (1NF)", rule:"Every cell holds one value. The list became one row per product.",
+    lead:"The list in each marked cell is about to be cut into one row per product.",
+    tables:[{slot:"a",name:"OrderSheet",cols:[["OrderID","pk"],["Customer"],["City"],["Items"]],bad:["Items"],
+      rows:ORD.map(function(o){ return {rk:String(o.id),v:{OrderID:o.id,Customer:CUS[o.cu].n,City:CUS[o.cu].c,
+        Items:ITM.filter(function(i){return i[0]===o.id;}).map(function(i){return i[2]+" "+i[1];}).join(", ")}}; })}]},
+   {chip:"First form", hd:"First normal form (1NF)", rule:"Every cell holds one value. Each product of an order got its own row; no column moved.",
     why:"The marked cells repeat on every row of the same order. They depend on OrderID alone, which is only a part of the key (OrderID with Product).",
-    tables:[{name:"OrderSheet", wide:true, cols:[["OrderID","pk"],["Product","pk"],["Quantity"],["Customer"],["City"]], bad:[3,4],
-      rows:[[10248,"Chai",2,A,OLD],[10248,"Tofu",1,A,OLD],[10249,"Chai",5,A,OLD],[10250,"Tofu",1,B,"Marseille"],[10250,"Konbu",3,B,"Marseille"]]}]},
-   {chip:"Second form", hd:"Second normal form (2NF)", rule:"Every other column depends on the whole key, not on a part of it. The order facts moved to their own table.",
+    lead:"Customer and City are about to leave this table, and take a copy of OrderID with them.",
+    tables:[{slot:"a",name:"OrderSheet",cols:[["OrderID","pk"],["Customer"],["City"],["Product","pk"],["Quantity"]],bad:["Customer","City"],
+      rows:ITM.map(function(i){ var o=ord(i[0]); return {rk:i[0]+"/"+i[1],v:{OrderID:i[0],Customer:CUS[o.cu].n,City:CUS[o.cu].c,Product:i[1],Quantity:i[2]}}; })}]},
+   {chip:"Second form", hd:"Second normal form (2NF)", rule:"Every other column depends on the whole key, not on a part of it. Customer and City moved out, into a table with one row per order.",
     why:"The marked cells still repeat. The city belongs to the customer, not to the order: it depends on a column that is not the key.",
-    tables:[{name:"Orders", cols:[["OrderID","pk"],["Customer"],["City"]], bad:[1,2],
-      rows:[[10248,A,OLD],[10249,A,OLD],[10250,B,"Marseille"]]},
-     {name:"OrderItems", cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]], bad:[],
-      rows:[[10248,"Chai",2],[10248,"Tofu",1],[10249,"Chai",5],[10250,"Tofu",1],[10250,"Konbu",3]]}]},
-   {chip:"Third form", hd:"Third normal form (3NF)", rule:"Every other column depends on the key and on nothing else. The customer facts moved to their own table.",
+    lead:"Customer and City are about to leave Orders. A short CustomerID stays behind to point at them.",
+    tables:[{slot:"a",name:"OrderItems",cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]],bad:[],rows:itemRows},
+     {slot:"b",name:"Orders",cols:[["OrderID","pk"],["Customer"],["City"]],bad:["Customer","City"],
+      rows:ORD.map(function(o){ return {rk:String(o.id),v:{OrderID:o.id,Customer:CUS[o.cu].n,City:CUS[o.cu].c}}; })}]},
+   {chip:"Third form", hd:"Third normal form (3NF)", rule:"Every other column depends on the key and on nothing else. Customer and City moved out again, into a table with one row per customer.",
     why:"Nothing is marked. Each fact is written once, and the tables find each other through their keys.",
-    tables:[{name:"Customers", cols:[["CustomerID","pk"],["Customer"],["City"]], bad:[],
-      rows:[["ALFKI",A,OLD],["BONAP",B,"Marseille"]]},
-     {name:"Orders", cols:[["OrderID","pk"],["CustomerID","fk"]], bad:[],
-      rows:[[10248,"ALFKI"],[10249,"ALFKI"],[10250,"BONAP"]]},
-     {name:"OrderItems", cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]], bad:[],
-      rows:[[10248,"Chai",2],[10248,"Tofu",1],[10249,"Chai",5],[10250,"Tofu",1],[10250,"Konbu",3]]}]}
+    tables:[{slot:"a",name:"OrderItems",cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]],bad:[],rows:itemRows},
+     {slot:"b",name:"Orders",cols:[["OrderID","pk"],["CustomerID","fk"]],bad:[],
+      rows:ORD.map(function(o){ return {rk:String(o.id),v:{OrderID:o.id,CustomerID:o.cu}}; })},
+     {slot:"c",name:"Customers",cols:[["CustomerID","pk"],["Customer"],["City"]],bad:[],
+      rows:Object.keys(CUS).map(function(k){ return {rk:k,v:{CustomerID:k,Customer:CUS[k].n,City:CUS[k].c}}; })}]}
   ];
-  var cur=0, moved=false, btn=[];
+  var cur=0, moved=false, busy=false, btn=[];
   F.forEach(function(f,i){
     var b=el("button","chip",f.chip); b.type="button"; b.setAttribute("role","tab");
-    b.addEventListener("click",function(){ go(i); }); chips.appendChild(b); btn.push(b);
+    b.addEventListener("click",function(){ if(busy) return; if(i===cur+1) step(); else go(i); }); chips.appendChild(b); btn.push(b);
   });
-  function count(){ var n=0; F[cur].tables.forEach(function(t){ t.rows.forEach(function(r){ r.forEach(function(v){ if(v===OLD) n++; }); }); }); return n; }
+  function count(){ var n=0; F[cur].tables.forEach(function(t){ t.rows.forEach(function(r){ for(var k in r.v){ if(r.v[k]===OLD) n++; } }); }); return n; }
+
   function render(){
     var f=F[cur]; forms.innerHTML="";
     btn.forEach(function(b,i){ b.className="chip"+(i===cur?" on":""); b.setAttribute("aria-selected",i===cur?"true":"false"); });
     $("#ruleHd").textContent=f.hd; $("#ruleTx").textContent=f.rule;
     f.tables.forEach(function(t){
-      var box=el("div","tbox"+(t.wide?" wide":"")), nm=el("p","tname","table "); nm.appendChild(el("b","",t.name)); box.appendChild(nm);
+      var box=el("div","tbox"), nm=el("p","tname","table "); nm.appendChild(el("b","",t.name)); box.appendChild(nm);
       var tb=el("table"); tb.setAttribute("aria-label","The "+t.name+" table");
       var th=el("thead"),hr=el("tr");
-      t.cols.forEach(function(c){ var h=el("th","",c[0]); (c[1]?c[1].split(" "):[]).forEach(function(k){ h.appendChild(el("span","bd "+k,k.toUpperCase())); }); hr.appendChild(h); });
+      t.cols.forEach(function(c){
+        var h=el("th","",c[0]); h.setAttribute("data-key","H|"+c[0]+"@"+t.slot); h.setAttribute("data-col",c[0]);
+        (c[1]?c[1].split(" "):[]).forEach(function(k){ h.appendChild(el("span","bd "+k,k.toUpperCase())); }); hr.appendChild(h); });
       th.appendChild(hr); tb.appendChild(th);
       var body=el("tbody");
       t.rows.forEach(function(r){
         var tr=el("tr");
-        r.forEach(function(v,ci){
-          var isCity=v===OLD, td=el("td",(typeof v==="number"?"n":"s")+(t.bad.indexOf(ci)>=0?" bad":"")+(isCity&&moved?" chg":""), String(isCity&&moved?NEW:v));
+        t.cols.forEach(function(c){
+          var v=r.v[c[0]], isCity=v===OLD;
+          var td=el("td",(typeof v==="number"?"n":"s")+(t.bad.indexOf(c[0])>=0?" bad":"")+(isCity&&moved?" chg":""), String(isCity&&moved?NEW:v));
+          td.setAttribute("data-key",c[0]+"|"+r.rk); td.setAttribute("data-col",c[0]);
           tr.appendChild(td);
         });
         body.appendChild(tr);
       });
       tb.appendChild(body); box.appendChild(tb); forms.appendChild(box);
     });
-    var n=count(), cells=n+" cell"+(n===1?"":"s");
+    talk(); buttons();
+  }
+  function buttons(){
     $("#bMove").textContent=moved?"Move back to "+OLD:"Alfreds moves to "+NEW;
     $("#bNext").textContent=cur<F.length-1?"Next form":"Start over";
+    $("#bMove").disabled=busy; $("#bNext").disabled=busy;
+  }
+  function talk(){
+    var f=F[cur], n=count(), cells=n+" cell"+(n===1?"":"s");
     if(moved){
-      if(n>1) say(A+" moved to "+NEW+": <b class=\"w\">"+cells+"</b> had to change. Miss one of them and the data names two different cities for the same customer.","w","cells changed: "+n);
-      else say(A+" moved to "+NEW+": <b class=\"g\">1 cell</b> changed. Every order still finds the new city through CustomerID.","g","cells changed: 1");
-    } else {
-      say(f.why,cur===F.length-1?"g":"",OLD+" is written in "+cells);
-    }
+      if(n>1) say(CUS.ALFKI.n+" moved to "+NEW+": <b class=\"w\">"+cells+"</b> had to change. Miss one of them and the data names two different cities for the same customer.","w","cells changed: "+n);
+      else say(CUS.ALFKI.n+" moved to "+NEW+": <b class=\"g\">1 cell</b> changed. Every order still finds the new city through CustomerID.","g","cells changed: 1");
+    } else say(f.why,cur===F.length-1?"g":"",OLD+" is written in "+cells);
   }
   function go(i){ cur=i; moved=false; render(); }
-  $("#bMove").addEventListener("click",function(){ moved=!moved; render(); });
-  $("#bNext").addEventListener("click",function(){ go(cur<F.length-1?cur+1:0); });
+
+  /* where did this cell come from in the form before? */
+  function sources(key){
+    if(key.indexOf("H|")===0){
+      var col=key.slice(2).split("@")[0], alt={Product:"Items",Quantity:"Items",CustomerID:"Customer"}[col];
+      return [key,"H|"+col+"@*"].concat(alt?["H|"+alt+"@*"]:[]);
+    }
+    var p=key.split("|"), c=p[0], rk=p[1], base=rk.split("/")[0], out=[key,c+"|"+base,c+"|"+rk+"/*"];
+    if(c==="Product"||c==="Quantity") out.push("Items|"+base);
+    if(CUS[rk]){ var o=firstOrder(rk), cc=c==="CustomerID"?"Customer":c; out.push(cc+"|"+o, cc+"|"+o+"/*"); }
+    if(c==="CustomerID"&&!CUS[rk]) out.push("Customer|"+rk);
+    return out;
+  }
+  function find(map,key){
+    var s=sources(key);
+    for(var i=0;i<s.length;i++){
+      var q=s[i];
+      if(q.charAt(q.length-1)==="*"){ var pre=q.slice(0,-1); for(var k in map){ if(k.indexOf(pre)===0) return map[k]; } }
+      else if(map[q]) return map[q];
+    }
+    return null;
+  }
+  /* one step forward: mark what breaks the next rule, then let every cell travel to its new place */
+  function step(){
+    if(busy) return;
+    if(cur>=F.length-1){ go(0); return; }
+    if(reduce){ go(cur+1); return; }
+    busy=true; moved=false; render(); busy=true; buttons();
+    var f=F[cur], badCols=[];
+    f.tables.forEach(function(t){ badCols=badCols.concat(t.bad); });
+    forms.querySelectorAll("td,th").forEach(function(c){ if(badCols.indexOf(c.getAttribute("data-col"))>=0) c.classList.add("leave"); });
+    say(f.lead,"y");
+    wait(1500).then(function(){
+      var map={};
+      forms.querySelectorAll("[data-key]").forEach(function(c){ var k=c.getAttribute("data-key"); if(!map[k]) map[k]=c.getBoundingClientRect(); });
+      cur++; render(); busy=true; buttons();
+      forms.querySelectorAll("[data-key]").forEach(function(c){
+        var from=find(map,c.getAttribute("data-key")), now=c.getBoundingClientRect();
+        if(!from){ c.animate([{opacity:0},{opacity:0,offset:.55},{opacity:1}],{duration:1100}); return; }
+        var dx=from.left-now.left, dy=from.top-now.top;
+        if(Math.abs(dx)<1&&Math.abs(dy)<1) return;
+        c.classList.add("fly");
+        c.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:1100,easing:"cubic-bezier(.3,.7,.2,1)"})
+          .onfinish=function(){ c.classList.remove("fly"); };
+      });
+      forms.querySelectorAll(".tbox,.tname").forEach(function(b){ b.animate([{borderColor:"transparent"},{}],{duration:900}); });
+      return wait(1150);
+    }).then(function(){ busy=false; buttons(); });
+  }
+  $("#bMove").addEventListener("click",function(){ if(busy) return; moved=!moved; render(); });
+  $("#bNext").addEventListener("click",step);
   render();
 
   /* ambient canvas */
