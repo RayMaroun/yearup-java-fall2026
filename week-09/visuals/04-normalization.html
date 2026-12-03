@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Normalization | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --vio:#a99cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* three tables, the wires run underneath them */
+  .pic{position:relative}
+  #wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+  #wires path{fill:none;stroke-width:2.5;stroke-linecap:round}
+  .three{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:64px;align-items:start}
+  @media (max-width:760px){.three{grid-template-columns:1fr;gap:14px} #wires{display:none}}
+  .tbox{padding:14px;border-radius:18px;border:1px solid var(--line);background:#0a1020;min-width:0}
+  .tname{font-family:var(--mono);font-size:.84rem;color:#bcd0ff;margin:0 0 10px}
+  .tname b{font-weight:500;color:var(--ink)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:.9rem}
+  th,td{padding:9px 9px;border-bottom:1px solid var(--line);text-align:left;transition:background .25s,color .25s,opacity .25s}
+  th{font-size:.7rem;font-weight:500;color:#bcd0ff;border-bottom:1px solid rgba(255,255,255,.18);overflow-wrap:anywhere;vertical-align:bottom}
+  td{color:#c9d4ea}
+  td.n{font-variant-numeric:tabular-nums;color:#f78c6c}
+  td.s{color:#c3e88d}
+  td.wr{overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer;transition:opacity .25s}
+  tbody tr:hover td{background:rgba(110,160,255,.08)}
+  tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .bd{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.56rem;letter-spacing:.1em;vertical-align:1px;white-space:nowrap}
+  .bd.pk{border:1px solid rgba(255,200,98,.55);color:var(--gold)}
+  .bd.fk{border:1px solid rgba(110,160,255,.6);color:var(--accent)}
+
+  /* what is lit: gold follows a StudentID, violet follows a CourseID */
+  tr.ls td{background:rgba(255,200,98,.12)}
+  tr.lv td{background:rgba(169,156,255,.14)}
+  tr.lb td{background:rgba(255,255,255,.07)}
+  td.ks{color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  td.kv{color:var(--vio);font-weight:500;box-shadow:inset 0 0 0 2px rgba(169,156,255,.75);border-radius:6px}
+  tr.chk{outline:1px solid var(--accent);outline-offset:-1px}
+  tr.miss{opacity:.35}
+
+  /* the statement that makes the links */
+  .sql{margin-top:20px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020}
+  .sql .ln{font-family:var(--mono);font-size:clamp(.78rem,1.6vw,1.02rem);color:#c9d4ea;padding:5px 8px;border-radius:8px;
+    border-left:3px solid transparent;overflow-wrap:anywhere;transition:background .25s,border-color .25s,color .25s}
+  .sql .kw{color:#c792ea}
+  .sql .ln.ons{background:rgba(255,200,98,.1);border-left-color:var(--gold);color:#fff}
+  .sql .ln.onv{background:rgba(169,156,255,.12);border-left-color:var(--vio);color:#fff}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .caption b.v{color:var(--vio)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .chip{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em;padding:9px 14px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
+  .rule{margin:0 0 16px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020;font-size:1rem;line-height:1.5;color:var(--ink)}
+  .rule .hd{margin-bottom:5px;color:var(--accent)}
+  .forms{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+  .forms .tbox{flex:1 1 260px;animation:rise .45s ease-out both}
+  .forms .tbox.wide{flex-basis:100%}
+  .forms .tbox:nth-child(2){animation-delay:.12s} .forms .tbox:nth-child(3){animation-delay:.24s}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .forms tbody tr{cursor:default}
+  .forms tbody tr:hover td{background:transparent}
+  td.bad{background:rgba(255,106,106,.1);box-shadow:inset 0 -2px 0 rgba(255,106,106,.55)}
+  td.chg{background:rgba(255,200,98,.2)!important;color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  .btns{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+  .go{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--accent);background:rgba(110,160,255,.12);color:#fff;transition:.15s}
+  .go:hover{background:rgba(110,160,255,.22)}
+  @media (max-width:760px){.caption{flex-direction:column}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#04-normalization">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 1-1</p>
+  <h1>Normalization</h1>
+  <p class="lede"><b>The same three orders, written four ways. Step through the forms and watch the repeats disappear.</b></p>
+
+  <div class="stage">
+    <div class="chips" id="chips" role="tablist" aria-label="The forms"></div>
+    <div class="rule"><span class="hd" id="ruleHd"></span><span id="ruleTx"></span></div>
+    <div class="forms" id="forms"></div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <div class="btns">
+        <button class="go" id="bMove"></button>
+        <button class="reset" id="bNext"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Normalization splits one wide table into smaller tables linked by keys, so each fact is written once.</b> A change is then made in one place. The three forms are steps on that road. You will read tables designed this way all week; you will not be asked to name the forms.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption"),forms=$("#forms"),chips=$("#chips");
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=el("span","line",line); status.appendChild(sp); }
+  }
+  var A="Alfreds Futterkiste", B="Bon app'", OLD="Berlin", NEW="Munich";
+  /* the same three orders, written four ways. bad = the columns that break the next rule */
+  var F=[
+   {chip:"One sheet", hd:"No form yet", rule:"Everything about an order sits on one row, and one cell holds a whole list.",
+    why:"The marked cells hold a list. You cannot ask how many Chai were sold without cutting the text apart.",
+    tables:[{name:"OrderSheet", wide:true, cols:[["OrderID","pk"],["Customer"],["City"],["Items"]], bad:[3],
+      rows:[[10248,A,OLD,"2 Chai, 1 Tofu"],[10249,A,OLD,"5 Chai"],[10250,B,"Marseille","1 Tofu, 3 Konbu"]]}]},
+   {chip:"First form", hd:"First normal form (1NF)", rule:"Every cell holds one value. The list became one row per product.",
+    why:"The marked cells repeat on every row of the same order. They depend on OrderID alone, which is only a part of the key (OrderID with Product).",
+    tables:[{name:"OrderSheet", wide:true, cols:[["OrderID","pk"],["Product","pk"],["Quantity"],["Customer"],["City"]], bad:[3,4],
+      rows:[[10248,"Chai",2,A,OLD],[10248,"Tofu",1,A,OLD],[10249,"Chai",5,A,OLD],[10250,"Tofu",1,B,"Marseille"],[10250,"Konbu",3,B,"Marseille"]]}]},
+   {chip:"Second form", hd:"Second normal form (2NF)", rule:"Every other column depends on the whole key, not on a part of it. The order facts moved to their own table.",
+    why:"The marked cells still repeat. The city belongs to the customer, not to the order: it depends on a column that is not the key.",
+    tables:[{name:"Orders", cols:[["OrderID","pk"],["Customer"],["City"]], bad:[1,2],
+      rows:[[10248,A,OLD],[10249,A,OLD],[10250,B,"Marseille"]]},
+     {name:"OrderItems", cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]], bad:[],
+      rows:[[10248,"Chai",2],[10248,"Tofu",1],[10249,"Chai",5],[10250,"Tofu",1],[10250,"Konbu",3]]}]},
+   {chip:"Third form", hd:"Third normal form (3NF)", rule:"Every other column depends on the key and on nothing else. The customer facts moved to their own table.",
+    why:"Nothing is marked. Each fact is written once, and the tables find each other through their keys.",
+    tables:[{name:"Customers", cols:[["CustomerID","pk"],["Customer"],["City"]], bad:[],
+      rows:[["ALFKI",A,OLD],["BONAP",B,"Marseille"]]},
+     {name:"Orders", cols:[["OrderID","pk"],["CustomerID","fk"]], bad:[],
+      rows:[[10248,"ALFKI"],[10249,"ALFKI"],[10250,"BONAP"]]},
+     {name:"OrderItems", cols:[["OrderID","pk fk"],["Product","pk"],["Quantity"]], bad:[],
+      rows:[[10248,"Chai",2],[10248,"Tofu",1],[10249,"Chai",5],[10250,"Tofu",1],[10250,"Konbu",3]]}]}
+  ];
+  var cur=0, moved=false, btn=[];
+  F.forEach(function(f,i){
+    var b=el("button","chip",f.chip); b.type="button"; b.setAttribute("role","tab");
+    b.addEventListener("click",function(){ go(i); }); chips.appendChild(b); btn.push(b);
+  });
+  function count(){ var n=0; F[cur].tables.forEach(function(t){ t.rows.forEach(function(r){ r.forEach(function(v){ if(v===OLD) n++; }); }); }); return n; }
+  function render(){
+    var f=F[cur]; forms.innerHTML="";
+    btn.forEach(function(b,i){ b.className="chip"+(i===cur?" on":""); b.setAttribute("aria-selected",i===cur?"true":"false"); });
+    $("#ruleHd").textContent=f.hd; $("#ruleTx").textContent=f.rule;
+    f.tables.forEach(function(t){
+      var box=el("div","tbox"+(t.wide?" wide":"")), nm=el("p","tname","table "); nm.appendChild(el("b","",t.name)); box.appendChild(nm);
+      var tb=el("table"); tb.setAttribute("aria-label","The "+t.name+" table");
+      var th=el("thead"),hr=el("tr");
+      t.cols.forEach(function(c){ var h=el("th","",c[0]); (c[1]?c[1].split(" "):[]).forEach(function(k){ h.appendChild(el("span","bd "+k,k.toUpperCase())); }); hr.appendChild(h); });
+      th.appendChild(hr); tb.appendChild(th);
+      var body=el("tbody");
+      t.rows.forEach(function(r){
+        var tr=el("tr");
+        r.forEach(function(v,ci){
+          var isCity=v===OLD, td=el("td",(typeof v==="number"?"n":"s")+(t.bad.indexOf(ci)>=0?" bad":"")+(isCity&&moved?" chg":""), String(isCity&&moved?NEW:v));
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+      tb.appendChild(body); box.appendChild(tb); forms.appendChild(box);
+    });
+    var n=count(), cells=n+" cell"+(n===1?"":"s");
+    $("#bMove").textContent=moved?"Move back to "+OLD:"Alfreds moves to "+NEW;
+    $("#bNext").textContent=cur<F.length-1?"Next form":"Start over";
+    if(moved){
+      if(n>1) say(A+" moved to "+NEW+": <b class=\"w\">"+cells+"</b> had to change. Miss one of them and the data names two different cities for the same customer.","w","cells changed: "+n);
+      else say(A+" moved to "+NEW+": <b class=\"g\">1 cell</b> changed. Every order still finds the new city through CustomerID.","g","cells changed: 1");
+    } else {
+      say(f.why,cur===F.length-1?"g":"",OLD+" is written in "+cells);
+    }
+  }
+  function go(i){ cur=i; moved=false; render(); }
+  $("#bMove").addEventListener("click",function(){ moved=!moved; render(); });
+  $("#bNext").addEventListener("click",function(){ go(cur<F.length-1?cur+1:0); });
+  render();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"04-normalization"});</script>
+</body>
+</html>

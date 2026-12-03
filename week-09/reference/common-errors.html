@@ -113,7 +113,7 @@
       <div class="cards" id="cards">
 
         <article class="card" data-cat="read">
-          <div class="ch"><span class="cat">MySQL &middot; 1054</span><h2>A column name that is not in the table</h2><a class="see" href="../visuals/02-choosing-columns.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1054</span><h2>A column name that is not in the table</h2><a class="see" href="../visuals/05-choosing-columns.html">See it</a></div>
           <pre class="msg">Error Code: 1054. Unknown column 'titel' in 'field list'</pre>
           <p class="means">The film table has no column called <code>titel</code>. <code>'field list'</code> means the mistake is in the SELECT list; a wrong name in the WHERE says <code>'where clause'</code> instead.</p>
           <p class="fix"><b>Fix</b>Copy the name exactly as it appears under the table's Columns in the Schemas panel.</p>
@@ -129,7 +129,7 @@
         </article>
 
         <article class="card" data-cat="read">
-          <div class="ch"><span class="cat">MySQL &middot; 1064</span><h2>A syntax error</h2><a class="see" href="../visuals/02-choosing-columns.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1064</span><h2>A syntax error</h2><a class="see" href="../visuals/05-choosing-columns.html">See it</a></div>
           <pre class="msg">Error Code: 1064. You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'FROM film' at line 1</pre>
           <p class="means">MySQL could not read the statement. The text after <code>near</code> is where it stopped understanding; the mistake is usually just before it. Here a comma after the last column made it expect another column.</p>
           <p class="fix"><b>Fix</b>Look right before the quoted text: a missing or extra comma, a missing quote, a misspelled keyword, or clauses in the wrong order.</p>
@@ -146,7 +146,7 @@ SELECT title FROM film;</pre></div></div>
         </article>
 
         <article class="card" data-cat="read">
-          <div class="ch"><span class="cat">MySQL &middot; 1140</span><h2>An aggregate next to a plain column, no GROUP BY</h2><a class="see" href="../visuals/08-group-by.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1140</span><h2>An aggregate next to a plain column, no GROUP BY</h2><a class="see" href="../visuals/11-group-by.html">See it</a></div>
           <pre class="msg">Error Code: 1140. In aggregated query without GROUP BY, expression #1 of SELECT list contains nonaggregated column 'sakila.film.rating'; this is incompatible with sql_mode=only_full_group_by</pre>
           <p class="means"><code>COUNT(*)</code> folds all 1000 rows into one, but the films have five different ratings. MySQL cannot choose which rating to print next to the count.</p>
           <p class="fix"><b>Fix</b>If you want one count per rating, add <code>GROUP BY rating</code>.</p>
@@ -157,7 +157,7 @@ GROUP BY rating;</pre></div></div>
         </article>
 
         <article class="card" data-cat="read">
-          <div class="ch"><span class="cat">MySQL &middot; 1055</span><h2>A column that is not in the GROUP BY</h2><a class="see" href="../visuals/08-group-by.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1055</span><h2>A column that is not in the GROUP BY</h2><a class="see" href="../visuals/11-group-by.html">See it</a></div>
           <pre class="msg">Error Code: 1055. Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'sakila.film.title' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by</pre>
           <p class="means">Each group of one rating holds many films, so there is no single title to show for the group. Expression #2 is the second item of the SELECT list.</p>
           <p class="fix"><b>Fix</b>Every column in the SELECT is either in the GROUP BY or inside an aggregate function. Remove the column, or group by it too.</p>
@@ -169,7 +169,7 @@ GROUP BY rating;</pre></div></div>
         </article>
 
         <article class="card" data-cat="change">
-          <div class="ch"><span class="cat">MySQL &middot; 1175</span><h2>Safe update mode</h2><a class="see" href="../visuals/14-the-where-on-a-change.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1175</span><h2>Safe update mode</h2><a class="see" href="../visuals/17-the-where-on-a-change.html">See it</a></div>
           <pre class="msg">Error Code: 1175. You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column.  To disable safe mode, toggle the option in Preferences -&gt; SQL Editor and reconnect.</pre>
           <p class="means">Workbench refuses an UPDATE or DELETE whose WHERE does not use a key column such as <code>film_id</code>. It is a guard against changing far more rows than you meant. Nothing was changed.</p>
           <p class="fix"><b>Fix</b>Read the WHERE again. If it should hit one row, use the key. If you really mean all those rows, switch the guard off for that one statement, then back on.</p>
@@ -183,7 +183,7 @@ SET SQL_SAFE_UPDATES=1;</pre></div></div>
         </article>
 
         <article class="card" data-cat="change">
-          <div class="ch"><span class="cat">MySQL &middot; 1451</span><h2>A row other rows still point at</h2><a class="see" href="../visuals/11-keys-between-tables.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1451</span><h2>A row other rows still point at</h2><a class="see" href="../visuals/14-keys-between-tables.html">See it</a></div>
           <pre class="msg">Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails (`sakila`.`film_actor`, CONSTRAINT `fk_film_actor_film` FOREIGN KEY (`film_id`) REFERENCES `film` (`film_id`) ON DELETE RESTRICT ON UPDATE CASCADE)</pre>
           <p class="means">Rows of <code>film_actor</code> hold film 1 in their foreign key. Deleting film 1 would leave them pointing at nothing, so MySQL refuses. The message names the child table and the column.</p>
           <p class="fix"><b>Fix</b>Look at the rows that point at it first. Delete them before the parent, child first, or leave the row in place.</p>
@@ -194,7 +194,7 @@ WHERE film_id = 1;</pre></div></div>
         </article>
 
         <article class="card" data-cat="change">
-          <div class="ch"><span class="cat">MySQL &middot; 1062</span><h2>A primary key value already used</h2><a class="see" href="../visuals/15-create-table.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1062</span><h2>A primary key value already used</h2><a class="see" href="../visuals/18-create-table.html">See it</a></div>
           <pre class="msg">Error Code: 1062. Duplicate entry '1' for key 'film.PRIMARY'</pre>
           <p class="means">A primary key names exactly one row, and film 1 already exists. The new row was not added.</p>
           <p class="fix"><b>Fix</b>Leave an AUTO_INCREMENT key out of the INSERT and let MySQL give the next number.</p>
@@ -204,7 +204,7 @@ VALUES ('NEW FILM', 1);</pre></div></div>
         </article>
 
         <article class="card" data-cat="change">
-          <div class="ch"><span class="cat">MySQL &middot; 1048</span><h2>A NOT NULL column left empty</h2><a class="see" href="../visuals/15-create-table.html">See it</a></div>
+          <div class="ch"><span class="cat">MySQL &middot; 1048</span><h2>A NOT NULL column left empty</h2><a class="see" href="../visuals/18-create-table.html">See it</a></div>
           <pre class="msg">Error Code: 1048. Column 'title' cannot be null</pre>
           <p class="means"><code>title</code> was created NOT NULL, so every row must have one. The new row was not added.</p>
           <p class="fix"><b>Fix</b>Give a value for every NOT NULL column; Columns in the Schemas panel shows which ones they are.</p>
@@ -214,7 +214,7 @@ VALUES ('NEW FILM', 1);</pre></div></div>
         </article>
 
         <article class="card" data-cat="jdbc">
-          <div class="ch"><span class="cat">JDBC</span><h2>Communications link failure</h2><a class="see" href="../visuals/16-the-jdbc-pipeline.html">See it</a></div>
+          <div class="ch"><span class="cat">JDBC</span><h2>Communications link failure</h2><a class="see" href="../visuals/19-the-jdbc-pipeline.html">See it</a></div>
           <pre class="msg">java.sql.SQLException: Cannot create PoolableConnectionFactory (Communications link failure
 
 The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.)
@@ -226,14 +226,14 @@ Caused by: java.net.ConnectException: Connection refused</pre>
         </article>
 
         <article class="card" data-cat="jdbc">
-          <div class="ch"><span class="cat">JDBC</span><h2>Access denied for user</h2><a class="see" href="../visuals/16-the-jdbc-pipeline.html">See it</a></div>
+          <div class="ch"><span class="cat">JDBC</span><h2>Access denied for user</h2><a class="see" href="../visuals/19-the-jdbc-pipeline.html">See it</a></div>
           <pre class="msg">java.sql.SQLException: Cannot create PoolableConnectionFactory (Access denied for user 'root'@'localhost' (using password: YES))</pre>
           <p class="means">MySQL is running and answered, but the username or the password is wrong. <code>using password: NO</code> means no password was sent at all.</p>
           <p class="fix"><b>Fix</b>Use the same username and password that work in Workbench, in <code>setUsername</code> and <code>setPassword</code>.</p>
         </article>
 
         <article class="card" data-cat="jdbc">
-          <div class="ch"><span class="cat">JDBC</span><h2>Unknown database</h2><a class="see" href="../visuals/16-the-jdbc-pipeline.html">See it</a></div>
+          <div class="ch"><span class="cat">JDBC</span><h2>Unknown database</h2><a class="see" href="../visuals/19-the-jdbc-pipeline.html">See it</a></div>
           <pre class="msg">java.sql.SQLException: Cannot create PoolableConnectionFactory (Unknown database 'sakilla')</pre>
           <p class="means">The login worked, but there is no database by the name at the end of the URL: it is misspelled, or that database was never loaded.</p>
           <p class="fix"><b>Fix</b>Compare the name at the end of the URL with the Schemas panel in Workbench.</p>
@@ -241,7 +241,7 @@ Caused by: java.net.ConnectException: Connection refused</pre>
         </article>
 
         <article class="card" data-cat="jdbc">
-          <div class="ch"><span class="cat">JDBC</span><h2>Column not found</h2><a class="see" href="../visuals/16-the-jdbc-pipeline.html">See it</a></div>
+          <div class="ch"><span class="cat">JDBC</span><h2>Column not found</h2><a class="see" href="../visuals/19-the-jdbc-pipeline.html">See it</a></div>
           <pre class="msg">java.sql.SQLException: Column 'name' not found.</pre>
           <p class="means">The query ran, but the name passed to <code>getString</code> is not one of the columns your SELECT returned. Only the columns in the SELECT exist in the ResultSet.</p>
           <p class="fix"><b>Fix</b>Use exactly a column name from your SELECT, or its alias if you gave it one with AS.</p>
@@ -251,7 +251,7 @@ results.getString("title");</pre></div></div>
         </article>
 
         <article class="card" data-cat="jdbc">
-          <div class="ch"><span class="cat">JDBC</span><h2>No suitable driver, or a library in red</h2><a class="see" href="../visuals/16-the-jdbc-pipeline.html">See it</a></div>
+          <div class="ch"><span class="cat">JDBC</span><h2>No suitable driver, or a library in red</h2><a class="see" href="../visuals/19-the-jdbc-pipeline.html">See it</a></div>
           <pre class="msg">java.sql.SQLException: Cannot create JDBC driver of class '' for connect URL 'jdbc:mysql://localhost:3306/sakila'
 	...
 Caused by: java.sql.SQLException: No suitable driver</pre>
