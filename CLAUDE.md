@@ -137,6 +137,9 @@ it gets no visual, no game, no reference entry. Week 1: 1c Module 1 was skipped 
 - **One project per exercise (Ray, 2026-10-13):** when the workbook says "modify" or "refactor" the previous exercise, the companion
   says: new project named `x-2`, copy the previous code in, change it there, own repository. Never the same project.
 
+## SQL pages may show the statement (Ray, 2026-12-03)
+On a page about SQL the statement is the subject: show the ONE statement the learner is acting on, large and in mono, as part of the picture, with the table it reads and the result. Everything else in the one-picture rule stays.
+
 ## Agents
 Pages are built by subagents, one page per agent, from this file + the calibration page + the
 workbook text + the demo code. Use **Opus** for pages (quality matters more than cost; a redo costs more).
@@ -146,7 +149,8 @@ Use Sonnet for mechanical work: diffs, link checks, compile checks. The lead ver
 1. After the week's content review is done in `04.Weeks/Week NN/review.md`.
 2. Read the fall workbooks for the week and the spring hub's pages for the same week.
 3. Produce the idea list: for each idea, keep-and-reskin / rebuild / new / drop, with a one-line reason;
-   same for reference pages, exercise companions, games. Instructor confirms before building.
+   same for reference pages, exercise companions, games. Since 2026-12-03 the instructor no longer confirms the list first
+   ("I usually rely on you"): record it in `.planning/week-NN-plan.md`, build, and he reviews the pages.
 4. Build: one page per task, against the calibration page `week-02/visuals/07-class-vs-object.html`. Verify every
    page in a browser: every press answers, text budget, links resolve, rail renders, `node --check` on the inline script.
 5. Update `week-NN/manifest.js`, the week index, the landing page, and run `build-search-index.js`.
