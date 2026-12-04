@@ -111,15 +111,26 @@
   .take b{color:#fff}
   @media (max-width:600px){.outp{margin-left:0;width:100%}.caption{flex-direction:column}}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+  .opts .hd{margin:0 6px 0 0;min-width:74px}
+  .opt{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .opt:hover{border-color:var(--accent);color:var(--accent)}
+  .opt.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
+  .opt.warn{background:rgba(255,106,106,.12);border-color:var(--warn);color:#ffd0d0}
+  .opt:disabled{cursor:default;opacity:.6}
+  .sql .safe{color:var(--gold)}
+  .sql .nowh{color:rgba(132,150,182,.55)}
+  .msg.err{color:#ffb3b3}
+  .sql,.msg{font-variant-ligatures:none}
 </style>
 </head>
 <body>
-<a class="back" href="../index.html#21-the-where-on-a-change">&#8592; Week 9 index</a>
+<a class="back" href="../index.html#22-the-where-on-a-change">&#8592; Week 9 index</a>
 <canvas id="amb"></canvas>
 <div class="wrap">
   <p class="tag">Workbook 7a &middot; Section 5-1 &middot; UPDATE and DELETE</p>
   <h1>The WHERE on a Change</h1>
-  <p class="lede"><b>Run a change on six rows. Then switch the WHERE off and run it again.</b></p>
+  <p class="lede"><b>Run a change on six rows. Then change the WHERE, or take it away, and see what MySQL Workbench lets through.</b></p>
 
   <div class="stage">
     <div id="board">
@@ -128,14 +139,19 @@
           <button class="kind on" id="kUpd">UPDATE</button>
           <button class="kind" id="kDel">DELETE</button>
         </div>
-        <p class="hd">the statement &middot; tap the condition to switch the WHERE off or on</p>
+        <div class="opts" id="wopts"><span class="hd">the WHERE</span>
+          <button class="opt on" data-w="key" type="button">id = 4</button>
+          <button class="opt" data-w="col" type="button">city = 'Austin'</button>
+          <button class="opt" data-w="none" type="button">no WHERE</button></div>
+        <div class="opts"><span class="hd">Workbench</span>
+          <button class="opt on" id="bSafe" type="button">safe update mode: on</button></div>
+        <p class="hd">the statement</p>
         <div class="sql">
+          <div class="safe" id="s0" hidden><span class="kw">SET</span> SQL_SAFE_UPDATES=0;</div>
           <div id="l1"></div>
           <div id="l2"></div>
-          <div class="wl" id="wl">
-            <span class="kw">WHERE</span>
-            <button class="cond" id="cond">id = 4</button><span>;</span>
-          </div>
+          <div id="l3"></div>
+          <div class="safe" id="s1" hidden><span class="kw">SET</span> SQL_SAFE_UPDATES=1;</div>
         </div>
       </div>
 
@@ -161,7 +177,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>UPDATE and DELETE change every row the WHERE lets through.</b> With no WHERE, that is every row in the table, and there is no undo. MySQL Workbench's safe update mode (Error Code 1175) sometimes stops a change whose WHERE does not use a key, but do not count on it: read the WHERE before you run.</p>
+    <p><b>UPDATE and DELETE change every row the WHERE lets through.</b> With no WHERE, that is every row in the table, and there is no undo. MySQL Workbench starts in safe update mode: it refuses a change whose WHERE does not use a key (Error Code 1175). To run one on purpose, write <code>SET SQL_SAFE_UPDATES=0;</code> before it and <code>SET SQL_SAFE_UPDATES=1;</code> right after.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -181,32 +197,40 @@
   var GUESTS=[[1,"Olivia","Chicago"],[2,"Henry","Denver"],[3,"Grace","Austin"],[4,"Lucas","Seattle"],[5,"Nora","Portland"],[6,"Felix","Miami"]];
   var NEWCITY="Boston", KEYID=4;
 
-  var kind="update", on=true, busy=false, run=0, ran=false;
+  /* mode: which WHERE. key = on the primary key, col = on another column, none = no WHERE.
+     safe: MySQL Workbench's safe update mode, on by default; it refuses a change whose WHERE does not use a key. */
+  var kind="update", mode="key", safe=true, busy=false, run=0, ran=false;
   var tbody=$("#rows"), runB=$("#run"), outp=$("#outp"), msg=$("#msg");
+  var WHERE={key:"id = 4",col:"city = 'Austin'"};
+  function passes(g){ return mode==="none"||(mode==="key"?g[0]===KEYID:g[2]==="Austin"); }
+  function blocked(){ return safe&&mode!=="key"; }
 
   function paintStatement(){
     if(kind==="update"){
       $("#l1").innerHTML="<span class=\"kw\">UPDATE</span> guest";
-      $("#l2").innerHTML="<span class=\"kw\">SET</span> city = <span class=\"str\">'"+NEWCITY+"'</span>";
+      $("#l2").innerHTML="<span class=\"kw\">SET</span> city = <span class=\"str\">'"+NEWCITY+"'</span>"+(mode==="none"?";":"");
       $("#l2").hidden=false;
     } else {
-      $("#l1").innerHTML="<span class=\"kw\">DELETE FROM</span> guest";
+      $("#l1").innerHTML="<span class=\"kw\">DELETE FROM</span> guest"+(mode==="none"?";":"");
       $("#l2").hidden=true;
     }
-    $("#cond").classList.toggle("off",!on);
-    $("#wl").classList.toggle("nowhere",!on);
+    $("#l3").innerHTML=mode==="none"?"<span class=\"nowh\">-- no WHERE</span>":"<span class=\"kw\">WHERE</span> "+WHERE[mode].replace(/'([^']*)'/,"<span class=\"str\">'$1'</span>")+";";
+    $("#s0").hidden=safe; $("#s1").hidden=safe;
+    var o=document.querySelectorAll("#wopts .opt"); for(var i=0;i<o.length;i++) o[i].classList.toggle("on",o[i].getAttribute("data-w")===mode);
+    var bs=$("#bSafe"); bs.textContent="safe update mode: "+(safe?"on":"off"); bs.className="opt"+(safe?" on":" warn");
     $("#kUpd").classList.toggle("on",kind==="update");
     $("#kDel").classList.toggle("on",kind==="delete");
   }
   function controls(){
     runB.disabled=busy;
-    $("#cond").disabled=busy; $("#kUpd").disabled=busy; $("#kDel").disabled=busy;
+    var b=document.querySelectorAll(".opt,.kind"); for(var i=0;i<b.length;i++) b[i].disabled=busy;
     runB.textContent=ran?"Run again":"Run";
   }
   function intro(){
     var verb=kind==="update"?"change the city":"delete the row";
-    if(on) say("Six guests. Press <b class=\"y\">Run</b>: MySQL meets each row in turn and asks the WHERE whether to "+verb+".");
-    else say("The WHERE is off. Press <b class=\"y\">Run</b> and watch which rows MySQL "+(kind==="update"?"changes":"deletes")+" now.","w");
+    if(mode==="key") say("Six guests. The WHERE names one row by its primary key. Press <b class=\"y\">Run</b>: MySQL meets each row in turn and asks the WHERE whether to "+verb+".");
+    else if(mode==="col") say("This WHERE tests <b class=\"y\">city</b>, which is not the key, so it could match many rows. Press <b class=\"y\">Run</b> and see whether Workbench lets it through.","y");
+    else say("There is no WHERE at all. Press <b class=\"y\">Run</b> and see what happens to the six rows.","w");
   }
   function build(){
     run++; busy=false; ran=false;
@@ -225,14 +249,15 @@
   function oneRow(n,my){
     var g=GUESTS[n], tr=tbody.children[n], ev=tr.children[3];
     tr.classList.add("cur");
-    if(on) tr.children[0].classList.add("tested");
-    var pass=!on||g[0]===KEYID;
-    if(!on) ev.innerHTML="<b class=\"w\">no WHERE: every row</b>";
-    else ev.innerHTML="id = 4 \u2192 <b class=\""+(pass?"t":"f")+"\">"+(pass?"true":"false")+"</b>";
+    var testCol=mode==="key"?0:2;
+    if(mode!=="none") tr.children[testCol].classList.add("tested");
+    var pass=passes(g);
+    if(mode==="none") ev.innerHTML="<b class=\"w\">no WHERE: every row</b>";
+    else ev.innerHTML=WHERE[mode]+" → <b class=\""+(pass?"t":"f")+"\">"+(pass?"true":"false")+"</b>";
     return wait(260).then(function(){
       if(my!==run) return;
       tr.classList.remove("cur");
-      tr.children[0].classList.remove("tested");
+      tr.children[testCol].classList.remove("tested");
       if(!pass){ tr.classList.add("skip"); return; }
       if(kind==="update"){
         tr.classList.add("hit");
@@ -258,26 +283,39 @@
     msg.className="msg"+(count===GUESTS.length?" all":"");
     outp.hidden=false;
     controls();
-    if(on){
+    var back=safe?"":" Safe update mode is switched back on by the last line.";
+    if(mode==="key"){
       say(kind==="update"
         ?"The WHERE let one row through: only <b class=\"y\">Lucas</b> moved to Boston. The other five said false and were left alone."
         :"The WHERE let one row through: only <b class=\"y\">Lucas</b> is gone. Five guests are still in the table.","g");
+    } else if(mode==="col"){
+      say(kind==="update"
+        ?"With safe update mode off, the change ran: the one guest in Austin, <b class=\"y\">Grace</b>, moved to Boston."+back
+        :"With safe update mode off, the change ran: the one guest in Austin, <b class=\"y\">Grace</b>, is gone."+back,"g");
     } else {
       say(kind==="update"
-        ?"No WHERE, so nothing said no: <b class=\"w\">all six guests</b> now live in Boston. Their old cities are gone."
-        :"No WHERE, so nothing said no: <b class=\"w\">all six rows</b> are deleted. The table is still there, empty.","w");
+        ?"No WHERE and no safe update mode, so nothing said no: <b class=\"w\">all six guests</b> now live in Boston. Their old cities are gone."
+        :"No WHERE and no safe update mode, so nothing said no: <b class=\"w\">all six rows</b> are deleted. The table is still there, empty.","w");
     }
+  }
+  /* safe update mode on, and the WHERE does not use the key: Workbench refuses, nothing changes */
+  function refuse(){
+    ran=true;
+    msg.textContent="Error Code: 1175. You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column.";
+    msg.className="msg err"; outp.hidden=false; controls();
+    say("<b class=\"w\">Workbench refused, and no row changed.</b> "+(mode==="none"?"There is no WHERE":"The WHERE tests city, which is not the key")+", so the statement could hit many rows. If you really mean it, switch safe update mode off for this one statement, and back on right after.","w");
   }
   function go(){
     if(busy) return;
     if(ran) build();
+    if(blocked()){ refuse(); return; }
     var my=run; busy=true; controls();
     var count=0, chain=Promise.resolve();
-    say(on?"MySQL asks the WHERE about each row, one at a time.":"No WHERE to ask: every row MySQL meets is "+(kind==="update"?"changed":"deleted")+".",on?"y":"w");
+    say(mode!=="none"?"MySQL asks the WHERE about each row, one at a time.":"No WHERE to ask: every row MySQL meets is "+(kind==="update"?"changed":"deleted")+".",mode!=="none"?"y":"w");
     GUESTS.forEach(function(g,n){
       chain=chain.then(function(){
         if(my!==run) return;
-        if(!on||g[0]===KEYID) count++;
+        if(passes(g)) count++;
         return oneRow(n,my).then(function(){ return wait(190); });
       });
     });
@@ -286,12 +324,16 @@
 
   $("#board").addEventListener("click",function(e){
     var t=e.target.closest("button"); if(!t||busy) return;
-    if(t.id==="cond"){ on=!on; build(); return; }
+    if(t.getAttribute("data-w")){ mode=t.getAttribute("data-w"); build(); return; }
+    if(t.id==="bSafe"){ safe=!safe; build();
+      say(safe?"Safe update mode is <b class=\"y\">on</b>, as Workbench starts: a change needs a WHERE on the key."
+              :"Safe update mode is <b class=\"w\">off</b>: the gold line before the statement switches it off, and the one after switches it back on. Workbench will now run any UPDATE or DELETE.",safe?"y":"w");
+      return; }
     if(t.id==="kUpd"){ kind="update"; build(); return; }
     if(t.id==="kDel"){ kind="delete"; build(); return; }
     if(t.id==="run") go();
   });
-  $("#bReset").addEventListener("click",function(){ kind="update"; on=true; build(); });
+  $("#bReset").addEventListener("click",function(){ kind="update"; mode="key"; safe=true; build(); });
   build();
 
   /* ambient canvas */
@@ -309,6 +351,6 @@
 </script>
 <script src="../manifest.js"></script>
 <script src="../../assets/rail.js"></script>
-<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"21-the-where-on-a-change"});</script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"22-the-where-on-a-change"});</script>
 </body>
 </html>
