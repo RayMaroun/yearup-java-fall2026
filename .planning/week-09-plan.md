@@ -98,3 +98,5 @@ Rules from Ray for games and quizzes: 20 seconds minimum where a timer exists, a
 
 
 Note Dec 4: the numbers in the first column of the table above are the original idea numbers; the file names carry the current order (ORDER BY moved before WHERE to follow the workbook; the ORDER BY page no longer shows a WHERE line).
+
+Note Dec 4: reference page added, `reference/sql-files-on-github.html` (save from Workbench into the exercise folder, create the empty repository, upload in the browser, commit; three situations: first file, next file, changed file). Follows workbook page 48, the browser upload. Linked from the five SQL exercise companions and the workshop page. Ray shows it live the first time.
