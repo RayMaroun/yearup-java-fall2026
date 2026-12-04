@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREATE TABLE: The Rules of a Table | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the statement, big, with parts that switch on and off */
+  .sql{font-family:var(--mono);font-size:clamp(.95rem,2vw,1.25rem);line-height:1.9;color:var(--ink);
+    padding:16px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);overflow-x:auto;transition:border-color .3s}
+  .sql.bad{border-color:rgba(255,106,106,.55)}
+  .sql .ln{white-space:nowrap}
+  .sql .ind{display:inline-block;width:4ch}
+  .sql .kw{color:var(--accent)}
+  .sql .ty{color:#bcd0ff}
+  .sql .col{color:var(--ink)}
+  .sw{font-family:var(--mono);font-size:inherit;line-height:1.3;padding:1px 9px;margin:0 2px;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.6);background:rgba(255,200,98,.1);color:var(--gold);transition:.2s}
+  .sw:hover{border-color:var(--gold);background:rgba(255,200,98,.2)}
+  .sw.off{border-style:dashed;border-color:rgba(132,150,182,.55);background:transparent;color:rgba(132,150,182,.55);text-decoration:line-through}
+  .sw.off:hover{color:var(--muted);border-color:var(--muted)}
+  .sw.ty{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.1);color:#bcd0ff}
+  .sw.ty:hover{border-color:var(--accent)}
+  .sw.ty.alt{border-color:rgba(139,123,255,.7);background:rgba(139,123,255,.14);color:#cfc6ff}
+  .made{margin-top:10px;font-family:var(--mono);font-size:.8rem;color:var(--good);min-height:1.3em}
+  .made.bad{color:#ff9d9d}
+
+  /* three inserts to try */
+  .tries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+  @media (max-width:760px){.tries{grid-template-columns:1fr}}
+  .try{display:flex;flex-direction:column;gap:4px;text-align:left;padding:11px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.45);background:rgba(110,160,255,.07);color:var(--ink);transition:.15s;min-width:0}
+  .try:hover{border-color:var(--accent);background:rgba(110,160,255,.15)}
+  .try:disabled{opacity:.35;cursor:default;border-color:var(--line);background:transparent}
+  .try .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .try .v{font-family:var(--mono);font-size:.86rem;color:#bcd0ff;overflow-wrap:anywhere}
+
+  /* the table as it is now */
+  .zone{padding:14px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0;overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:.86rem}
+  th{font-weight:500;font-size:.7rem;letter-spacing:.06em;color:var(--muted);text-align:left;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+  tbody tr{transition:opacity .3s,background .3s}
+  tr.in{animation:land .4s ease;background:rgba(70,217,138,.1)}
+  tr.no{background:rgba(255,106,106,.08);color:#ffb0b0;animation:shake .4s ease}
+  tr.no td{border-bottom-color:rgba(255,106,106,.3);text-decoration:line-through;text-decoration-color:rgba(255,106,106,.6)}
+  tr.no td.why{text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--warn);border-radius:6px}
+  tr.dupe td.idc{box-shadow:inset 0 0 0 1.5px var(--gold);border-radius:6px}
+  @keyframes land{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .auto{color:var(--gold);font-weight:500}
+  .auto small{font-size:.6rem;letter-spacing:.1em;margin-left:6px;color:rgba(255,200,98,.75);text-transform:uppercase}
+  .nul{display:inline-block;min-width:52px;padding:2px 8px;border:1.5px dashed rgba(132,150,182,.75);border-radius:7px;
+    font-size:.62rem;letter-spacing:.1em;color:var(--muted);text-align:center;text-decoration:none}
+  .none td{color:rgba(132,150,182,.7);font-size:.76rem}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line.err{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#23-create-table">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 5-2</p>
+  <h1>CREATE TABLE: The Rules of a Table</h1>
+  <p class="lede"><b>Switch the rules of a table on and off, then see which inserts it lets in.</b></p>
+
+  <div class="stage">
+    <div id="board">
+      <p class="hd">the statement &middot; click a highlighted part to switch it</p>
+      <div class="sql" id="sql">
+        <div class="ln"><span class="kw">CREATE TABLE</span> Courses (</div>
+        <div class="ln"><span class="ind"></span><span class="col">CourseID</span> <button class="sw ty" data-k="type">INT</button><button class="sw" data-k="ai">AUTO_INCREMENT</button><button class="sw" data-k="pk">PRIMARY KEY</button>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">CourseName</span> <span class="ty">VARCHAR(100)</span> <button class="sw" data-k="nn">NOT NULL</button>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">CourseDescription</span> <span class="ty">TEXT</span>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">Credits</span> <span class="ty">INT</span> <span class="kw">NOT NULL</span></div>
+        <div class="ln">);</div>
+      </div>
+      <div class="made" id="made"></div>
+
+      <div class="tries" id="tries">
+        <button class="try" data-i="0"><span class="k">no CourseID given</span><span class="v">'Introduction to Computer Science', 3</span></button>
+        <button class="try" data-i="1"><span class="k">CourseID 1 given</span><span class="v">1, 'Calculus I', 4</span></button>
+        <button class="try" data-i="2"><span class="k">no CourseName</span><span class="v">NULL, 3</span></button>
+      </div>
+
+      <div class="zone">
+        <p class="hd">the Courses table</p>
+        <table>
+          <thead><tr><th>CourseID</th><th>CourseName</th><th>CourseDescription</th><th>Credits</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>CREATE TABLE names each column, gives it a type, and sets the rules every row must follow.</b> <code>NOT NULL</code> turns away a row with an empty value, <code>PRIMARY KEY</code> turns away a repeated id, and <code>AUTO_INCREMENT</code> fills the id in for you. The rules are written once, and the database checks every insert against them.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption"),rowsEl=$("#rows"),made=$("#made"),sqlBox=$("#sql");
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  /* the one sentence: html for the prose, plain text for the statement and the error */
+  function say(html,tone,line,err){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ var sp=el("span","line",line); status.appendChild(sp); }
+    if(err){ var e=el("span","line err",err); status.appendChild(e); }
+  }
+
+  /* the three inserts */
+  var TRIES=[
+    {id:null,name:"Introduction to Computer Science",credits:3,
+     sql:"INSERT INTO Courses (CourseName, Credits) VALUES ('Introduction to Computer Science', 3);"},
+    {id:1,name:"Calculus I",credits:4,
+     sql:"INSERT INTO Courses (CourseID, CourseName, Credits) VALUES (1, 'Calculus I', 4);"},
+    {id:null,name:null,credits:3,
+     sql:"INSERT INTO Courses (CourseName, Credits) VALUES (NULL, 3);"}
+  ];
+  var ABOUT={
+    type:{on:"<b class=\"a\">INT</b>: CourseID holds whole numbers.",
+          off:"<b class=\"a\">VARCHAR(10)</b>: CourseID now holds text of up to 10 characters."},
+    ai:{on:"<b class=\"y\">AUTO_INCREMENT</b> is on: when an insert gives no CourseID, MySQL fills in the next number.",
+        off:"<b class=\"y\">AUTO_INCREMENT</b> is off: nothing fills CourseID in any more."},
+    pk:{on:"<b class=\"y\">PRIMARY KEY</b> is on: each CourseID may appear once, and never empty.",
+        off:"<b class=\"y\">PRIMARY KEY</b> is off: CourseID may repeat, or be left empty."},
+    nn:{on:"<b class=\"y\">NOT NULL</b> is on: every course must have a CourseName.",
+        off:"<b class=\"y\">NOT NULL</b> is off: a course may now have no CourseName."}
+  };
+  var S, rows, next, createErr, refused=null;
+
+  function declared(){
+    return "CREATE TABLE Courses (CourseID "+(S.type?"INT":"VARCHAR(10)")+(S.ai?" AUTO_INCREMENT":"")+(S.pk?" PRIMARY KEY":"")+
+      ", CourseName VARCHAR(100)"+(S.nn?" NOT NULL":"")+", CourseDescription TEXT, Credits INT NOT NULL);";
+  }
+  /* what MySQL 8.0 says to the statement as it stands */
+  function check(){
+    if(S.ai&&!S.type) return {code:1063,msg:"Incorrect column specifier for column 'CourseID'",
+      why:"AUTO_INCREMENT can only count with a whole-number type, and VARCHAR(10) is text."};
+    if(S.ai&&!S.pk) return {code:1075,msg:"Incorrect table definition; there can be only one auto column and it must be defined as a key",
+      why:"AUTO_INCREMENT needs CourseID to be a key, and PRIMARY KEY is off."};
+    return null;
+  }
+  function paintSwitches(){
+    var b=document.querySelectorAll(".sw");
+    for(var i=0;i<b.length;i++){
+      var k=b[i].getAttribute("data-k");
+      if(k==="type"){ b[i].textContent=S.type?"INT":"VARCHAR(10)"; b[i].classList.toggle("alt",!S.type); }
+      else b[i].classList.toggle("off",!S[k]);
+      b[i].setAttribute("aria-pressed",k==="type"?String(S.type):String(S[k]));
+    }
+  }
+  function fresh(){
+    rows=[]; next=1; refused=null; createErr=check();
+    sqlBox.classList.toggle("bad",!!createErr);
+    made.className="made"+(createErr?" bad":"");
+    made.textContent=createErr?"Not created. Error Code: "+createErr.code+".":"Table created, empty.";
+    var t=document.querySelectorAll(".try"); for(var i=0;i<t.length;i++) t[i].disabled=!!createErr;
+    paint(-1);
+  }
+  function cell(v,cls){
+    var td=el("td",cls||"");
+    if(v===null) td.appendChild(el("span","nul","NULL")); else td.textContent=String(v);
+    return td;
+  }
+  function paint(newIdx){
+    rowsEl.innerHTML="";
+    if(!rows.length&&!refused){
+      var tr=el("tr","none"), td=el("td","",createErr?"no table":"no rows yet"); td.colSpan=4; tr.appendChild(td); rowsEl.appendChild(tr);
+    }
+    rows.forEach(function(r,i){
+      var tr=el("tr",i===newIdx?"in":"");
+      if(r.dupe) tr.classList.add("dupe");
+      var idc=cell(r.id,"idc");
+      if(r.auto){ idc.className="idc auto"; idc.innerHTML=""; idc.appendChild(document.createTextNode(String(r.id))); idc.appendChild(el("small","","auto")); }
+      tr.appendChild(idc); tr.appendChild(cell(r.name)); tr.appendChild(cell(null)); tr.appendChild(cell(r.credits));
+      rowsEl.appendChild(tr);
+    });
+    if(refused){
+      var x=el("tr","no");
+      x.appendChild(cell(refused.id,refused.bad==="id"?"why":""));
+      x.appendChild(cell(refused.name,refused.bad==="name"?"why":""));
+      x.appendChild(cell(null)); x.appendChild(cell(refused.credits));
+      rowsEl.appendChild(x);
+    }
+  }
+
+  function attempt(i){
+    if(createErr) return;
+    var T=TRIES[i], id=T.id, auto=false;
+    refused=null;
+    /* NOT NULL on CourseName */
+    if(T.name===null&&S.nn){
+      refused={id:id,name:null,credits:T.credits,bad:"name"}; paint(-1);
+      say("<b class=\"w\">Refused.</b> CourseName is NOT NULL, so a course with no name is turned away.","w",T.sql,
+        "Error Code: 1048. Column 'CourseName' cannot be null");
+      return;
+    }
+    /* no CourseID given */
+    if(id===null){
+      if(S.ai){ id=next; auto=true; }
+      else if(S.pk){
+        refused={id:null,name:T.name,credits:T.credits,bad:"id"}; paint(-1);
+        say("<b class=\"w\">Refused.</b> A PRIMARY KEY can never be empty, and with AUTO_INCREMENT off nobody fills CourseID in.","w",T.sql,
+          "Error Code: 1364. Field 'CourseID' doesn't have a default value");
+        return;
+      }
+    }
+    /* PRIMARY KEY: no repeated id */
+    var taken=id!==null&&rows.some(function(r){return r.id===id;});
+    if(taken&&S.pk){
+      refused={id:id,name:T.name,credits:T.credits,bad:"id"}; paint(-1);
+      say("<b class=\"w\">Refused.</b> CourseID "+id+" is already taken, and PRIMARY KEY allows each id once.","w",T.sql,
+        "Error Code: 1062. Duplicate entry '"+id+"' for key 'Courses.PRIMARY'");
+      return;
+    }
+    if(S.ai&&id!==null&&id>=next) next=id+1;
+    rows.push({id:id,name:T.name,credits:T.credits,auto:auto,dupe:taken});
+    if(taken) rows.forEach(function(r){ if(r.id===id) r.dupe=true; });
+    paint(rows.length-1);
+    var msg;
+    if(auto) msg="<b class=\"g\">Accepted.</b> No CourseID was given, so AUTO_INCREMENT filled in <b class=\"y\">"+id+"</b>.";
+    else if(taken) msg="<b class=\"g\">Accepted.</b> Two rows now have CourseID "+id+": with PRIMARY KEY off, nothing stops a repeat.";
+    else if(id===null) msg="<b class=\"g\">Accepted</b>, with CourseID empty: nothing fills it in and nothing requires it.";
+    else msg="<b class=\"g\">Accepted</b> with CourseID "+id+", the id the insert gave"+(S.ai?". The next automatic id will be "+next+".":".");
+    if(T.name===null) msg+=" With NOT NULL off, the course has no name.";
+    say(msg,"g",T.sql,"1 row(s) affected");
+  }
+
+  function toggle(k){
+    S[k]=!S[k]; paintSwitches(); fresh();
+    var html=ABOUT[k][S[k]?"on":"off"];
+    if(createErr) say(html+" <b class=\"w\">The table is not created:</b> "+createErr.why,"w",declared(),"Error Code: "+createErr.code+". "+createErr.msg);
+    else say(html+" The table is made again, empty. Try an insert.","y",declared());
+  }
+  function start(){
+    S={type:true,ai:true,pk:true,nn:true};
+    paintSwitches(); fresh();
+    say("Courses has four columns, each with a type, and three rules switched on. Try an insert, or click a rule to switch it off.","",declared());
+  }
+
+  $("#board").addEventListener("click",function(e){
+    var s=e.target.closest(".sw"); if(s){ toggle(s.getAttribute("data-k")); return; }
+    var t=e.target.closest(".try"); if(t&&!t.disabled) attempt(Number(t.getAttribute("data-i")));
+  });
+  $("#bReset").addEventListener("click",start);
+  start();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"23-create-table"});</script>
+</body>
+</html>
