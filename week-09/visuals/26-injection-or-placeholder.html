@@ -80,6 +80,7 @@
   .q{display:inline-block;padding:0 7px;border-radius:7px;border:1px solid var(--gold);color:var(--gold);background:rgba(255,200,98,.1)}
   .sql.off{opacity:.3}
   .notsent{font-family:var(--mono);font-size:.72rem;color:#ff9d9d;margin:6px 0 0;min-height:1.2em}
+  .notsent.note{color:var(--muted)}
 
   .val{display:flex;align-items:center;gap:10px;margin-top:10px}
   .val .link{font-family:var(--mono);font-size:.76rem;color:var(--muted);white-space:nowrap}
@@ -208,7 +209,7 @@
     12.5,32,2.5,14,18,19,26,263.5,18,18.4,9.65,14,46,19.45,9.5,12,9.5,12.75,20,16.25,53,7,32.8,7.45,24,38,19.5,13.25,55,34,
     28.5,49.3,43.9,33.25,21.05,17,14,12.5,36,15,21.5,34.8,15,10,7.75,18,13];
   var ALL=PRICES.length;
-  /* what new BigDecimal(text) accepts (no spaces allowed) */
+  /* what scanner.nextBigDecimal() accepts as one word */
   var BIGDEC=/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
   /* a number, then OR 1=1: always true */
   var ALWAYS=/^\s*[+-]?(\d+\.?\d*|\.\d+)\s+or\s+1\s*=\s*1\s*$/i;
@@ -255,7 +256,7 @@
   }
 
   function show(raw){
-    var t=raw.trim(), isNum=BIGDEC.test(raw), slot=$("#slotL");
+    var t=raw.trim(), slot=$("#slotL");
     /* left lane: the text becomes part of the SQL */
     slot.className="slot filled in"; slot.innerHTML=sqlColor(raw);
     var left;
@@ -265,32 +266,35 @@
       count($("#countL"),String(ALL),"of "+ALL+" products: every row","bad"); light($("#stripL"),left.hits,true); $("#laneL").className="lane bad"; }
     else { left=null; count($("#countL"),"?","the database runs it as SQL","bad"); light($("#stripL"),null,true); $("#laneL").className="lane bad"; }
 
-    /* right lane: the SQL keeps its ?, the value has its own box */
-    var vb=$("#vbox"), vt=$("#vt");
-    vt.className="vt"; vt.textContent=raw; vb.className="vbox in";
+    /* right lane: the SQL keeps its ?, the value has its own box.
+       scanner.nextBigDecimal() takes the first word typed, when it is a number */
+    var vb=$("#vbox"), vt=$("#vt"), ns=$("#notsent");
+    var words=t.split(/\s+/), first=words[0], rest=t.slice(first.length).trim();
+    var isNum=BIGDEC.test(first);
+    vt.className="vt"; vb.className="vbox in"; ns.className="notsent";
     if(isNum){
-      var hr=under(parseFloat(raw)), nr=hr.filter(Boolean).length;
-      $("#ty").textContent="BigDecimal";
+      var hr=under(parseFloat(first)), nr=hr.filter(Boolean).length;
+      vt.textContent=first; $("#ty").textContent="BigDecimal";
+      if(rest){ ns.className="notsent note"; ns.textContent="left unread, never part of the SQL: "+rest; }
       count($("#countR"),String(nr),"of "+ALL+" products","ok"); light($("#stripR"),hr,false); $("#laneR").className="lane ok";
-      if(left) say("Both lanes return the same <b class=\"g\">"+nr+"</b> products. On the left <b class=\"y\">"+esc(raw)+"</b> was glued into the SQL; on the right it travels beside the SQL as a value.","g",
-        "UnitPrice < "+raw+"   // "+nr+" of "+ALL+" products");
+      var lineR="UnitPrice < ?   ? = "+first+"   // "+nr+" of "+ALL+" products";
+      if(!rest) say("Both lanes return the same <b class=\"g\">"+nr+"</b> products. On the left <b class=\"y\">"+esc(first)+"</b> was glued into the SQL; on the right it travels beside the SQL as a value.","g",
+        "UnitPrice < "+first+"   // "+nr+" of "+ALL+" products");
+      else if(left&&left.kind==="or") say("On the left, <b class=\"w\">OR 1=1</b> became SQL: 1=1 is always true, so all "+ALL+" products come back and the price filter is gone. On the right the ? holds one value, <b class=\"y\">"+esc(first)+"</b>: the SQL did not change, and <b class=\"g\">"+nr+"</b> products come back.","w",lineR);
+      else say("On the left, <b class=\"w\">whatever was typed is now SQL</b>, and the database runs it. On the right the ? holds one value, <b class=\"y\">"+esc(first)+"</b>: the SQL did not change, and <b class=\"g\">"+nr+"</b> products come back.","w",lineR);
     } else {
-      vb.className="vbox in bad"; $("#ty").textContent="not a number";
-      $("#sqlR").classList.add("off"); $("#notsent").textContent="never sent: the program stops before the database";
+      vt.textContent=raw; vb.className="vbox in bad"; $("#ty").textContent="not a number";
+      $("#sqlR").classList.add("off"); ns.textContent="never sent: the program stops before the database";
       count($("#countR"),"refused","nothing reaches the database","stop"); light($("#stripR"),null,false); $("#stripR").classList.add("dead"); $("#laneR").className="lane ok";
-      if(left&&left.kind==="or") say("On the left, <b class=\"w\">OR 1=1</b> became SQL: 1=1 is always true, so all "+ALL+" products come back and the price filter is gone. On the right, <b class=\"y\">"+esc(raw)+"</b> is only a value, not a number, so it never reaches the database.","w",
-        "right lane: java.lang.NumberFormatException");
-      else if(left) say("On the left the database still gets a number. On the right the spaces make it not a number, so the program stops before the database.","w",
-        "right lane: java.lang.NumberFormatException");
-      else say("On the left, <b class=\"w\">whatever was typed is now SQL</b>, and the database runs it. On the right it is only a value, not a number, so it never reaches the database.","w",
-        "right lane: java.lang.NumberFormatException");
+      say("On the left, <b class=\"w\">whatever was typed is now SQL</b>, and the database runs it. On the right it is not a number, so the program stops before the database.","w",
+        "right lane: java.util.InputMismatchException");
     }
   }
 
   function clearLanes(){
     var slot=$("#slotL"); slot.className="slot"; slot.textContent="\u00a0";
     $("#vt").className="vt empty"; $("#vt").textContent="waiting"; $("#vbox").className="vbox"; $("#ty").textContent="BigDecimal";
-    $("#sqlR").classList.remove("off"); $("#notsent").textContent="";
+    $("#sqlR").classList.remove("off"); $("#notsent").textContent=""; $("#notsent").className="notsent";
     $("#laneL").className="lane"; $("#laneR").className="lane";
     count($("#countL")," ","",""); count($("#countR")," ","","");
     strip($("#stripL")); strip($("#stripR"));
