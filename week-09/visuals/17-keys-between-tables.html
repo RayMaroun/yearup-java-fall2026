@@ -98,6 +98,8 @@
   .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
   .take b{color:#fff}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .two{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:72px;align-items:start}
+  @media (max-width:760px){.two{grid-template-columns:1fr;gap:14px}}
 </style>
 </head>
 <body>
@@ -106,23 +108,19 @@
 <div class="wrap">
   <p class="tag">Workbook 7a &middot; Section 4-1</p>
   <h1>Keys Between Tables</h1>
-  <p class="lede"><b>Three tables, linked by numbers. Click a row and follow where its keys point.</b></p>
+  <p class="lede"><b>Two tables, linked by one number. Click a row and follow where its key points.</b></p>
 
   <div class="stage">
     <div class="pic" id="pic">
       <svg id="wires" aria-hidden="true"></svg>
-      <div class="three">
-        <div class="tbox" id="boxS">
-          <p class="tname">table <b>Students</b></p>
-          <table id="tS" aria-label="The Students table"></table>
+      <div class="two">
+        <div class="tbox" id="boxG">
+          <p class="tname">table <b>pay_grade</b></p>
+          <table id="tG" aria-label="The pay_grade table"></table>
         </div>
-        <div class="tbox" id="boxM">
-          <p class="tname">table <b>StudentCourses</b></p>
-          <table id="tM" aria-label="The StudentCourses table"></table>
-        </div>
-        <div class="tbox" id="boxC">
-          <p class="tname">table <b>Courses</b></p>
-          <table id="tC" aria-label="The Courses table"></table>
+        <div class="tbox" id="boxE">
+          <p class="tname">table <b>employee</b></p>
+          <table id="tE" aria-label="The employee table"></table>
         </div>
       </div>
     </div>
@@ -134,7 +132,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>A foreign key holds the primary key of a row in another table, so its value points at that row.</b> Many rows can point at the same row: one-to-many. When both sides can have many, a third table of key pairs, the intersection table, links them: many-to-many.</p>
+    <p><b>A foreign key holds the primary key of a row in another table, so its value points at that row.</b> A join follows these pointers: it puts each employee next to the pay grade its <code>pay_grade_id</code> names. A row that nothing points at has no partner.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -145,6 +143,7 @@
   var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var status=$("#status"),caption=$("#caption"),pic=$("#pic"),svg=$("#wires");
   var NS="http://www.w3.org/2000/svg";
+  var COL={s:"#ffc862",v:"#a99cff"};
   function say(html,tone,line){
     caption.className="caption"+(tone?" "+tone:"");
     status.innerHTML=html;
@@ -152,16 +151,9 @@
   }
   function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
   function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
-
-  /* the rows of the School script */
-  var STU=[{id:1,first:"John",last:"Doe"},{id:2,first:"Jane",last:"Smith"}];
-  var CRS=[{id:1,name:"Introduction to Computer Science"},{id:2,name:"Calculus I"}];
-  var SC=[{id:1,s:1,c:1},{id:2,s:1,c:2},{id:3,s:2,c:1}];
-  var COL={s:"#ffc862",v:"#a99cff"};
-
   function head(t,cols){
     var th=el("thead"),tr=el("tr");
-    cols.forEach(function(c){ var h=el("th","",c[0]); if(c[1]) h.appendChild(el("span","bd "+c[1],c[1].toUpperCase())); tr.appendChild(h); });
+    cols.forEach(function(c){ var h=el("th","",c[0]); (c[1]?String(c[1]).split(" "):[]).forEach(function(b){ h.appendChild(el("span","bd "+b,b.toUpperCase())); }); tr.appendChild(h); });
     th.appendChild(tr); t.appendChild(th);
     var tb=el("tbody"); t.appendChild(tb); return tb;
   }
@@ -171,25 +163,13 @@
     cells.forEach(function(c){ tr.appendChild(el("td",c[1]||"",String(c[0]))); });
     tb.appendChild(tr); return tr;
   }
-  var rS=[],rM=[],rC=[];
-  var bS=head($("#tS"),[["StudentID","pk"],["FirstName"],["LastName"]]);
-  STU.forEach(function(s,i){ rS.push(row(bS,"s",i,[[s.id,"n"],[s.first,"s"],[s.last,"s"]])); });
-  var bM=head($("#tM"),[["StudentCourseID","pk"],["StudentID","fk"],["CourseID","fk"]]);
-  SC.forEach(function(m,i){ rM.push(row(bM,"m",i,[[m.id,"n"],[m.s,"n"],[m.c,"n"]])); });
-  var bC=head($("#tC"),[["CourseID","pk"],["CourseName"]]);
-  CRS.forEach(function(c,i){ rC.push(row(bC,"c",i,[[c.id,"n"],[c.name,"s wr"]])); });
-
-  function stuOf(id){ return STU.filter(function(s){return s.id===id;})[0]; }
-  function crsOf(id){ return CRS.filter(function(c){return c.id===id;})[0]; }
-  function stuName(s){ return s.first+" "+s.last; }
-
-  /* wires: from the edge of one table box, at a row, to the edge of another */
   var wires=[],run=0;
   function pt(tr,side){
     var p=pic.getBoundingClientRect(),b=tr.closest(".tbox").getBoundingClientRect(),r=tr.getBoundingClientRect();
     return {x:(side==="L"?b.left:b.right)-p.left, y:r.top+r.height/2-p.top};
   }
   function draw(w,animate){
+    if(!w.a.isConnected||!w.b.isConnected) return;
     var a=pt(w.a,w.as),b=pt(w.b,w.bs),dx=(b.x-a.x)/2;
     var path=document.createElementNS(NS,"path");
     path.setAttribute("d","M"+a.x+" "+a.y+" C"+(a.x+dx)+" "+a.y+" "+(b.x-dx)+" "+b.y+" "+b.x+" "+b.y);
@@ -205,92 +185,63 @@
   function wire(a,as,b,bs,col){ var w={a:a,as:as,b:b,bs:bs,col:col}; wires.push(w); draw(w,true); }
   function redraw(){ svg.innerHTML=""; wires.forEach(function(w){draw(w,false);}); }
   addEventListener("resize",redraw);
-
-  function clear(){
+  function unlight(){
     run++; wires=[]; svg.innerHTML="";
     var all=document.querySelectorAll("tbody tr");
     for(var n=0;n<all.length;n++){ all[n].className=""; var tds=all[n].children; for(var k=0;k<tds.length;k++){ tds[k].classList.remove("ks","kv"); } }
   }
+  function keys(fn){
+    pic.addEventListener("click",function(e){ var tr=e.target.closest("tbody tr[data-k]"); if(tr) fn(tr.getAttribute("data-k"),+tr.getAttribute("data-i")); });
+    pic.addEventListener("keydown",function(e){ if(e.key!=="Enter"&&e.key!==" ") return; var tr=e.target.closest("tbody tr[data-k]"); if(!tr) return; e.preventDefault(); tr.click(); });
+  }
+
+  /* the employee and pay_grade tables of the workbook's join example */
+  var GR=[{id:1,d:"ES05 Pay Grade"},{id:2,d:"ES10 Pay Grade"},{id:3,d:"ES15 Pay Grade"},{id:4,d:"ES20 Pay Grade"}];
+  var EM=[{id:100001,f:"Greg",l:"Smith",g:1},{id:100002,f:"Cindy",l:"Jones",g:3},{id:100003,f:"Nick",l:"Schwartz",g:2},{id:100004,f:"Ken",l:"McCaskill",g:2}];
+  var rG=[],rE=[];
+  var bG=head($("#tG"),[["id","pk"],["description"]]);
+  GR.forEach(function(g,i){ rG.push(row(bG,"g",i,[[g.id,"n"],[g.d,"s"]])); });
+  var bE=head($("#tE"),[["id","pk"],["first_name"],["last_name"],["pay_grade_id","fk"]]);
+  EM.forEach(function(e,i){ rE.push(row(bE,"e",i,[[e.id,"n"],[e.f,"s"],[e.l,"s"],[e.g,"n"]])); });
+  function grOf(id){ return GR.filter(function(g){return g.id===id;})[0]; }
+
   function intro(){
-    clear();
-    say("Each table has a primary key, <b class=\"y\">PK</b>, that names its rows. In the middle table, StudentID and CourseID are foreign keys, <b class=\"a\">FK</b>. Click any row.","");
+    unlight();
+    say("Each table has a primary key, <b class=\"y\">PK</b>, called id. The employee table also has a foreign key, <b class=\"a\">FK</b>: pay_grade_id holds the id of a row in pay_grade. Click any row.","");
   }
-
-  /* a StudentCourses row: its two foreign keys point at one row each */
-  function pickM(i){
-    clear(); var my=run, m=SC[i], tr=rM[i], s=stuOf(m.s), c=crsOf(m.c);
-    var ts=rS[STU.indexOf(s)], tc=rC[CRS.indexOf(c)];
-    tr.classList.add("lb");
-    tr.children[1].classList.add("ks");
-    wire(tr,"L",ts,"R","s");
-    ts.classList.add("ls"); ts.children[0].classList.add("ks");
-    say("StudentID <b class=\"y\">"+m.s+"</b> is the primary key of a row in Students: "+stuName(s)+".","y");
-    wait(450).then(function(){
-      if(my!==run) return;
-      tr.children[2].classList.add("kv");
-      wire(tr,"R",tc,"L","v");
-      tc.classList.add("lv"); tc.children[0].classList.add("kv");
-      say("StudentCourses row "+m.id+" holds two foreign keys. StudentID <b class=\"y\">"+m.s+"</b> points at "+stuName(s)+", CourseID <b class=\"v\">"+m.c+"</b> points at "+c.name+".","y");
-    });
+  function pickE(i){
+    unlight(); var e=EM[i], tr=rE[i], g=grOf(e.g), tg=rG[GR.indexOf(g)];
+    tr.classList.add("lb"); tr.children[3].classList.add("ks");
+    wire(tr,"L",tg,"R","s");
+    tg.classList.add("ls"); tg.children[0].classList.add("ks");
+    say(e.f+" "+e.l+" has pay_grade_id <b class=\"y\">"+e.g+"</b>. That is the id of one row in pay_grade: "+g.d+". A join will put these two rows side by side.","y");
   }
-
-  /* a Students or Courses row: walk the middle table one row at a time */
-  function pickEnd(kind,i){
-    clear(); var my=run, isS=kind==="s";
-    var me=isS?STU[i]:CRS[i], start=isS?rS[i]:rC[i], col=isS?"s":"v", other=isS?"v":"s";
-    var keyCol=isS?1:2, otherCol=isS?2:1, keyName=isS?"StudentID":"CourseID";
-    var myName=isS?stuName(me):me.name, found=[];
-    start.classList.add(isS?"ls":"lv"); start.children[0].classList.add(isS?"ks":"kv");
-    say("Looking in StudentCourses for "+keyName+" <b class=\""+(isS?"y":"v")+"\">"+me.id+"</b>, one row at a time.",isS?"y":"");
+  function pickG(i){
+    unlight(); var my=run, g=GR[i], start=rG[i], names=[];
+    start.classList.add("ls"); start.children[0].classList.add("ks");
+    say("Looking in employee for pay_grade_id <b class=\"y\">"+g.id+"</b>, one row at a time.","y");
     var chain=wait(450);
-    SC.forEach(function(m,n){
+    EM.forEach(function(e,n){
       chain=chain.then(function(){
         if(my!==run) return;
-        var tr=rM[n], v=isS?m.s:m.c;
-        for(var k=0;k<rM.length;k++) rM[k].classList.remove("chk");
+        var tr=rE[n];
+        for(var k=0;k<rE.length;k++) rE[k].classList.remove("chk");
         tr.classList.add("chk");
-        if(v!==me.id){
-          tr.classList.add("miss");
-          say("Row "+m.id+" has "+keyName+" "+v+": not this one.",isS?"y":"");
-          return wait(450);
-        }
-        tr.classList.add("lb"); tr.children[keyCol].classList.add(isS?"ks":"kv");
-        wire(start,isS?"R":"L",tr,isS?"L":"R",col);
-        var t=isS?crsOf(m.c):stuOf(m.s), tt=isS?rC[CRS.indexOf(t)]:rS[STU.indexOf(t)];
-        var tName=isS?t.name:stuName(t);
-        found.push(tName);
-        return wait(450).then(function(){
-          if(my!==run) return;
-          tr.children[otherCol].classList.add(isS?"kv":"ks");
-          wire(tr,isS?"R":"L",tt,isS?"L":"R",other);
-          tt.classList.add(isS?"lv":"ls"); tt.children[0].classList.add(isS?"kv":"ks");
-          say("Row "+m.id+" has "+keyName+" "+v+": a match. Its "+(isS?"CourseID":"StudentID")+" points at "+tName+".",isS?"y":"");
-          return wait(450);
-        });
+        if(e.g!==g.id){ tr.classList.add("miss"); say(e.f+" "+e.l+" has pay_grade_id "+e.g+": not this one.","y"); return wait(450); }
+        names.push(e.f+" "+e.l); tr.classList.add("lb"); tr.children[3].classList.add("ks");
+        wire(start,"R",tr,"L","s");
+        say(e.f+" "+e.l+" has pay_grade_id "+e.g+": it points at "+g.d+".","y");
+        return wait(450);
       });
     });
     chain.then(function(){
       if(my!==run) return;
-      for(var k=0;k<rM.length;k++) rM[k].classList.remove("chk");
-      var cnt=found.length, rows=cnt+" row"+(cnt===1?"":"s");
-      if(isS){
-        say(myName+" has "+rows+" in StudentCourses, so "+(cnt===1?"one course":cnt+" courses")+". One row in Students can have many rows pointing at it: <b class=\"g\">one-to-many</b>.","g");
-      } else {
-        say(myName+" has "+rows+" in StudentCourses: "+found.join(" and ")+". A person can take many courses and a course can have many people: <b class=\"g\">many-to-many</b>, held by the middle table.","g");
-      }
+      for(var k=0;k<rE.length;k++) rE[k].classList.remove("chk");
+      if(!names.length) say("No employee points at "+g.d+". This row has no partner in the other table: remember it when you reach inner and outer joins.","w");
+      else say(g.d+" is written once, and "+names.length+" employee"+(names.length===1?" points":"s point")+" at it: "+names.join(" and ")+". One pay grade, many employees.","g");
     });
   }
-
-  pic.addEventListener("click",function(e){
-    var tr=e.target.closest("tbody tr"); if(!tr) return;
-    var k=tr.getAttribute("data-k"), i=+tr.getAttribute("data-i");
-    if(k==="m") pickM(i); else pickEnd(k,i);
-  });
-  pic.addEventListener("keydown",function(e){
-    if(e.key!=="Enter"&&e.key!==" ") return;
-    var tr=e.target.closest("tbody tr"); if(!tr) return;
-    e.preventDefault(); tr.click();
-  });
+  keys(function(k,i){ if(k==="e") pickE(i); else pickG(i); });
   $("#bReset").addEventListener("click",intro);
   intro();
 
