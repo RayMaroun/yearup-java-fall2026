@@ -100,15 +100,15 @@
 <div class="wrap">
   <p class="tag">Workbook 7a &middot; Section 6-4 &middot; Exercise 1</p>
   <h1>NorthwindTraders</h1>
-  <p class="lede"><b>Your first Java program that reads a real database: a home screen, the products, the customers.</b></p>
+  <p class="lede"><b>Your first Java program that reads a real database: one supplier, found by its id.</b></p>
 
   <div class="stage">
     <div class="cols">
       <div>
         <p class="lab">What you are building</p>
         <div class="box brief">
-          <p>One project, <b>northwind-traders</b>. When it starts it connects to the Northwind database on your own computer and shows a home screen: <b>1</b> lists every product, <b>2</b> lists every customer by country, <b>0</b> exits. The home screen comes back after each list.</p>
-          <p class="no">It only reads. No adding, changing or deleting rows, no searching. Every connection, statement and result set it opens is closed again by try-with-resources.</p>
+          <p>One project, <b>northwind-traders</b>, with three classes. <b>Supplier</b> is one row of the Suppliers table as an object. <b>SupplierDao</b> holds the database code and has one method, <b>getById</b>. <b>Main</b> builds the pool, asks the user for a supplier id and shows that supplier.</p>
+          <p class="no">One query, one row. No menu, no list, no adding, changing or deleting. When no supplier has the id, the method gives back null and Main says so.</p>
         </div>
 
         <p class="lab" style="margin-top:18px">Do these in order</p>
@@ -119,22 +119,14 @@
       <div class="side">
         <div>
           <p class="lab">What a finished run looks like</p>
-          <div class="console"><div class="cl">run (one possible)</div>1) Display all products
-2) Display all customers
-0) Exit
-Choose: 1
-ID  Name                          Price   Stock
-1   Chai                          18.00   39
-2   Chang                         19.00   17
-3   Aniseed Syrup                 10.00   13
-<span class="mu">...</span>
-Choose: 2
-Patricio Simpson | Cactus Comidas para llevar | Buenos Aires | Argentina | (1) 135-5555
-<span class="mu">...</span>
-Roland Mendel | Ernst Handel | Graz | Austria | 7675-3425
-<span class="mu">...</span>
-Choose: 0</div>
-          <p class="note">Yours will differ: your layout and wording. The rows come from Northwind, so the values match.</p>
+          <div class="console"><div class="cl">run 1 (one possible)</div>Enter a supplier id: 4
+Id:      4
+Company: Tokyo Traders
+Contact: Yoshi Nagase
+Country: Japan</div>
+          <div class="console" style="margin-top:10px"><div class="cl">run 2</div>Enter a supplier id: 99
+No supplier with that id.</div>
+          <p class="note">Yours will differ: your layout and wording. The row comes from Northwind, so the values match. Northwind has suppliers 1 to 29.</p>
         </div>
         <div>
           <p class="lab">Where people get stuck</p>
@@ -142,7 +134,9 @@ Choose: 0</div>
             <li><b>Communications link failure.</b> MySQL is not running, or the URL has a typo. If Workbench cannot connect either, start MySQL first.</li>
             <li><b>Access denied for user 'root'@'localhost'.</b> The password in your code is not your MySQL password.</li>
             <li><b>BasicDataSource is red, or No suitable driver.</b> The dependencies are not loaded: reload Maven.</li>
-            <li><b>Column 'X' not found.</b> The name you read must match Northwind's column exactly. Check it in Workbench.</li>
+            <li><b>Column 'X' not found.</b> The name you read must match the column exactly, and the column must be in your SELECT. Check it in Workbench.</li>
+            <li><b>No value specified for parameter 1.</b> The ? was never filled: give it its value before the query runs.</li>
+            <li><b>NullPointerException in Main.</b> You used the supplier before checking whether getById gave back null.</li>
           </ul>
         </div>
         <div>
@@ -161,7 +155,7 @@ Choose: 0</div>
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>Borrow, use, close.</b> Each list borrows a connection from the pool, runs one query, walks the rows, and try-with-resources hands everything back, even when something fails.</p>
+    <p><b>Main asks, the DAO answers.</b> Main never sees SQL: it hands an id to <code>getById</code> and gets a Supplier back, or null. Inside the method it is the same five stops as always: borrow a connection, prepare the SQL, fill the ?, read the row, give the connection back.</p>
   </div>
 
   <div id="rail"></div>
@@ -186,34 +180,34 @@ Choose: 0</div>
   "ok": "BasicDataSource is no longer red when you use it"
  },
  {
-  "t": "Connect to <code>jdbc:mysql://localhost:3306/northwind</code>.",
-  "d": "Build one <b>BasicDataSource</b> when the program starts, with that URL, the user <b>root</b> and <b>your own</b> MySQL password. Every list borrows its connection from this one pool.",
-  "ok": "the program runs without Communications link failure or Access denied"
+  "t": "In a <code>models</code> package, create the class <code>Supplier</code>.",
+  "d": "Four private fields: an id (a whole number), a company name, a contact name and a country (text). One constructor that takes all four, and a getter for each.",
+  "ok": "the class compiles and has no database code in it"
  },
  {
-  "t": "Build the home screen: 1) Display all products, 2) Display all customers, 0) Exit.",
-  "d": "It shows the three options, reads the choice and keeps coming back until the user chooses 0. A choice that is not 0, 1 or 2 gets a short message, then the home screen again.",
-  "ok": "1 and 2 can be chosen as often as you like, 0 ends the program"
+  "t": "In a <code>data</code> package, create the class <code>SupplierDao</code>. It receives the pool through its constructor.",
+  "d": "One private final field of type <b>DataSource</b>, and a constructor that takes a DataSource and stores it. The class does not build a pool of its own. Look back at the workbook page \"Constructor Injection: Give the DAO Its Pool\".",
+  "ok": "nothing in this class says BasicDataSource, a URL or a password"
  },
  {
-  "t": "Option 1: every product with its id, name, unit price and units in stock.",
-  "d": "The columns are <b>ProductID</b>, <b>ProductName</b>, <b>UnitPrice</b> and <b>UnitsInStock</b> in the <b>products</b> table. Line them up so they read like a table. The price is money: read it as a BigDecimal.",
-  "ok": "Northwind's 77 products appear, Chai first"
+  "t": "Add the method <code>getById(int supplierId)</code> to <code>SupplierDao</code>.",
+  "d": "It reads the columns <b>SupplierID</b>, <b>CompanyName</b>, <b>ContactName</b> and <b>Country</b> from the <b>Suppliers</b> table, for the one row whose SupplierID is the id it was given. An id belongs to one row at most, so there is nothing to loop over: either there is a row to read, or there is not. It gives back a <b>Supplier</b>, or <b>null</b> when there is no row.",
+  "ok": "the return type is Supplier, not a list"
  },
  {
-  "t": "Option 2: every customer's contact name, company name, city, country and phone, ordered by country.",
-  "d": "The columns are <b>ContactName</b>, <b>CompanyName</b>, <b>City</b>, <b>Country</b> and <b>Phone</b> in the <b>customers</b> table. Let the database do the ordering.",
-  "ok": "the countries come in alphabetical order: Argentina first, after any customer whose country is empty"
+  "t": "In <code>Main</code>: build the pool, create the DAO, ask for an id, show the supplier.",
+  "d": "Build one <b>BasicDataSource</b> with the URL <b>jdbc:mysql://localhost:3306/northwind</b>, the user <b>root</b> and your MySQL password, and hand it to a new SupplierDao. Ask the user for a supplier id, call <b>getById</b>, and check the answer before you use it: when it is null, print a message.",
+  "ok": "4 shows Tokyo Traders, 99 shows your message, and Main contains no SQL"
  },
  {
-  "t": "Use try-with-resources for everything you open.",
-  "d": "The <b>Connection</b>, the <b>PreparedStatement</b> and the <b>ResultSet</b> each sit in the parentheses of a try. Look back at the workbook page \"try-with-resources: Closing Things Automatically\".",
-  "ok": "there is no close() call anywhere in your code"
+  "t": "Use a <code>?</code> for the id and try-with-resources for everything you open.",
+  "d": "The id goes through a <b>?</b> in the SQL and is filled with the set method for a whole number. The <b>Connection</b>, the <b>PreparedStatement</b> and the <b>ResultSet</b> each sit in the parentheses of a try. Look back at the workbook pages \"PreparedStatement and the ? Placeholder\" and \"try-with-resources: Closing Things Automatically\".",
+  "ok": "the SQL text has no + in it, and there is no close() call anywhere in your code"
  },
  {
   "t": "Commit and push.",
   "d": "Git > Commit, a short message that says what changed, then <b>Commit and Push</b>.",
-  "ok": "github.com shows your pom.xml and your Java files"
+  "ok": "github.com shows your pom.xml and your three Java files"
  }
 ];
   var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }

@@ -47,7 +47,7 @@ window.HUB_MANIFEST = {
     { file: "nested-queries.html", title: "Nested Queries", group: "Workbook 7a · Section 3-3", desc: "Five questions about Northwind where one query needs the answer of another." },
     { file: "joins.html", title: "Joins", group: "Workbook 7a · Section 4-1", desc: "Six questions about Northwind whose answer sits in two or three tables at once." },
     { file: "insert-update-delete.html", title: "Insert, Update and Delete", group: "Workbook 7a · Section 5-1", desc: "Add a supplier and a product to Northwind, change the price, then remove both again." },
-    { file: "northwind-traders.html", title: "NorthwindTraders", group: "Workbook 7a · Section 6-4", desc: "A Java program with a home screen that lists the products and the customers of Northwind." },
+    { file: "northwind-traders.html", title: "NorthwindTraders", group: "Workbook 7a · Section 6-4", desc: "A small Java program that finds one supplier of Northwind by its id, with a model class and a DAO." },
     { file: "pageturner-workshop.html", title: "Workshop: PageTurner Bookstore", group: "Workshop", desc: "Twenty-five questions for an online bookstore's database, from one table to joins and nested queries, with five bonus questions." }
   ],
   games: [
