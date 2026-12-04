@@ -110,8 +110,8 @@
   .take b{color:#fff}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
   .sql,.caption .t .line{font-variant-ligatures:none}
-  .mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
-  .mode .hd{margin:0 6px 0 0}
+  .rtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+  .rtop .tname{margin:0}
   .mchip{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
   .mchip:hover{border-color:var(--accent);color:var(--accent)}
   .mchip.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
@@ -128,7 +128,6 @@
   <p class="lede"><b>Each order looks for its customer. Press and see who finds a partner.</b></p>
 
   <div class="stage">
-    <div class="mode" id="mode"><span class="hd">the select list</span><button class="mchip on" data-m="star" type="button">SELECT *</button><button class="mchip" data-m="cols" type="button">SELECT chosen columns</button></div>
     <div class="sql" id="sql">
       <div id="selLine"></div>
       <div><span class="kw">FROM</span> <span class="ot">`order`</span></div>
@@ -154,7 +153,7 @@
     </div>
 
     <div class="res">
-      <p class="tname">the result <span class="cnt" id="cnt">&middot; 0 rows</span></p>
+      <div class="rtop"><p class="tname">the result <span class="cnt" id="cnt">&middot; 0 rows</span></p><button class="mchip" id="bCols" type="button"></button></div>
       <table><thead><tr id="rHead"></tr></thead><tbody id="rBody"></tbody></table>
     </div>
 
@@ -216,7 +215,7 @@
     sel.appendChild(el("span","kw","SELECT")); sel.appendChild(document.createTextNode(" "));
     if(star) sel.appendChild(document.createTextNode("*"));
     else { sel.appendChild(el("span","ot","`order`")); sel.appendChild(document.createTextNode(".id, sold_date, name, email")); }
-    var mb=document.querySelectorAll(".mchip"); for(var n=0;n<mb.length;n++) mb[n].classList.toggle("on",(mb[n].getAttribute("data-m")==="star")===star);
+    $("#bCols").textContent=star?"Select only id, sold_date, name, email":"Back to SELECT *";
     var h=$("#rHead"); h.innerHTML="";
     (star?[["id","fo"],["sold_date","fo"],["customer_id","fo"],["id","fc split"],["name","fc"],["email","fc"]]
          :[["id","fo"],["sold_date","fo"],["name","fc split"],["email","fc"]]).forEach(function(c){ h.appendChild(el("th",c[1],c[0])); });
@@ -225,7 +224,7 @@
     pairs.forEach(function(p){ rBody.appendChild(resultRow(p[0],p[1],false)); });
   }
   function build(){
-    run++; step=0; busy=false; used={}; rows=0; pairs=[];
+    run++; step=0; busy=false; used={}; rows=0; pairs=[]; star=true;
     oBody.innerHTML=""; cBody.innerHTML=""; rBody.innerHTML=""; wire.innerHTML=""; oRows=[]; cRows=[];
     onLine.classList.remove("lit");
     ORDERS.forEach(function(o){
@@ -328,11 +327,9 @@
     busy=true; label();
     matchOrder(my).then(function(){ if(my!==run) return; step++; busy=false; label(); });
   }
-  $("#mode").addEventListener("click",function(e){
-    var b=e.target.closest(".mchip"); if(!b) return;
-    var want=b.getAttribute("data-m")==="star"; if(want===star) return;
-    star=want; drawResult();
-    if(star) say("<b class=\"y\">SELECT *</b> takes every column of both tables: the three of `order`, then the three of customer. The two rows sit side by side as one wide row, and customer_id and the customer's id hold the same number.","y","SELECT * ... "+ON);
+  $("#bCols").addEventListener("click",function(){
+    star=!star; drawResult();
+    if(star) say("<b class=\"y\">SELECT *</b> takes every column of both tables: the three of `order`, then the three of customer. The two rows sit side by side as one wide row.","y","SELECT * ... "+ON);
     else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Two columns are called id, so the statement says which one it wants: <b class=\"y\">`order`.id</b>.","y","SELECT `order`.id, sold_date, name, email ... "+ON);
   });
   go.addEventListener("click",press);
