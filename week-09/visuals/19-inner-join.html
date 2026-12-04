@@ -109,6 +109,14 @@
   .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
   .take b{color:#fff}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .sql,.caption .t .line{font-variant-ligatures:none}
+  .mode{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+  .mode .hd{margin:0 6px 0 0}
+  .mchip{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .mchip:hover{border-color:var(--accent);color:var(--accent)}
+  .mchip.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
+  .res td.same{color:var(--gold);font-weight:500}
+  .res th.split,.res td.split{border-left:2px solid rgba(255,255,255,.22);padding-left:14px}
 </style>
 </head>
 <body>
@@ -120,8 +128,9 @@
   <p class="lede"><b>Each order looks for its customer. Press and see who finds a partner.</b></p>
 
   <div class="stage">
+    <div class="mode" id="mode"><span class="hd">the select list</span><button class="mchip on" data-m="star" type="button">SELECT *</button><button class="mchip" data-m="cols" type="button">SELECT chosen columns</button></div>
     <div class="sql" id="sql">
-      <div><span class="kw">SELECT</span> <span class="ot">`order`</span>.id, sold_date, name, email</div>
+      <div id="selLine"></div>
       <div><span class="kw">FROM</span> <span class="ot">`order`</span></div>
       <div><span class="kw">JOIN</span> <span class="ct">customer</span></div>
       <div class="on" id="onLine">  <span class="kw">ON</span> <span class="ot">`order`</span>.customer_id = <span class="ct">customer</span>.id;</div>
@@ -146,7 +155,7 @@
 
     <div class="res">
       <p class="tname">the result <span class="cnt" id="cnt">&middot; 0 rows</span></p>
-      <table><thead><tr><th class="fo">id</th><th class="fo">sold_date</th><th class="fc">name</th><th class="fc">email</th></tr></thead><tbody id="rBody"></tbody></table>
+      <table><thead><tr id="rHead"></tr></thead><tbody id="rBody"></tbody></table>
     </div>
 
     <div class="caption" id="caption">
@@ -157,7 +166,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. JOIN on its own means INNER JOIN, and an INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result.</p>
+    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. JOIN on its own means INNER JOIN, and an INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result. <code>SELECT *</code> shows every column of both tables side by side; when two columns share a name, such as id, write the table name in front.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -192,11 +201,31 @@
   ];
   var ON="ON `order`.customer_id = customer.id";
   var oBody=$("#oBody"),cBody=$("#cBody"),rBody=$("#rBody"),wire=$("#wire"),pair=$("#pair"),go=$("#go"),onLine=$("#onLine");
-  var step=0,busy=false,run=0,oRows=[],cRows=[],used={},rows=0;
+  var step=0,busy=false,run=0,oRows=[],cRows=[],used={},rows=0,star=true,pairs=[];
 
   function cell(tr,txt,cls){ var td=el("td",cls||"",txt); tr.appendChild(td); return td; }
+  /* the result, drawn from the pairs found so far: every column of both tables, or the four chosen ones */
+  function resultRow(o,c,isNew){
+    var tr=el("tr",isNew?"in":"");
+    if(star){ cell(tr,String(o.id)); cell(tr,o.sold); cell(tr,String(o.cid),"same"); cell(tr,String(c.id),"same split"); cell(tr,c.name); cell(tr,c.email); }
+    else { cell(tr,String(o.id)); cell(tr,o.sold); cell(tr,c.name,"split"); cell(tr,c.email); }
+    return tr;
+  }
+  function drawResult(){
+    var sel=$("#selLine"); sel.innerHTML="";
+    sel.appendChild(el("span","kw","SELECT")); sel.appendChild(document.createTextNode(" "));
+    if(star) sel.appendChild(document.createTextNode("*"));
+    else { sel.appendChild(el("span","ot","`order`")); sel.appendChild(document.createTextNode(".id, sold_date, name, email")); }
+    var mb=document.querySelectorAll(".mchip"); for(var n=0;n<mb.length;n++) mb[n].classList.toggle("on",(mb[n].getAttribute("data-m")==="star")===star);
+    var h=$("#rHead"); h.innerHTML="";
+    (star?[["id","fo"],["sold_date","fo"],["customer_id","fo"],["id","fc split"],["name","fc"],["email","fc"]]
+         :[["id","fo"],["sold_date","fo"],["name","fc split"],["email","fc"]]).forEach(function(c){ h.appendChild(el("th",c[1],c[0])); });
+    rBody.innerHTML="";
+    if(!pairs.length){ var e=el("tr","empty"); var td=el("td","","no rows yet"); td.colSpan=star?6:4; e.appendChild(td); rBody.appendChild(e); }
+    pairs.forEach(function(p){ rBody.appendChild(resultRow(p[0],p[1],false)); });
+  }
   function build(){
-    run++; step=0; busy=false; used={}; rows=0;
+    run++; step=0; busy=false; used={}; rows=0; pairs=[];
     oBody.innerHTML=""; cBody.innerHTML=""; rBody.innerHTML=""; wire.innerHTML=""; oRows=[]; cRows=[];
     onLine.classList.remove("lit");
     ORDERS.forEach(function(o){
@@ -209,7 +238,7 @@
       var tr=el("tr"); cell(tr,String(c.id),"key"); cell(tr,c.name); cell(tr,c.email);
       cBody.appendChild(tr); cRows.push(tr);
     });
-    var e=el("tr","empty"); var td=el("td","","no rows yet"); td.colSpan=4; e.appendChild(td); rBody.appendChild(e);
+    drawResult();
     count(); label();
     say("Six orders on the left, four customers on the right. The <b class=\"y\">ON</b> line says how an order finds its customer: by the id it holds in <b class=\"y\">customer_id</b>.","",ON);
   }
@@ -235,8 +264,7 @@
   }
   function addResult(o,c){
     var e=rBody.querySelector(".empty"); if(e) e.remove();
-    var tr=el("tr","in"); cell(tr,String(o.id)); cell(tr,o.sold); cell(tr,c.name); cell(tr,c.email);
-    rBody.appendChild(tr); rows++; count();
+    pairs.push([o,c]); rBody.appendChild(resultRow(o,c,true)); rows++; count();
   }
   function clearCur(){
     oRows.forEach(function(r){r.classList.remove("cur","leftnow");});
@@ -300,6 +328,13 @@
     busy=true; label();
     matchOrder(my).then(function(){ if(my!==run) return; step++; busy=false; label(); });
   }
+  $("#mode").addEventListener("click",function(e){
+    var b=e.target.closest(".mchip"); if(!b) return;
+    var want=b.getAttribute("data-m")==="star"; if(want===star) return;
+    star=want; drawResult();
+    if(star) say("<b class=\"y\">SELECT *</b> takes every column of both tables: the three of `order`, then the three of customer. The two rows sit side by side as one wide row, and customer_id and the customer's id hold the same number.","y","SELECT * ... "+ON);
+    else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Two columns are called id, so the statement says which one it wants: <b class=\"y\">`order`.id</b>.","y","SELECT `order`.id, sold_date, name, email ... "+ON);
+  });
   go.addEventListener("click",press);
   $("#bReset").addEventListener("click",build);
   addEventListener("resize",function(){ wire.innerHTML=""; });
