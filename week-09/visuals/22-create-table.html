@@ -119,25 +119,26 @@
     <div id="board">
       <p class="hd">the statement &middot; click a highlighted part to switch it</p>
       <div class="sql" id="sql">
-        <div class="ln"><span class="kw">CREATE TABLE</span> Courses (</div>
-        <div class="ln"><span class="ind"></span><span class="col">CourseID</span> <button class="sw ty" data-k="type">INT</button><button class="sw" data-k="ai">AUTO_INCREMENT</button><button class="sw" data-k="pk">PRIMARY KEY</button>,</div>
-        <div class="ln"><span class="ind"></span><span class="col">CourseName</span> <span class="ty">VARCHAR(100)</span> <button class="sw" data-k="nn">NOT NULL</button>,</div>
-        <div class="ln"><span class="ind"></span><span class="col">CourseDescription</span> <span class="ty">TEXT</span>,</div>
-        <div class="ln"><span class="ind"></span><span class="col">Credits</span> <span class="ty">INT</span> <span class="kw">NOT NULL</span></div>
+        <div class="ln"><span class="kw">CREATE TABLE</span> advertisements (</div>
+        <div class="ln"><span class="ind"></span><span class="col">AdId</span> <button class="sw ty" data-k="type">int</button> <span class="kw">NOT NULL</span> <button class="sw" data-k="ai">AUTO_INCREMENT</button>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">Title</span> <span class="ty">varchar(50)</span> <button class="sw" data-k="nn">NOT NULL</button>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">MagicCode</span> <span class="ty">varchar(9)</span>,</div>
+        <div class="ln"><span class="ind"></span><span class="col">PercentOff</span> <span class="ty">decimal(5,2)</span> <span class="kw">NOT NULL</span>,</div>
+        <div class="ln"><span class="ind"></span><button class="sw" data-k="pk">PRIMARY KEY(AdId)</button></div>
         <div class="ln">);</div>
       </div>
       <div class="made" id="made"></div>
 
       <div class="tries" id="tries">
-        <button class="try" data-i="0"><span class="k">no CourseID given</span><span class="v">'Introduction to Computer Science', 3</span></button>
-        <button class="try" data-i="1"><span class="k">CourseID 1 given</span><span class="v">1, 'Calculus I', 4</span></button>
-        <button class="try" data-i="2"><span class="k">no CourseName</span><span class="v">NULL, 3</span></button>
+        <button class="try" data-i="0"><span class="k">no AdId given</span><span class="v">'Summer Sale', 15.00</span></button>
+        <button class="try" data-i="1"><span class="k">AdId 1 given</span><span class="v">1, 'Winter Sale', 'WINTER10', 10.00</span></button>
+        <button class="try" data-i="2"><span class="k">no Title</span><span class="v">NULL, 20.00</span></button>
       </div>
 
       <div class="zone">
-        <p class="hd">the Courses table</p>
+        <p class="hd">the advertisements table</p>
         <table>
-          <thead><tr><th>CourseID</th><th>CourseName</th><th>CourseDescription</th><th>Credits</th></tr></thead>
+          <thead><tr><th>AdId</th><th>Title</th><th>MagicCode</th><th>PercentOff</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
@@ -169,44 +170,44 @@
     if(err){ var e=el("span","line err",err); status.appendChild(e); }
   }
 
-  /* the three inserts */
+  /* the three inserts, against the advertisements table of the workbook */
   var TRIES=[
-    {id:null,name:"Introduction to Computer Science",credits:3,
-     sql:"INSERT INTO Courses (CourseName, Credits) VALUES ('Introduction to Computer Science', 3);"},
-    {id:1,name:"Calculus I",credits:4,
-     sql:"INSERT INTO Courses (CourseID, CourseName, Credits) VALUES (1, 'Calculus I', 4);"},
-    {id:null,name:null,credits:3,
-     sql:"INSERT INTO Courses (CourseName, Credits) VALUES (NULL, 3);"}
+    {id:null,name:"Summer Sale",code:null,pct:"15.00",
+     sql:"INSERT INTO advertisements (Title, PercentOff) VALUES ('Summer Sale', 15.00);"},
+    {id:1,name:"Winter Sale",code:"WINTER10",pct:"10.00",
+     sql:"INSERT INTO advertisements (AdId, Title, MagicCode, PercentOff) VALUES (1, 'Winter Sale', 'WINTER10', 10.00);"},
+    {id:null,name:null,code:null,pct:"20.00",
+     sql:"INSERT INTO advertisements (Title, PercentOff) VALUES (NULL, 20.00);"}
   ];
   var ABOUT={
-    type:{on:"<b class=\"a\">INT</b>: CourseID holds whole numbers.",
-          off:"<b class=\"a\">VARCHAR(10)</b>: CourseID now holds text of up to 10 characters."},
-    ai:{on:"<b class=\"y\">AUTO_INCREMENT</b> is on: when an insert gives no CourseID, MySQL fills in the next number.",
-        off:"<b class=\"y\">AUTO_INCREMENT</b> is off: nothing fills CourseID in any more."},
-    pk:{on:"<b class=\"y\">PRIMARY KEY</b> is on: each CourseID may appear once, and never empty.",
-        off:"<b class=\"y\">PRIMARY KEY</b> is off: CourseID may repeat, or be left empty."},
-    nn:{on:"<b class=\"y\">NOT NULL</b> is on: every course must have a CourseName.",
-        off:"<b class=\"y\">NOT NULL</b> is off: a course may now have no CourseName."}
+    type:{on:"<b class=\"a\">int</b>: AdId holds whole numbers.",
+          off:"<b class=\"a\">varchar(10)</b>: AdId now holds text of up to 10 characters."},
+    ai:{on:"<b class=\"y\">AUTO_INCREMENT</b> is on: when an insert gives no AdId, MySQL fills in the next number.",
+        off:"<b class=\"y\">AUTO_INCREMENT</b> is off: nothing fills AdId in any more."},
+    pk:{on:"<b class=\"y\">PRIMARY KEY(AdId)</b> is on: each AdId may appear once.",
+        off:"<b class=\"y\">PRIMARY KEY(AdId)</b> is off: the same AdId may now appear on two rows."},
+    nn:{on:"<b class=\"y\">NOT NULL</b> is on: every advertisement must have a Title.",
+        off:"<b class=\"y\">NOT NULL</b> is off: an advertisement may now have no Title."}
   };
   var S, rows, next, createErr, refused=null;
 
   function declared(){
-    return "CREATE TABLE Courses (CourseID "+(S.type?"INT":"VARCHAR(10)")+(S.ai?" AUTO_INCREMENT":"")+(S.pk?" PRIMARY KEY":"")+
-      ", CourseName VARCHAR(100)"+(S.nn?" NOT NULL":"")+", CourseDescription TEXT, Credits INT NOT NULL);";
+    return "CREATE TABLE advertisements (AdId "+(S.type?"int":"varchar(10)")+" NOT NULL"+(S.ai?" AUTO_INCREMENT":"")+
+      ", Title varchar(50)"+(S.nn?" NOT NULL":"")+", MagicCode varchar(9), PercentOff decimal(5,2) NOT NULL"+(S.pk?", PRIMARY KEY(AdId)":"")+");";
   }
   /* what MySQL 8.0 says to the statement as it stands */
   function check(){
-    if(S.ai&&!S.type) return {code:1063,msg:"Incorrect column specifier for column 'CourseID'",
-      why:"AUTO_INCREMENT can only count with a whole-number type, and VARCHAR(10) is text."};
+    if(S.ai&&!S.type) return {code:1063,msg:"Incorrect column specifier for column 'AdId'",
+      why:"AUTO_INCREMENT can only count with a whole-number type, and varchar(10) is text."};
     if(S.ai&&!S.pk) return {code:1075,msg:"Incorrect table definition; there can be only one auto column and it must be defined as a key",
-      why:"AUTO_INCREMENT needs CourseID to be a key, and PRIMARY KEY is off."};
+      why:"AUTO_INCREMENT needs AdId to be a key, and the PRIMARY KEY line is off."};
     return null;
   }
   function paintSwitches(){
     var b=document.querySelectorAll(".sw");
     for(var i=0;i<b.length;i++){
       var k=b[i].getAttribute("data-k");
-      if(k==="type"){ b[i].textContent=S.type?"INT":"VARCHAR(10)"; b[i].classList.toggle("alt",!S.type); }
+      if(k==="type"){ b[i].textContent=S.type?"int":"varchar(10)"; b[i].classList.toggle("alt",!S.type); }
       else b[i].classList.toggle("off",!S[k]);
       b[i].setAttribute("aria-pressed",k==="type"?String(S.type):String(S[k]));
     }
@@ -234,14 +235,14 @@
       if(r.dupe) tr.classList.add("dupe");
       var idc=cell(r.id,"idc");
       if(r.auto){ idc.className="idc auto"; idc.innerHTML=""; idc.appendChild(document.createTextNode(String(r.id))); idc.appendChild(el("small","","auto")); }
-      tr.appendChild(idc); tr.appendChild(cell(r.name)); tr.appendChild(cell(null)); tr.appendChild(cell(r.credits));
+      tr.appendChild(idc); tr.appendChild(cell(r.name)); tr.appendChild(cell(r.code)); tr.appendChild(cell(r.pct));
       rowsEl.appendChild(tr);
     });
     if(refused){
       var x=el("tr","no");
       x.appendChild(cell(refused.id,refused.bad==="id"?"why":""));
       x.appendChild(cell(refused.name,refused.bad==="name"?"why":""));
-      x.appendChild(cell(null)); x.appendChild(cell(refused.credits));
+      x.appendChild(cell(refused.code)); x.appendChild(cell(refused.pct));
       rowsEl.appendChild(x);
     }
   }
@@ -250,41 +251,36 @@
     if(createErr) return;
     var T=TRIES[i], id=T.id, auto=false;
     refused=null;
-    /* NOT NULL on CourseName */
+    function no(bad,html,err){ refused={id:id,name:T.name,code:T.code,pct:T.pct,bad:bad}; paint(-1); say(html,"w",T.sql,err); }
+    /* NOT NULL on Title */
     if(T.name===null&&S.nn){
-      refused={id:id,name:null,credits:T.credits,bad:"name"}; paint(-1);
-      say("<b class=\"w\">Refused.</b> CourseName is NOT NULL, so a course with no name is turned away.","w",T.sql,
-        "Error Code: 1048. Column 'CourseName' cannot be null");
+      no("name","<b class=\"w\">Refused.</b> Title is NOT NULL, so an advertisement with no title is turned away.","Error Code: 1048. Column 'Title' cannot be null");
       return;
     }
-    /* no CourseID given */
+    /* no AdId given: AdId is NOT NULL, so something has to fill it in */
     if(id===null){
       if(S.ai){ id=next; auto=true; }
-      else if(S.pk){
-        refused={id:null,name:T.name,credits:T.credits,bad:"id"}; paint(-1);
-        say("<b class=\"w\">Refused.</b> A PRIMARY KEY can never be empty, and with AUTO_INCREMENT off nobody fills CourseID in.","w",T.sql,
-          "Error Code: 1364. Field 'CourseID' doesn't have a default value");
+      else {
+        no("id","<b class=\"w\">Refused.</b> AdId is NOT NULL, and with AUTO_INCREMENT off nobody fills it in.","Error Code: 1364. Field 'AdId' doesn't have a default value");
         return;
       }
     }
     /* PRIMARY KEY: no repeated id */
-    var taken=id!==null&&rows.some(function(r){return r.id===id;});
+    var taken=rows.some(function(r){return r.id===id;});
     if(taken&&S.pk){
-      refused={id:id,name:T.name,credits:T.credits,bad:"id"}; paint(-1);
-      say("<b class=\"w\">Refused.</b> CourseID "+id+" is already taken, and PRIMARY KEY allows each id once.","w",T.sql,
-        "Error Code: 1062. Duplicate entry '"+id+"' for key 'Courses.PRIMARY'");
+      no("id","<b class=\"w\">Refused.</b> AdId "+id+" is already taken, and the PRIMARY KEY allows each id once.","Error Code: 1062. Duplicate entry '"+id+"' for key 'advertisements.PRIMARY'");
       return;
     }
-    if(S.ai&&id!==null&&id>=next) next=id+1;
-    rows.push({id:id,name:T.name,credits:T.credits,auto:auto,dupe:taken});
+    if(S.ai&&id>=next) next=id+1;
+    rows.push({id:id,name:T.name,code:T.code,pct:T.pct,auto:auto,dupe:taken});
     if(taken) rows.forEach(function(r){ if(r.id===id) r.dupe=true; });
     paint(rows.length-1);
     var msg;
-    if(auto) msg="<b class=\"g\">Accepted.</b> No CourseID was given, so AUTO_INCREMENT filled in <b class=\"y\">"+id+"</b>.";
-    else if(taken) msg="<b class=\"g\">Accepted.</b> Two rows now have CourseID "+id+": with PRIMARY KEY off, nothing stops a repeat.";
-    else if(id===null) msg="<b class=\"g\">Accepted</b>, with CourseID empty: nothing fills it in and nothing requires it.";
-    else msg="<b class=\"g\">Accepted</b> with CourseID "+id+", the id the insert gave"+(S.ai?". The next automatic id will be "+next+".":".");
-    if(T.name===null) msg+=" With NOT NULL off, the course has no name.";
+    if(auto) msg="<b class=\"g\">Accepted.</b> No AdId was given, so AUTO_INCREMENT filled in <b class=\"y\">"+id+"</b>.";
+    else if(taken) msg="<b class=\"g\">Accepted.</b> Two rows now have AdId "+id+": with the PRIMARY KEY line off, nothing stops a repeat.";
+    else msg="<b class=\"g\">Accepted</b> with AdId "+id+", the id the insert gave"+(S.ai?". The next automatic id will be "+next+".":".");
+    if(T.name===null) msg+=" With NOT NULL off, the advertisement has no title.";
+    if(T.code===null) msg+=" MagicCode was not given and has no NOT NULL, so it is NULL.";
     say(msg,"g",T.sql,"1 row(s) affected");
   }
 
@@ -297,7 +293,7 @@
   function start(){
     S={type:true,ai:true,pk:true,nn:true};
     paintSwitches(); fresh();
-    say("Courses has four columns, each with a type, and three rules switched on. Try an insert, or click a rule to switch it off.","",declared());
+    say("advertisements has four columns, each with a type, and its rules switched on. Try an insert, or click a highlighted part to switch it.","",declared());
   }
 
   $("#board").addEventListener("click",function(e){
