@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BETWEEN: A Range | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --vio:#a99cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* three tables, the wires run underneath them */
+  .pic{position:relative}
+  #wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+  #wires path{fill:none;stroke-width:2.5;stroke-linecap:round}
+  .three{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:64px;align-items:start}
+  @media (max-width:760px){.three{grid-template-columns:1fr;gap:14px} #wires{display:none}}
+  .tbox{padding:14px;border-radius:18px;border:1px solid var(--line);background:#0a1020;min-width:0}
+  .tname{font-family:var(--mono);font-size:.84rem;color:#bcd0ff;margin:0 0 10px}
+  .tname b{font-weight:500;color:var(--ink)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:.9rem}
+  th,td{padding:9px 9px;border-bottom:1px solid var(--line);text-align:left;transition:background .25s,color .25s,opacity .25s}
+  th{font-size:.7rem;font-weight:500;color:#bcd0ff;border-bottom:1px solid rgba(255,255,255,.18);overflow-wrap:anywhere;vertical-align:bottom}
+  td{color:#c9d4ea}
+  td.n{font-variant-numeric:tabular-nums;color:#f78c6c}
+  td.s{color:#c3e88d}
+  td.wr{overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer;transition:opacity .25s}
+  tbody tr:hover td{background:rgba(110,160,255,.08)}
+  tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .bd{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.56rem;letter-spacing:.1em;vertical-align:1px;white-space:nowrap}
+  .bd.pk{border:1px solid rgba(255,200,98,.55);color:var(--gold)}
+  .bd.fk{border:1px solid rgba(110,160,255,.6);color:var(--accent)}
+
+  /* what is lit: gold follows a StudentID, violet follows a CourseID */
+  tr.ls td{background:rgba(255,200,98,.12)}
+  tr.lv td{background:rgba(169,156,255,.14)}
+  tr.lb td{background:rgba(255,255,255,.07)}
+  td.ks{color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  td.kv{color:var(--vio);font-weight:500;box-shadow:inset 0 0 0 2px rgba(169,156,255,.75);border-radius:6px}
+  tr.chk{outline:1px solid var(--accent);outline-offset:-1px}
+  tr.miss{opacity:.35}
+
+  /* the statement that makes the links */
+  .sql{margin-top:20px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020}
+  .sql .ln{font-family:var(--mono);font-size:clamp(.78rem,1.6vw,1.02rem);color:#c9d4ea;padding:5px 8px;border-radius:8px;
+    border-left:3px solid transparent;overflow-wrap:anywhere;transition:background .25s,border-color .25s,color .25s}
+  .sql .kw{color:#c792ea}
+  .sql .ln.ons{background:rgba(255,200,98,.1);border-left-color:var(--gold);color:#fff}
+  .sql .ln.onv{background:rgba(169,156,255,.12);border-left-color:var(--vio);color:#fff}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .caption b.v{color:var(--vio)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .stmt,.caption .t .line,code{font-variant-ligatures:none}
+  .stmt{font-family:var(--mono);font-size:clamp(1rem,2.1vw,1.3rem);line-height:1.7;color:var(--ink);overflow-wrap:anywhere;
+    padding:14px 18px;border-radius:14px;border:1px solid rgba(110,160,255,.35);background:#0a1020;margin:0 0 16px}
+  .stmt .kw{color:var(--accent);font-weight:500}
+  .stmt .v{color:var(--gold);font-weight:500}
+  .stmt .off{color:rgba(132,150,182,.45);text-decoration:line-through}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+  .pick .hd{margin:0 6px 0 0;min-width:44px}
+  .chip{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(255,200,98,.14);border-color:var(--gold);color:var(--gold)}
+  .tbox tbody tr{cursor:default}
+  .tbox tbody tr:hover td{background:transparent}
+  .tbox{margin-top:14px}
+  td.track{width:55%;padding:9px 14px}
+  .tr{position:relative;height:18px;border-radius:9px;background:rgba(255,255,255,.04)}
+  .band{position:absolute;top:0;bottom:0;background:rgba(255,200,98,.16);border-left:2px solid var(--gold);border-right:2px solid var(--gold);transition:left .3s,width .3s}
+  .dot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#5b6b8c;transition:background .25s,box-shadow .25s}
+  tr.in td{color:#fff} tr.in .dot{background:var(--good)}
+  tr.end .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(255,200,98,.3)}
+  tr.out td{opacity:.4}
+  .note{font-family:var(--mono);font-size:.7rem;color:var(--gold);margin-left:8px;white-space:nowrap}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#08-between">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 2-1</p>
+  <h1>BETWEEN: A Range</h1>
+  <p class="lede"><b>Pick where the range starts and where it ends, and see which films fall inside.</b></p>
+
+  <div class="stage">
+    <div class="stmt" id="stmt"></div>
+    <div class="pick" id="pLo"><span class="hd">from</span></div>
+    <div class="pick" id="pHi"><span class="hd">to</span></div>
+    <div class="tbox">
+      <p class="tname">8 of the 1000 rows of <b>film</b>, each length drawn as a dot on a line from 0 to 180 minutes</p>
+      <table aria-label="Eight films and their length"><thead><tr><th>title</th><th>length</th><th>0 to 180</th></tr></thead><tbody id="body"></tbody></table>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>BETWEEN low AND high keeps the values from low to high, and both ends are included.</b> It is a shorter way to write two comparisons joined by AND. The smaller value always comes first.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ status.appendChild(el("span","line",line)); }
+  }
+  /* the first eight rows of sakila film, as MySQL returns them */
+  var FILMS=[
+    {id:1,title:"ACADEMY DINOSAUR",length:86,rate:"0.99",rating:"PG"},
+    {id:2,title:"ACE GOLDFINGER",length:48,rate:"4.99",rating:"G"},
+    {id:3,title:"ADAPTATION HOLES",length:50,rate:"2.99",rating:"NC-17"},
+    {id:4,title:"AFFAIR PREJUDICE",length:117,rate:"2.99",rating:"G"},
+    {id:5,title:"AFRICAN EGG",length:130,rate:"2.99",rating:"G"},
+    {id:6,title:"AGENT TRUMAN",length:169,rate:"2.99",rating:"PG"},
+    {id:7,title:"AIRPLANE SIERRA",length:62,rate:"4.99",rating:"PG-13"},
+    {id:8,title:"AIRPORT POLLOCK",length:54,rate:"4.99",rating:"R"}
+  ];
+
+  var VALS=[48,50,62,86,117,130,169], MAX=180, lo=50, hi=117, rows=[];
+  function chips(box,get,set){
+    VALS.forEach(function(v){ var b=el("button","chip",String(v)); b.type="button"; b.addEventListener("click",function(){ set(v); render(); }); box.appendChild(b); });
+    return function(){ var bs=box.querySelectorAll(".chip"); for(var i=0;i<bs.length;i++) bs[i].className="chip"+(VALS[i]===get()?" on":""); };
+  }
+  var paintLo=chips($("#pLo"),function(){return lo;},function(v){lo=v;});
+  var paintHi=chips($("#pHi"),function(){return hi;},function(v){hi=v;});
+  FILMS.forEach(function(f){
+    var tr=el("tr"); tr.appendChild(el("td","s",f.title));
+    var n=el("td","n",String(f.length)); tr.appendChild(n);
+    var td=el("td","track"), t=el("div","tr"), band=el("div","band"), dot=el("div","dot");
+    dot.style.left=(f.length/MAX*100)+"%"; t.appendChild(band); t.appendChild(dot); td.appendChild(t); tr.appendChild(td);
+    $("#body").appendChild(tr); rows.push({f:f,tr:tr,band:band,n:n});
+  });
+  function render(){
+    paintLo(); paintHi();
+    var s=$("#stmt"); s.innerHTML="";
+    [["kw","SELECT"],["", " title, length "],["kw","FROM"],[""," film "],["kw","WHERE"],[""," length "],["kw","BETWEEN"],[""," "],["v",String(lo)],[""," "],["kw","AND"],[""," "],["v",String(hi)],["",";"]]
+      .forEach(function(p){ s.appendChild(p[0]?el("span",p[0],p[1]):document.createTextNode(p[1])); });
+    var kept=[], ends=[];
+    rows.forEach(function(r){
+      var L=r.f.length, inside=L>=lo&&L<=hi, atEnd=inside&&(L===lo||L===hi);
+      r.tr.className=inside?(atEnd?"in end":"in"):"out";
+      r.band.style.left=(Math.min(lo,hi)/MAX*100)+"%"; r.band.style.width=(Math.max(0,hi-lo)/MAX*100)+"%";
+      r.band.style.display=lo<=hi?"":"none";
+      var old=r.n.querySelector(".note"); if(old) r.n.removeChild(old);
+      if(atEnd){ r.n.appendChild(el("span","note","the end counts")); ends.push(r.f.title+" ("+L+")"); }
+      if(inside) kept.push(r.f);
+    });
+    var same="same as: length >= "+lo+" AND length <= "+hi;
+    if(lo>hi) say("BETWEEN "+lo+" AND "+hi+" finds <b class=\"w\">nothing</b>: no length is at least "+lo+" and at most "+hi+". The smaller value has to come first.","w",same);
+    else say("Of these 8 films, <b class=\"g\">"+kept.length+"</b> "+(kept.length===1?"has":"have")+" a length from "+lo+" to "+hi+"."+(ends.length?" Both ends count: "+ends.join(" and ")+" "+(ends.length===1?"is":"are")+" in.":""),"g",same);
+  }
+  $("#bReset").addEventListener("click",function(){ lo=50; hi=117; render(); });
+  render();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"08-between"});</script>
+</body>
+</html>
