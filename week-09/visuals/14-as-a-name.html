@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS: Naming a Column | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --vio:#a99cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* three tables, the wires run underneath them */
+  .pic{position:relative}
+  #wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+  #wires path{fill:none;stroke-width:2.5;stroke-linecap:round}
+  .three{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:64px;align-items:start}
+  @media (max-width:760px){.three{grid-template-columns:1fr;gap:14px} #wires{display:none}}
+  .tbox{padding:14px;border-radius:18px;border:1px solid var(--line);background:#0a1020;min-width:0}
+  .tname{font-family:var(--mono);font-size:.84rem;color:#bcd0ff;margin:0 0 10px}
+  .tname b{font-weight:500;color:var(--ink)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:.9rem}
+  th,td{padding:9px 9px;border-bottom:1px solid var(--line);text-align:left;transition:background .25s,color .25s,opacity .25s}
+  th{font-size:.7rem;font-weight:500;color:#bcd0ff;border-bottom:1px solid rgba(255,255,255,.18);overflow-wrap:anywhere;vertical-align:bottom}
+  td{color:#c9d4ea}
+  td.n{font-variant-numeric:tabular-nums;color:#f78c6c}
+  td.s{color:#c3e88d}
+  td.wr{overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer;transition:opacity .25s}
+  tbody tr:hover td{background:rgba(110,160,255,.08)}
+  tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .bd{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.56rem;letter-spacing:.1em;vertical-align:1px;white-space:nowrap}
+  .bd.pk{border:1px solid rgba(255,200,98,.55);color:var(--gold)}
+  .bd.fk{border:1px solid rgba(110,160,255,.6);color:var(--accent)}
+
+  /* what is lit: gold follows a StudentID, violet follows a CourseID */
+  tr.ls td{background:rgba(255,200,98,.12)}
+  tr.lv td{background:rgba(169,156,255,.14)}
+  tr.lb td{background:rgba(255,255,255,.07)}
+  td.ks{color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  td.kv{color:var(--vio);font-weight:500;box-shadow:inset 0 0 0 2px rgba(169,156,255,.75);border-radius:6px}
+  tr.chk{outline:1px solid var(--accent);outline-offset:-1px}
+  tr.miss{opacity:.35}
+
+  /* the statement that makes the links */
+  .sql{margin-top:20px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020}
+  .sql .ln{font-family:var(--mono);font-size:clamp(.78rem,1.6vw,1.02rem);color:#c9d4ea;padding:5px 8px;border-radius:8px;
+    border-left:3px solid transparent;overflow-wrap:anywhere;transition:background .25s,border-color .25s,color .25s}
+  .sql .kw{color:#c792ea}
+  .sql .ln.ons{background:rgba(255,200,98,.1);border-left-color:var(--gold);color:#fff}
+  .sql .ln.onv{background:rgba(169,156,255,.12);border-left-color:var(--vio);color:#fff}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .caption b.v{color:var(--vio)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .stmt,.caption .t .line,code{font-variant-ligatures:none}
+  .stmt{font-family:var(--mono);font-size:clamp(1rem,2.1vw,1.3rem);line-height:1.7;color:var(--ink);overflow-wrap:anywhere;
+    padding:14px 18px;border-radius:14px;border:1px solid rgba(110,160,255,.35);background:#0a1020;margin:0 0 16px}
+  .stmt .kw{color:var(--accent);font-weight:500}
+  .stmt .v{color:var(--gold);font-weight:500}
+  .stmt .off{color:rgba(132,150,182,.45);text-decoration:line-through}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+  .pick .hd{margin:0 6px 0 0;min-width:44px}
+  .chip{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(255,200,98,.14);border-color:var(--gold);color:var(--gold)}
+  .tbox tbody tr{cursor:default}
+  .tbox tbody tr:hover td{background:transparent}
+  .stmt .ln{display:block}
+  .stmt .al{color:var(--gold);font-weight:500}
+  .name{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px}
+  .name .hd{margin:0}
+  .name input{font-family:var(--mono);font-size:1rem;color:var(--gold);background:#0a1020;border:1px solid rgba(255,200,98,.5);border-radius:10px;padding:8px 12px;width:210px}
+  .name input::placeholder{color:rgba(132,150,182,.6)}
+  .tbox{margin-top:14px;max-width:520px}
+  th.hot{color:var(--gold);box-shadow:inset 0 -2px 0 var(--gold);transition:color .3s}
+  th.raw{color:#bcd0ff}
+  tbody tr{transition:transform .5s ease}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#14-as-a-name">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 3-2</p>
+  <h1>AS: Naming a Column</h1>
+  <p class="lede"><b>A computed column has no name of its own. Give the count a name and watch the header change.</b></p>
+
+  <div class="stage">
+    <div class="stmt" id="stmt"></div>
+    <div class="name"><span class="hd">name the count column</span><input id="alias" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="type a name" aria-label="A name for the count column">
+      <button class="chip" type="button" data-a="films">films</button><button class="chip" type="button" data-a="how_many">how_many</button></div>
+    <div class="pick"><span class="hd">sort</span><button class="chip" id="bSort" type="button">ORDER BY the count</button></div>
+    <div class="tbox">
+      <p class="tname">the <b>result</b> &middot; one row per rating, from all 1000 films</p>
+      <table aria-label="The result"><thead><tr><th>rating</th><th id="hCount"></th></tr></thead><tbody id="body"></tbody></table>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>AS gives a column of the result a name of your choice.</b> The name becomes the column header, and you can use it in ORDER BY instead of repeating the expression. It only names the column in this result; nothing in the table changes.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ status.appendChild(el("span","line",line)); }
+  }
+
+  /* SELECT rating, COUNT(*) FROM film GROUP BY rating; on sakila, in the order MySQL returns the groups */
+  var ROWS=[["PG",194],["G",178],["NC-17",210],["PG-13",223],["R",195]];
+  var input=$("#alias"), sort=false, trs={};
+  ROWS.forEach(function(r){ var tr=el("tr"); tr.appendChild(el("td","s",r[0])); tr.appendChild(el("td","n",String(r[1]))); $("#body").appendChild(tr); trs[r[0]]=tr; });
+  function valid(a){ return /^[A-Za-z_][A-Za-z0-9_]*$/.test(a); }
+  function render(){
+    var raw=input.value.trim(), ok=valid(raw), a=ok?raw:"";
+    var s=$("#stmt"); s.innerHTML="";
+    function ln(parts){ var l=el("span","ln"); parts.forEach(function(p){ l.appendChild(p[0]?el("span",p[0],p[1]):document.createTextNode(p[1])); }); s.appendChild(l); }
+    ln([["kw","SELECT"],[""," rating, COUNT(*)"]].concat(a?[[""," "],["kw","AS"],[""," "],["al",a]]:[]));
+    ln([["kw","FROM"],[""," film"]]);
+    ln([["kw","GROUP BY"],[""," rating"+(sort?"":";")]]);
+    if(sort) ln([["kw","ORDER BY"],[""," "],[a?"al":"",a||"COUNT(*)"],["",";"]]);
+    var h=$("#hCount"); h.textContent=a||"COUNT(*)"; h.className=a?"hot":"raw";
+    $("#bSort").className="chip"+(sort?" on":"");
+    var cs=document.querySelectorAll(".name .chip"); for(var i=0;i<cs.length;i++) cs[i].className="chip"+(cs[i].getAttribute("data-a")===a?" on":"");
+    /* order of the rows */
+    var order=ROWS.slice(); if(sort) order.sort(function(x,y){return x[1]-y[1];});
+    var before={}; ROWS.forEach(function(r){ before[r[0]]=trs[r[0]].getBoundingClientRect().top; });
+    order.forEach(function(r){ $("#body").appendChild(trs[r[0]]); });
+    if(!reduce) ROWS.forEach(function(r){ var tr=trs[r[0]], d=before[r[0]]-tr.getBoundingClientRect().top; if(d) tr.animate([{transform:"translateY("+d+"px)"},{transform:"none"}],{duration:500,easing:"ease-out"}); });
+    if(raw&&!ok) say("<b class=\"w\">"+raw.replace(/[<>&]/g,"")+"</b> cannot be a name here: use letters, digits and the underscore, and do not start with a digit.","w");
+    else if(!a&&!sort) say("The second column has no name of its own, so its header is the whole expression: <b class=\"a\">COUNT(*)</b>. Type a name for it, or pick one.","");
+    else if(!a&&sort) say("It works, but the expression is written twice: once in SELECT and once in ORDER BY. Give the column a name and use the name instead.","y");
+    else if(a&&!sort) say("<b class=\"y\">AS "+a+"</b> names the column. The header of the result is now <b class=\"y\">"+a+"</b>. The numbers are the same, and the film table is not changed.","g");
+    else say("The name works in ORDER BY too: the groups are now sorted by <b class=\"y\">"+a+"</b>, smallest first.","g");
+  }
+  input.addEventListener("input",render);
+  document.querySelector(".name").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; input.value=b.getAttribute("data-a"); render(); });
+  $("#bSort").addEventListener("click",function(){ sort=!sort; render(); });
+  $("#bReset").addEventListener("click",function(){ input.value=""; sort=false; render(); });
+  render();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"14-as-a-name"});</script>
+</body>
+</html>
