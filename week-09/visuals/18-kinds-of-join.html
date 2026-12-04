@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Kinds of Join | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --vio:#a99cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- the stage IS the picture ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* three tables, the wires run underneath them */
+  .pic{position:relative}
+  #wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+  #wires path{fill:none;stroke-width:2.5;stroke-linecap:round}
+  .three{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.15fr);gap:64px;align-items:start}
+  @media (max-width:760px){.three{grid-template-columns:1fr;gap:14px} #wires{display:none}}
+  .tbox{padding:14px;border-radius:18px;border:1px solid var(--line);background:#0a1020;min-width:0}
+  .tname{font-family:var(--mono);font-size:.84rem;color:#bcd0ff;margin:0 0 10px}
+  .tname b{font-weight:500;color:var(--ink)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:.9rem}
+  th,td{padding:9px 9px;border-bottom:1px solid var(--line);text-align:left;transition:background .25s,color .25s,opacity .25s}
+  th{font-size:.7rem;font-weight:500;color:#bcd0ff;border-bottom:1px solid rgba(255,255,255,.18);overflow-wrap:anywhere;vertical-align:bottom}
+  td{color:#c9d4ea}
+  td.n{font-variant-numeric:tabular-nums;color:#f78c6c}
+  td.s{color:#c3e88d}
+  td.wr{overflow-wrap:anywhere}
+  tr:last-child td{border-bottom:0}
+  tbody tr{cursor:pointer;transition:opacity .25s}
+  tbody tr:hover td{background:rgba(110,160,255,.08)}
+  tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .bd{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:.56rem;letter-spacing:.1em;vertical-align:1px;white-space:nowrap}
+  .bd.pk{border:1px solid rgba(255,200,98,.55);color:var(--gold)}
+  .bd.fk{border:1px solid rgba(110,160,255,.6);color:var(--accent)}
+
+  /* what is lit: gold follows a StudentID, violet follows a CourseID */
+  tr.ls td{background:rgba(255,200,98,.12)}
+  tr.lv td{background:rgba(169,156,255,.14)}
+  tr.lb td{background:rgba(255,255,255,.07)}
+  td.ks{color:var(--gold);font-weight:500;box-shadow:inset 0 0 0 2px rgba(255,200,98,.7);border-radius:6px}
+  td.kv{color:var(--vio);font-weight:500;box-shadow:inset 0 0 0 2px rgba(169,156,255,.75);border-radius:6px}
+  tr.chk{outline:1px solid var(--accent);outline-offset:-1px}
+  tr.miss{opacity:.35}
+
+  /* the statement that makes the links */
+  .sql{margin-top:20px;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#0a1020}
+  .sql .ln{font-family:var(--mono);font-size:clamp(.78rem,1.6vw,1.02rem);color:#c9d4ea;padding:5px 8px;border-radius:8px;
+    border-left:3px solid transparent;overflow-wrap:anywhere;transition:background .25s,border-color .25s,color .25s}
+  .sql .kw{color:#c792ea}
+  .sql .ln.ons{background:rgba(255,200,98,.1);border-left-color:var(--gold);color:#fff}
+  .sql .ln.onv{background:rgba(169,156,255,.12);border-left-color:var(--vio);color:#fff}
+
+  /* the one sentence */
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .caption b.v{color:var(--vio)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .stmt,.caption .t .line,code{font-variant-ligatures:none}
+  .stmt{font-family:var(--mono);font-size:clamp(1rem,2.1vw,1.3rem);line-height:1.7;color:var(--ink);overflow-wrap:anywhere;
+    padding:14px 18px;border-radius:14px;border:1px solid rgba(110,160,255,.35);background:#0a1020;margin:0 0 16px}
+  .stmt .kw{color:var(--accent);font-weight:500}
+  .stmt .v{color:var(--gold);font-weight:500}
+  .stmt .off{color:rgba(132,150,182,.45);text-decoration:line-through}
+  .pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+  .pick .hd{margin:0 6px 0 0;min-width:44px}
+  .chip{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(255,200,98,.14);border-color:var(--gold);color:var(--gold)}
+  .tbox tbody tr{cursor:default}
+  .tbox tbody tr:hover td{background:transparent}
+  .jgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:6px}
+  @media (max-width:820px){.jgrid{grid-template-columns:1fr}}
+  .venn{border:1px solid var(--line);border-radius:18px;background:#0a1020;padding:10px}
+  .venn svg{display:block;width:100%;height:auto}
+  .venn circle.ring{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1.5}
+  .venn .fill{fill:rgba(255,200,98,.2);opacity:0;transition:opacity .35s}
+  .venn .fill.on{opacity:1}
+  .venn text{font-family:'JetBrains Mono',monospace;font-size:13px;fill:#8496b6;transition:fill .3s}
+  .venn text.lab{font-size:11px;letter-spacing:.12em;fill:#bcd0ff;text-transform:uppercase}
+  .venn text.on{fill:#fff}
+  .venn text.sub{font-size:11px;fill:#8496b6;letter-spacing:0;text-transform:none}
+  .tbox{margin-top:0}
+  td.nul{color:var(--muted);font-style:italic}
+  #res tr td{animation:land .35s ease-out}
+  @keyframes land{from{background:rgba(70,217,138,.3)}to{background:transparent}}
+  td.none{color:var(--muted);font-family:var(--body);font-size:.84rem}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#18-kinds-of-join">&#8592; Week 9 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Workbook 7a &middot; Section 4-1</p>
+  <h1>The Kinds of Join</h1>
+  <p class="lede"><b>Two tables, one result. Pick a join and see which rows it keeps.</b></p>
+
+  <div class="stage">
+    <div class="stmt" id="stmt"></div>
+    <div class="pick" id="kinds"><span class="hd">the join</span>
+      <button class="chip" type="button" data-j="inner">INNER JOIN</button>
+      <button class="chip" type="button" data-j="left">LEFT JOIN</button>
+      <button class="chip" type="button" data-j="right">RIGHT JOIN</button></div>
+    <div class="jgrid">
+      <div class="venn">
+        <svg viewBox="0 0 600 376" role="img" aria-label="Two overlapping circles: orders on the left, customers on the right, matched pairs in the overlap">
+          <defs><clipPath id="clipL"><circle cx="220" cy="190" r="160"/></clipPath></defs>
+          <g transform="translate(0,14)">
+          <circle class="fill" id="fL" cx="220" cy="190" r="160"/>
+          <circle class="fill" id="fR" cx="380" cy="190" r="160"/>
+          <circle class="fill" id="fM" cx="380" cy="190" r="160" clip-path="url(#clipL)"/>
+          <circle class="ring" cx="220" cy="190" r="160"/><circle class="ring" cx="380" cy="190" r="160"/>
+          </g>
+          <text class="lab" x="130" y="20" text-anchor="middle">order</text><text class="lab sub" x="130" y="34" text-anchor="middle">left table, named first</text>
+          <text class="lab" x="470" y="20" text-anchor="middle">customer</text><text class="lab sub" x="470" y="34" text-anchor="middle">right table, named second</text>
+          <g transform="translate(0,14)">
+          <g id="gL"><text x="130" y="178" text-anchor="middle">order 3</text><text x="130" y="206" text-anchor="middle">order 5</text><text class="sub" x="130" y="232" text-anchor="middle">no customer</text></g>
+          <g id="gM"><text x="300" y="150" text-anchor="middle">1 + Elisha Aslan</text><text x="300" y="176" text-anchor="middle">2 + Ian Auston</text><text x="300" y="202" text-anchor="middle">4 + Siddalee Grace</text><text x="300" y="228" text-anchor="middle">6 + Siddalee Grace</text><text class="sub" x="300" y="254" text-anchor="middle">order + its customer</text></g>
+          <g id="gR"><text x="470" y="192" text-anchor="middle">Ezra Aiden</text><text class="sub" x="470" y="218" text-anchor="middle">no order</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="tbox">
+        <p class="tname">the <b>result</b> <span id="resN"></span></p>
+        <table aria-label="The result of the join"><thead><tr><th>order.id</th><th>name</th></tr></thead><tbody id="res"></tbody></table>
+      </div>
+    </div>
+    <div class="caption" id="caption">
+      <div class="t" id="status"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A join puts rows of two tables side by side in one result.</b> The kind of join decides what happens to the rows that have no partner: INNER JOIN leaves them out, LEFT JOIN keeps every row of the table named first, and RIGHT JOIN keeps every row of the table named second. The missing side is filled with NULL.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var status=$("#status"),caption=$("#caption");
+  function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
+  function wait(ms){return new Promise(function(r){setTimeout(r,reduce?0:ms);});}
+  function say(html,tone,line){
+    caption.className="caption"+(tone?" "+tone:"");
+    status.innerHTML=html;
+    if(line){ status.appendChild(el("span","line",line)); }
+  }
+
+  /* the customer and order tables of the workbook's join example: orders 3 and 5 have no customer, Ezra Aiden has no order */
+  var PAIRS=[[1,"Elisha Aslan"],[2,"Ian Auston"],[4,"Siddalee Grace"],[6,"Siddalee Grace"]], LEFT=[3,5], RIGHT=["Ezra Aiden"];
+  var KIND={
+    inner:{kw:"INNER JOIN", rows:function(){ return PAIRS.slice(); },
+      say:"<b class=\"y\">INNER JOIN</b> keeps only the overlap: the orders that found a customer. Orders 3 and 5 and Ezra Aiden are left out. <b class=\"g\">4 rows</b>."},
+    left:{kw:"LEFT JOIN", rows:function(){ return PAIRS.concat(LEFT.map(function(o){return [o,null];})).sort(function(a,b){return a[0]-b[0];}); },
+      say:"<b class=\"y\">LEFT JOIN</b> keeps the whole left circle: every order. Orders 3 and 5 come in with NULL where the customer would be. <b class=\"g\">6 rows</b>."},
+    right:{kw:"RIGHT JOIN", rows:function(){ return PAIRS.concat(RIGHT.map(function(c){return [null,c];})); },
+      say:"<b class=\"y\">RIGHT JOIN</b> keeps the whole right circle: every customer. Ezra Aiden comes in with NULL where the order would be. <b class=\"g\">5 rows</b>."}
+  };
+  var cur=null;
+  function lit(g,on){ var ts=g.querySelectorAll("text"); for(var i=0;i<ts.length;i++) ts[i].classList.toggle("on",on&&!ts[i].classList.contains("sub")); }
+  function render(){
+    var k=cur?KIND[cur]:null, s=$("#stmt"); s.innerHTML="";
+    [["kw","FROM"],[""," `order` "],[k?"v":"",k?k.kw:"___ JOIN"],[""," customer "],["kw","ON"],[""," `order`.customer_id = customer.id"]]
+      .forEach(function(p){ s.appendChild(p[0]?el("span",p[0],p[1]):document.createTextNode(p[1])); });
+    var cs=document.querySelectorAll("#kinds .chip"); for(var i=0;i<cs.length;i++) cs[i].className="chip"+(cs[i].getAttribute("data-j")===cur?" on":"");
+    $("#fM").classList.toggle("on",!!cur); $("#fL").classList.toggle("on",cur==="left"); $("#fR").classList.toggle("on",cur==="right");
+    lit($("#gM"),!!cur); lit($("#gL"),cur==="left"); lit($("#gR"),cur==="right");
+    var res=$("#res"); res.innerHTML="";
+    if(!k){
+      var tr=el("tr"), td=el("td","none","pick a join"); td.colSpan=2; tr.appendChild(td); res.appendChild(tr); $("#resN").textContent="";
+      say("Orders are in the left circle, customers in the right one. In the overlap, an order found its customer. Two orders have no customer, and one customer has no order. Pick a join and see which rows it keeps.","");
+      return;
+    }
+    var rows=k.rows();
+    rows.forEach(function(r){ var tr=el("tr"); tr.appendChild(el("td",r[0]===null?"nul":"n",r[0]===null?"NULL":String(r[0]))); tr.appendChild(el("td",r[1]===null?"nul":"s",r[1]===null?"NULL":r[1])); res.appendChild(tr); });
+    $("#resN").textContent="· "+rows.length+" rows";
+    say(k.say,"g");
+  }
+  $("#kinds").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; cur=b.getAttribute("data-j"); render(); });
+  $("#bReset").addEventListener("click",function(){ cur=null; render(); });
+  render();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"visuals",current:"18-kinds-of-join"});</script>
+</body>
+</html>

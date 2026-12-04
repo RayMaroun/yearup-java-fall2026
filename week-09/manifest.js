@@ -22,13 +22,14 @@ window.HUB_MANIFEST = {
     { file: "15-where-or-having.html", title: "WHERE or HAVING", group: "Workbook 7a · Section 3-2" },
     { file: "16-a-nested-query.html", title: "A Nested Query", group: "Workbook 7a · Section 3-3" },
     { file: "17-keys-between-tables.html", title: "Keys Between Tables", group: "Workbook 7a · Section 4-1" },
-    { file: "18-inner-join.html", title: "INNER JOIN", group: "Workbook 7a · Section 4-1" },
-    { file: "19-left-join.html", title: "LEFT JOIN", group: "Workbook 7a · Section 4-1" },
-    { file: "20-the-where-on-a-change.html", title: "The WHERE on a Change", group: "Workbook 7a · Section 5-1" },
-    { file: "21-create-table.html", title: "CREATE TABLE", group: "Workbook 7a · Section 5-2" },
-    { file: "22-the-jdbc-pipeline.html", title: "The JDBC Pipeline", group: "Workbook 7a · Section 6-1" },
-    { file: "23-injection-or-placeholder.html", title: "Injection or Placeholder", group: "Workbook 7a · Section 6-2" },
-    { file: "24-the-dao-and-jpa.html", title: "The DAO, and What JPA Will Do", group: "Workbook 7a · Sections 6-3 and 6-4" }
+    { file: "18-kinds-of-join.html", title: "The Kinds of Join", group: "Workbook 7a · Section 4-1" },
+    { file: "19-inner-join.html", title: "INNER JOIN", group: "Workbook 7a · Section 4-1" },
+    { file: "20-left-join.html", title: "LEFT JOIN", group: "Workbook 7a · Section 4-1" },
+    { file: "21-the-where-on-a-change.html", title: "The WHERE on a Change", group: "Workbook 7a · Section 5-1" },
+    { file: "22-create-table.html", title: "CREATE TABLE", group: "Workbook 7a · Section 5-2" },
+    { file: "23-the-jdbc-pipeline.html", title: "The JDBC Pipeline", group: "Workbook 7a · Section 6-1" },
+    { file: "24-injection-or-placeholder.html", title: "Injection or Placeholder", group: "Workbook 7a · Section 6-2" },
+    { file: "25-the-dao-and-jpa.html", title: "The DAO, and What JPA Will Do", group: "Workbook 7a · Sections 6-3 and 6-4" }
   ],
   reference: [
     { file: "cheat-sheet.html", title: "Week 9 Cheat Sheet", group: "Reference", desc: "The statements of the week on one page: SELECT with every clause, the aggregate functions, joins, INSERT, UPDATE, DELETE, CREATE TABLE, and the JDBC pattern." },
