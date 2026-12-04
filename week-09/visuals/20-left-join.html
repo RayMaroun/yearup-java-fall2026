@@ -65,16 +65,26 @@
   td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;transition:background .25s,color .25s,opacity .3s}
   tr:last-child td{border-bottom:0}
   tbody tr{transition:opacity .3s}
-  tr.walk td{background:rgba(255,200,98,.12)}
-  tr.walk td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-  tr.hit td{background:rgba(110,160,255,.14)}
-  td.key{color:var(--gold)}
-  tr.out{opacity:.32}
-  tr.out td{text-decoration:line-through;text-decoration-color:rgba(255,106,106,.7)}
+  /* three lasting colors: green = in the result with a partner, gold = in the result with no partner, red = left out */
+  tr.pair td{background:rgba(70,217,138,.1);color:#d8ffe9}
+  tr.pair td:first-child{box-shadow:inset 4px 0 0 var(--good)}
+  tr.alone td{background:rgba(255,200,98,.12);color:#ffe9bd}
+  tr.alone td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
+  tr.out td{background:rgba(255,106,106,.09);color:rgba(238,242,251,.42)}
+  tr.out td:first-child{box-shadow:inset 4px 0 0 var(--warn)}
+  /* blue = the rows being compared right now */
+  tr.walk td,tr.hit td{background:rgba(110,160,255,.2);color:#fff}
+  tr.walk td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+  td.key{color:#fff;font-weight:500}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 2px 14px;font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
   .nul{display:inline-block;padding:0 7px;border:1px dashed rgba(132,150,182,.6);border-radius:6px;color:var(--muted);font-style:italic;font-size:.78rem}
   td.key .nul{border-color:var(--gold);color:var(--gold)}
+  tr.alone .nul,tr.kept .nul{border-color:var(--gold);color:var(--gold)}
   .res tbody tr.in{animation:land .35s ease}
-  .res tr.kept td{background:rgba(255,200,98,.07)}
+  .res tr.kept td{background:rgba(255,200,98,.12);color:#ffe9bd}
+  .res tr.kept td:first-child{box-shadow:inset 4px 0 0 var(--gold)}
   @keyframes land{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
   .empty td{color:rgba(132,150,182,.7);font-style:italic}
 
@@ -125,6 +135,12 @@
       </div>
     </div>
 
+    <div class="legend" aria-label="What the colors mean">
+      <span><i style="background:var(--good)"></i>in the result, with its partner</span>
+      <span><i style="background:var(--gold)"></i>in the result, no partner: NULL on the other side</span>
+      <span><i style="background:var(--warn)"></i>left out</span>
+      <span><i style="background:var(--accent)"></i>being compared now</span>
+    </div>
     <div class="box res">
       <p class="hd"><b>result</b><span class="cnt" id="cnt"></span></p>
       <table><thead><tr><th>id</th><th>sold_date</th><th>name</th><th>email</th></tr></thead><tbody id="tR"></tbody></table>
@@ -188,7 +204,7 @@
   }
   function addRow(id,d,n,e,kept){
     var em=tR.querySelector(".empty"); if(em) em.remove();
-    var tr=el("tr","in"+(kept?" kept":""));
+    var tr=el("tr","in"+(kept?" kept":" pair"));
     tr.appendChild(cell(id)); tr.appendChild(cell(d)); tr.appendChild(cell(n)); tr.appendChild(cell(e));
     tR.appendChild(tr); rows++;
     cnt.textContent=rows+(rows===1?" row":" rows");
@@ -213,11 +229,11 @@
     if(c){
       c.tr.classList.add("hit"); c.tr.children[0].classList.add("key");
       say("Order <b class=\"y\">"+o.id+"</b> has customer_id "+o.c+" and finds <b class=\"a\">"+c.n+"</b>. The pair goes into the result.","g");
-      return wait(320).then(function(){ if(my!==run) return; addRow(o.id,o.d,c.n,c.e); });
+      return wait(320).then(function(){ if(my!==run) return; o.tr.classList.add("pair"); c.tr.classList.add("pair"); addRow(o.id,o.d,c.n,c.e); });
     }
     if(mode==="LEFT"){
       say("Order <b class=\"y\">"+o.id+"</b> has no customer_id and finds nobody. LEFT keeps it anyway: name and email are <b class=\"y\">NULL</b>.","y");
-      return wait(320).then(function(){ if(my!==run) return; addRow(o.id,o.d,null,null,true); });
+      return wait(320).then(function(){ if(my!==run) return; o.tr.classList.add("alone"); addRow(o.id,o.d,null,null,true); });
     }
     say("Order <b class=\"y\">"+o.id+"</b> has no customer_id and finds nobody. INNER <b class=\"w\">leaves it out</b>.","w");
     return wait(320).then(function(){ if(my!==run) return; o.tr.classList.add("out"); });
@@ -230,10 +246,10 @@
     if(os.length){
       os.forEach(function(o){ o.tr.classList.add("hit"); o.tr.children[2].classList.add("key"); });
       say("Customer <b class=\"y\">"+c.n+"</b> finds "+(os.length===1?"order <b class=\"a\">"+os[0].id+"</b>: one row.":"orders <b class=\"a\">"+os.map(function(o){return o.id;}).join(" and ")+"</b>: "+os.length+" rows."),"g");
-      return wait(320).then(function(){ if(my!==run) return; os.forEach(function(o){ addRow(o.id,o.d,c.n,c.e); }); });
+      return wait(320).then(function(){ if(my!==run) return; c.tr.classList.add("pair"); os.forEach(function(o){ o.tr.classList.add("pair"); addRow(o.id,o.d,c.n,c.e); }); });
     }
     say("Customer <b class=\"y\">"+c.n+"</b> has no order. RIGHT keeps this customer anyway: id and sold_date are <b class=\"y\">NULL</b>.","y");
-    return wait(320).then(function(){ if(my!==run) return; addRow(null,null,c.n,c.e,true); });
+    return wait(320).then(function(){ if(my!==run) return; c.tr.classList.add("alone"); addRow(null,null,c.n,c.e,true); });
   }
   function finish(){
     clearLight();
