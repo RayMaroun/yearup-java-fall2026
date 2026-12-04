@@ -130,7 +130,7 @@
         <div class="zone">
           <p class="hd">film &middot; the rows the WHERE keeps</p>
           <table class="t" id="film">
-            <thead><tr><th class="n">film_id</th><th>title</th><th class="n" id="lenHd">length</th></tr></thead>
+            <thead><tr><th class="n">film_id</th><th>title</th><th class="n" id="lenHd">length</th><th id="ratHd">rating</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
           <div class="acts">
@@ -162,7 +162,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>An aggregate function reads every row the query keeps and gives back one value.</b> COUNT counts the rows, SUM adds, AVG adds and then divides by the count, MIN and MAX keep the smallest and the largest. It is the loop you already write in Java, run for you by the database, and the result is a table with one row and one column.</p>
+    <p><b>An aggregate function reads every row the query keeps and gives back one value.</b> COUNT(*) counts the rows, COUNT(DISTINCT column) counts the different values in a column, SUM adds, AVG adds and then divides by the count, MIN and MAX keep the smallest and the largest. It is the loop you already write in Java, run for you by the database, and the result is a table with one row and one column.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -181,8 +181,8 @@
   function el(tag,cls,txt){ var d=document.createElement(tag); if(cls) d.className=cls; if(txt!==undefined) d.textContent=txt; return d; }
 
   /* the first eight rows of the sakila film table (checked on the database) */
-  var FILMS=[[1,"ACADEMY DINOSAUR",86],[2,"ACE GOLDFINGER",48],[3,"ADAPTATION HOLES",50],[4,"AFFAIR PREJUDICE",117],
-             [5,"AFRICAN EGG",130],[6,"AGENT TRUMAN",169],[7,"AIRPLANE SIERRA",62],[8,"AIRPORT POLLOCK",54]];
+  var FILMS=[[1,"ACADEMY DINOSAUR",86,"PG"],[2,"ACE GOLDFINGER",48,"G"],[3,"ADAPTATION HOLES",50,"NC-17"],[4,"AFFAIR PREJUDICE",117,"G"],
+             [5,"AFRICAN EGG",130,"G"],[6,"AGENT TRUMAN",169,"PG"],[7,"AIRPLANE SIERRA",62,"PG-13"],[8,"AIRPORT POLLOCK",54,"R"]];
 
   /* each function: what it holds so far, and what one more row does to it */
   var FNS=[
@@ -192,6 +192,14 @@
        return {txt:"Row "+(n+1)+" is one more row. Counted so far: <b class=\"y\">"+st.n+"</b>.",
                line:ones(st.n)+" = "+st.n}; },
      end:function(st){ return {ans:String(st.n),txt:"Eight rows went in, one number came out: <b class=\"g\">"+st.n+"</b>.",line:ones(st.n)+" = "+st.n}; }},
+    {id:"countd",sql:"COUNT(DISTINCT rating)",hd:"COUNT(DISTINCT rating) · different ratings so far",col:"rating",
+     intro:"<b class=\"y\">COUNT(DISTINCT rating)</b> counts how many different ratings there are. A rating it has already seen is not counted again.",
+     step:function(st,v,n){ st.seen=st.seen||[]; var isNew=st.seen.indexOf(v)<0; if(isNew) st.seen.push(v);
+       st.big=String(st.seen.length); st.sub=st.seen.join(", ");
+       return {txt:isNew?"<b class=\"y\">"+v+"</b> is a rating it has not seen yet. Different ratings so far: <b class=\"y\">"+st.seen.length+"</b>."
+                        :v+" was seen before, so the count stays <b class=\"y\">"+st.seen.length+"</b>.",
+               line:"different ratings: "+st.seen.join(", ")}; },
+     end:function(st){ var c=st.seen.length; return {ans:String(c),txt:"Eight rows went in, one number came out: <b class=\"g\">"+c+"</b> different ratings.",line:"different ratings: "+st.seen.join(", ")+" = "+c}; }},
     {id:"sum",sql:"SUM(length)",hd:"SUM(length) · total so far",col:true,
      intro:"<b class=\"y\">SUM(length)</b> adds up the length of every row it reads.",
      step:function(st,v,n){ var was=st.t; st.t+=v; st.big=String(st.t);
@@ -246,11 +254,11 @@
     var fb=$("#fns"); fb.innerHTML="";
     FNS.forEach(function(f){ var b=el("button","fn"+(f===fn?" on":""),f.sql); b.setAttribute("data-f",f.id); fb.appendChild(b); });
     statement($("#sql"));
-    $("#lenHd").className="n"+(fn.col?" col":"");
+    $("#lenHd").className="n"+(fn.col===true?" col":""); $("#ratHd").className=fn.col==="rating"?"col":"";
     rows.innerHTML="";
     FILMS.forEach(function(f){
       var tr=el("tr");
-      tr.appendChild(el("td","n",String(f[0]))); tr.appendChild(el("td","",f[1])); tr.appendChild(el("td","n"+(fn.col?" col":""),String(f[2])));
+      tr.appendChild(el("td","n",String(f[0]))); tr.appendChild(el("td","",f[1])); tr.appendChild(el("td","n"+(fn.col===true?" col":""),String(f[2]))); tr.appendChild(el("td",fn.col==="rating"?"col":"",f[3]));
       rows.appendChild(tr);
     });
     $("#fnHd").textContent=fn.hd;
@@ -275,11 +283,11 @@
   }
 
   function readOne(my){
-    var n=i, tr=rows.children[n], v=FILMS[n][2];
+    var n=i, tr=rows.children[n], v=fn.col==="rating"?FILMS[n][3]:FILMS[n][2];
     i=n+1;
     if(n>0) rows.children[n-1].classList.remove("cur");
     tr.classList.add("cur");
-    var from=fn.col?tr.children[2]:tr;
+    var from=fn.col==="rating"?tr.children[3]:fn.col?tr.children[2]:tr;
     return fly(from,big,fn.col?String(v):"row "+(n+1)).then(function(){
       if(my!==run) return;
       var r=fn.step(st,v,n);
