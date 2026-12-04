@@ -96,6 +96,12 @@
   .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
   .take b{color:#fff}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;animation-delay:0s!important;transition-delay:0s!important}#amb{display:none}}
+  .ops{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
+  .ops .hd{margin:0 6px 0 0}
+  .op{font-family:var(--mono);font-size:.82rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .op:hover{border-color:var(--accent);color:var(--accent)}
+  .op.on{background:rgba(110,160,255,.14);border-color:var(--accent);color:#fff}
+  .op:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -108,8 +114,9 @@
 
   <div class="stage">
     <div class="zone">
-      <p class="hd">Which films are Documentaries, and how long do they run?</p>
+      <p class="hd" id="ask">Which films are Documentaries, and how long do they run?</p>
       <pre class="sql" id="sql"></pre>
+      <div class="ops" id="ops"><span class="hd">the outer test</span><button class="op on" data-o="in">IN</button><button class="op" data-o="not">NOT IN</button></div>
     </div>
     <div class="arrow">&#8595;</div>
     <div class="tables">
@@ -136,7 +143,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>The inner query runs first, and its answer becomes part of the outer query.</b> Here the answer is a list of film_id values, so the outer WHERE uses <code>IN</code>: a row is kept when its film_id is in the list. When the inner query gives back a single value, <code>=</code> works. The inner query always sits in parentheses.</p>
+    <p><b>The inner query runs first, and its answer becomes part of the outer query.</b> Here the answer is a list of film_id values, so the outer WHERE uses <code>IN</code>: a row is kept when its film_id is in the list. <code>NOT IN</code> is the opposite test: a row is kept when its value is not in the list. When the inner query gives back a single value, <code>=</code> works. The inner query always sits in parentheses.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -162,24 +169,28 @@
   var LIST_TXT="("+IDS.join(", ")+", ...)";
   var INNER_SQL="SELECT film_id FROM film_category WHERE category_id = 6;";
 
-  var phase=0, run=0, busy=false, innerSpan, idsBody, resBody;
+  var phase=0, run=0, busy=false, neg=false, innerSpan, idsBody, resBody;
   var bInner=$("#bInner"), bOuter=$("#bOuter"), fBody=$("#film tbody");
 
   function kw(w){ return '<span class="kw">'+w+'</span>'; }
   function drawSql(asList){
     var s=$("#sql");
-    s.innerHTML=kw("SELECT")+" title, length\n"+kw("FROM")+"   film\n"+kw("WHERE")+"  film_id "+kw("IN")+" <span class=\"inner\" id=\"inner\"></span>;";
+    s.innerHTML=kw("SELECT")+" title, length\n"+kw("FROM")+"   film\n"+kw("WHERE")+"  film_id "+kw(neg?"NOT IN":"IN")+" <span class=\"inner\" id=\"inner\"></span>;";
     innerSpan=$("#inner");
     if(asList){ innerSpan.textContent=LIST_TXT; innerSpan.classList.add("list"); }
     else innerSpan.innerHTML="("+kw("SELECT")+" film_id\n "+kw("FROM")+" film_category\n "+kw("WHERE")+" category_id = 6)";
   }
+  function op(){ return neg?"NOT IN":"IN"; }
   function buttons(){
+    var ob=document.querySelectorAll(".op");
+    for(var n=0;n<ob.length;n++){ ob[n].disabled=busy; ob[n].classList.toggle("on",(ob[n].getAttribute("data-o")==="not")===neg); }
+    $("#ask").textContent=neg?"Which films are not Documentaries, and how long do they run?":"Which films are Documentaries, and how long do they run?";
     bInner.disabled=busy||phase>0;
     bOuter.disabled=busy||phase<1;
     bOuter.textContent=phase>=2?"Run the outer query again":"Run the outer query";
   }
   function build(){
-    run++; busy=false; phase=0;
+    run++; busy=false; phase=0; neg=false;
     var g=document.querySelectorAll(".ghost"); for(var n=0;n<g.length;n++) g[n].remove();
     drawSql(false);
     $("#ids").innerHTML=""; $("#ids").appendChild(el("div","none","not run yet"));
@@ -246,7 +257,7 @@
       start=fly($("#ids"),innerSpan,LIST_TXT).then(function(){
         if(my!==run) return;
         drawSql(true);
-        say("The answer takes the place of the inner query. The outer query is now a plain WHERE with a list.","y","WHERE film_id IN "+LIST_TXT);
+        say("The answer takes the place of the inner query. The outer query is now a plain WHERE with a list.","y","WHERE film_id "+op()+" "+LIST_TXT);
         return wait(1300);
       });
     } else {
@@ -260,18 +271,20 @@
       start=start.then(function(){
         if(my!==run) return;
         var tr=fBody.children[n]; tr.className="chk";
-        say("Is film_id <b class=\"y\">"+f[0]+"</b> in the list?","y","WHERE film_id IN "+LIST_TXT);
+        say("Is film_id <b class=\"y\">"+f[0]+"</b> in the list?","y","WHERE film_id "+op()+" "+LIST_TXT);
         return wait(450).then(function(){
           if(my!==run) return;
           var at=IDS.indexOf(f[0]);
-          if(at>=0){
-            kept++; tr.className="keep"; tr.lastChild.textContent="in the list";
-            idsBody.children[at].classList.add("hit");
+          var inList=at>=0, keep=inList!==neg;
+          tr.lastChild.textContent=inList?"in the list":"not in it";
+          if(inList) idsBody.children[at].classList.add("hit");
+          if(keep){
+            kept++; tr.className="keep";
             var r=el("tr","land"); r.appendChild(el("td","",f[1])); r.appendChild(el("td","n",String(f[2]))); resBody.appendChild(r);
-            say("film_id <b class=\"g\">"+f[0]+"</b> is in the list: "+f[1]+" is kept.","g");
+            say("film_id <b class=\"g\">"+f[0]+"</b> is "+(inList?"in":"not in")+" the list: "+f[1]+" is kept.","g");
           } else {
-            tr.className="out"; tr.lastChild.textContent="not in it";
-            say("film_id <b class=\"w\">"+f[0]+"</b> is not in the list: "+f[1]+" is left out.","w");
+            tr.className="out";
+            say("film_id <b class=\"w\">"+f[0]+"</b> is "+(inList?"in":"not in")+" the list: "+f[1]+" is left out.","w");
           }
           return wait(450);
         });
@@ -280,11 +293,25 @@
     start.then(function(){
       if(my!==run) return;
       phase=2; busy=false; buttons();
-      say("The outer query kept <b class=\"g\">"+kept+" of these 6 rows</b>, the ones whose film_id is in the list. On all 1,000 films it keeps "+TOTAL+".","g",
-        "SELECT title, length FROM film WHERE film_id IN "+LIST_TXT+";");
+      say("The outer query kept <b class=\"g\">"+kept+" of these 6 rows</b>, the ones whose film_id is "+(neg?"not in":"in")+" the list. On all 1,000 films it keeps "+(neg?1000-TOTAL:TOTAL)+".","g",
+        "SELECT title, length FROM film WHERE film_id "+op()+" "+LIST_TXT+";");
     });
   }
 
+  /* IN or NOT IN: the inner answer stays, only the outer test changes */
+  $("#ops").addEventListener("click",function(e){
+    var b=e.target.closest(".op"); if(!b||busy) return;
+    var want=b.getAttribute("data-o")==="not"; if(want===neg) return;
+    neg=want; drawSql(phase>=1);
+    if(phase===2){
+      var rows=fBody.children; for(var n=0;n<rows.length;n++){ rows[n].className=""; rows[n].lastChild.textContent=""; }
+      var hits=idsBody.querySelectorAll("tr.hit"); for(var k=0;k<hits.length;k++) hits[k].classList.remove("hit");
+      $("#res").innerHTML=""; $("#res").appendChild(el("div","none","nothing yet")); phase=1;
+    }
+    buttons();
+    say(neg?"<b class=\"y\">NOT IN</b> turns the test around: a row is kept when its film_id is not in the list. The inner query is the same."+(phase>=1?" Run the outer query.":"")
+           :"<b class=\"y\">IN</b>: a row is kept when its film_id is in the list."+(phase>=1?" Run the outer query.":""),"y");
+  });
   bInner.addEventListener("click",runInner);
   bOuter.addEventListener("click",runOuter);
   $("#bReset").addEventListener("click",build);
