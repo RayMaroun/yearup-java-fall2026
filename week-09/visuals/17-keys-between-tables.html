@@ -125,11 +125,6 @@
           <table id="tC" aria-label="The Courses table"></table>
         </div>
       </div>
-      <div class="sql">
-        <p class="hd">in CREATE TABLE StudentCourses</p>
-        <div class="ln" id="fkS"><span class="kw">FOREIGN KEY</span> (StudentID) <span class="kw">REFERENCES</span> Students(StudentID),</div>
-        <div class="ln" id="fkC"><span class="kw">FOREIGN KEY</span> (CourseID) <span class="kw">REFERENCES</span> Courses(CourseID)</div>
-      </div>
     </div>
     <div class="caption" id="caption">
       <div class="t" id="status"></div>
@@ -149,7 +144,6 @@
   var $=function(s){return document.querySelector(s);};
   var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   var status=$("#status"),caption=$("#caption"),pic=$("#pic"),svg=$("#wires");
-  var fkS=$("#fkS"),fkC=$("#fkC");
   var NS="http://www.w3.org/2000/svg";
   function say(html,tone,line){
     caption.className="caption"+(tone?" "+tone:"");
@@ -216,7 +210,6 @@
     run++; wires=[]; svg.innerHTML="";
     var all=document.querySelectorAll("tbody tr");
     for(var n=0;n<all.length;n++){ all[n].className=""; var tds=all[n].children; for(var k=0;k<tds.length;k++){ tds[k].classList.remove("ks","kv"); } }
-    fkS.className="ln"; fkC.className="ln";
   }
   function intro(){
     clear();
@@ -228,13 +221,13 @@
     clear(); var my=run, m=SC[i], tr=rM[i], s=stuOf(m.s), c=crsOf(m.c);
     var ts=rS[STU.indexOf(s)], tc=rC[CRS.indexOf(c)];
     tr.classList.add("lb");
-    tr.children[1].classList.add("ks"); fkS.classList.add("ons");
+    tr.children[1].classList.add("ks");
     wire(tr,"L",ts,"R","s");
     ts.classList.add("ls"); ts.children[0].classList.add("ks");
     say("StudentID <b class=\"y\">"+m.s+"</b> is the primary key of a row in Students: "+stuName(s)+".","y");
     wait(450).then(function(){
       if(my!==run) return;
-      tr.children[2].classList.add("kv"); fkC.classList.add("onv");
+      tr.children[2].classList.add("kv");
       wire(tr,"R",tc,"L","v");
       tc.classList.add("lv"); tc.children[0].classList.add("kv");
       say("StudentCourses row "+m.id+" holds two foreign keys. StudentID <b class=\"y\">"+m.s+"</b> points at "+stuName(s)+", CourseID <b class=\"v\">"+m.c+"</b> points at "+c.name+".","y");
@@ -248,7 +241,6 @@
     var keyCol=isS?1:2, otherCol=isS?2:1, keyName=isS?"StudentID":"CourseID";
     var myName=isS?stuName(me):me.name, found=[];
     start.classList.add(isS?"ls":"lv"); start.children[0].classList.add(isS?"ks":"kv");
-    (isS?fkS:fkC).classList.add(isS?"ons":"onv");
     say("Looking in StudentCourses for "+keyName+" <b class=\""+(isS?"y":"v")+"\">"+me.id+"</b>, one row at a time.",isS?"y":"");
     var chain=wait(450);
     SC.forEach(function(m,n){
@@ -269,7 +261,7 @@
         found.push(tName);
         return wait(450).then(function(){
           if(my!==run) return;
-          tr.children[otherCol].classList.add(isS?"kv":"ks"); (isS?fkC:fkS).classList.add(isS?"onv":"ons");
+          tr.children[otherCol].classList.add(isS?"kv":"ks");
           wire(tr,isS?"R":"L",tt,isS?"L":"R",other);
           tt.classList.add(isS?"lv":"ls"); tt.children[0].classList.add(isS?"kv":"ks");
           say("Row "+m.id+" has "+keyName+" "+v+": a match. Its "+(isS?"CourseID":"StudentID")+" points at "+tName+".",isS?"y":"");
