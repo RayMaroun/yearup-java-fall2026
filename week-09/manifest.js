@@ -3,7 +3,7 @@
 window.HUB_MANIFEST = {
   week: 9,
   title: "Introduction to SQL",
-  live: false,            // built 2026-12-03 ahead of Ray's review; local only
+  live: true,
   visuals: [
     { file: "01-a-table.html", title: "A Table", group: "Workbook 7a · Section 1-1" },
     { file: "02-primary-and-foreign-keys.html", title: "Primary Key and Foreign Key", group: "Workbook 7a · Section 1-1" },
