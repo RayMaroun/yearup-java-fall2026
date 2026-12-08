@@ -56,9 +56,9 @@ Capstone week shape: custom index (how the week runs + guide cards + hint visual
 - Notes for Ray's review: page 11 sits under Section 4-1 although the workbook explains keys in Section 1-1; page 13 includes RIGHT JOIN as a third position; pages 16 to 18 show four product names without their accents because that is how the class Northwind stores them; page 15 uses MySQL's well-known messages (not produced, they need a write); the LIKE page uses single quotes where the workbook writes double quotes.
 - search-index.json rebuilt. Landing row for week 9 still hidden.
 
-## 2026-12-08 (Tue): week 9, one reference page added on Ray's request (local commit, NOT pushed)
+## 2026-12-08 (Tue): week 9, one reference page added on Ray's request (reviewed by Ray and PUSHED the same day, commit 63dea6b)
 - `week-09/reference/sql-types-and-java-types.html`: 21 MySQL types in five kinds (whole numbers, numbers with decimals, text, dates and times, other), each next to its Java type. Pick a type: the column in CREATE TABLE, a value, the field in the Java class, the JDBC line, one sentence, and where the type sits in the class databases. Base: Ray's own SQL data types cheat sheet (his cheat-sheets-java repository), with the Java side added.
 - Checked: every pair was created, filled and read back through JDBC on MySQL 8.0.46 with the class driver (a session-only table); every "in the class databases" line read from information_schema; pressed every row and chip in headless Chrome at 390 and 1200 px (no script error, no overflow); `node --check` on the inline script.
 - Three lines of his cheat sheet differ from MySQL 8.0 and are written the 8.0 way on the page (told to Ray): TIMESTAMP is not updated by itself unless the column is declared so; FLOAT(M,D) and DOUBLE(M,D) are deprecated, plain FLOAT and DOUBLE; YEAR is four digits only. BOOLEAN added (it was missing); BLOB sits with the bytes, not with the text.
 - Manifest: placed third in Reference (after The Order of the Clauses). Linked from the CREATE TABLE card of the cheat sheet. Search index rebuilt (328 items).
-- Open for Ray: review; whether the JDBC line stays before Thursday; push on his go.
+- Ray, Dec 8: looks good, the title stays "SQL Types and Java Types" although the types are MySQL's; pushed on his go. Commit messages carry no AI lines from now on, in any repository.
