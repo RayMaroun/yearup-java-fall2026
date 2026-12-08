@@ -36,6 +36,7 @@ window.HUB_MANIFEST = {
   reference: [
     { file: "cheat-sheet.html", title: "Week 9 Cheat Sheet", group: "Reference", desc: "The statements of the week on one page: SELECT with every clause, the aggregate functions, joins, INSERT, UPDATE, DELETE, CREATE TABLE, and the JDBC pattern." },
     { file: "clause-order.html", title: "The Order of the Clauses", group: "Reference", desc: "SELECT, FROM, JOIN, WHERE, GROUP BY, HAVING, ORDER BY: the order they are written in and what each one does, on one statement you can switch on clause by clause." },
+    { file: "sql-types-and-java-types.html", title: "SQL Types and Java Types", group: "Reference", desc: "Every MySQL column type next to the Java type that holds the same value: INT and int, VARCHAR and String, DECIMAL and BigDecimal, DATE and LocalDate. Pick a type and see the column, the field and the JDBC line." },
     { file: "glossary.html", title: "Glossary", group: "Reference", desc: "The words of the week, each in one sentence, with the page that shows it." },
     { file: "common-errors.html", title: "Common Errors", group: "Reference", desc: "Unknown column, a table that does not exist, a syntax error, safe update mode, a row another table still points at, access denied, column not found: what it says, what to do." },
     { file: "sql-files-on-github.html", title: "SQL Files on GitHub", group: "Reference", desc: "Save a .sql file from Workbench into the exercise folder, create the repository, upload the file in the browser and commit it. First file, next files, and changing a file." }

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Types and Java Types | Week 9 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 4px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-family:var(--body);font-weight:500;font-size:.82rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(110,160,255,.16);border-color:rgba(110,160,255,.55);color:var(--ink)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .cols{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:14px;align-items:start}
+  .zone{border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);padding:14px;min-width:0}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the list of types: one button per type */
+  .lhead,.trow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(114px,.85fr);gap:10px;align-items:baseline}
+  .lhead{padding:0 10px 7px;border-bottom:1px solid rgba(255,255,255,.16);font-family:var(--mono);font-size:.62rem;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .trow{width:100%;text-align:left;background:none;border:1px solid transparent;border-bottom-color:rgba(255,255,255,.05);
+    border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--ink);font-family:var(--body);transition:background .15s,border-color .15s}
+  .trow:hover{background:rgba(110,160,255,.07)}
+  .trow.on{background:rgba(110,160,255,.14);border-color:rgba(110,160,255,.5)}
+  .trow[hidden]{display:none}
+  .trow .s{font-family:var(--mono);font-size:.86rem;color:#bcd0ff;overflow-wrap:anywhere}
+  .trow .h{font-size:.8rem;color:var(--muted);line-height:1.35}
+  .trow .j{font-family:var(--mono);font-size:.86rem;color:var(--good);white-space:nowrap}
+  .grp{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:12px 10px 4px}
+  .grp[hidden]{display:none}
+
+  /* the pair: one SQL type and its Java type */
+  .pair{position:sticky;top:14px}
+  .big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+  .big .a{font-family:var(--mono);font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);color:#bcd0ff}
+  .big .mid{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .big .b{font-family:var(--mono);font-weight:500;font-size:clamp(1.15rem,2.4vw,1.5rem);color:var(--good)}
+  .line{padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+  .line .k{display:block;font-size:.74rem;color:var(--muted);margin:0 0 4px}
+  .line code{display:block;font-family:var(--mono);font-size:.88rem;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+  .line code .ty{color:#bcd0ff}
+  .line code .jt{color:var(--good)}
+  .line code .v{color:var(--gold)}
+  .note{margin:10px 0 0;padding:12px 0 0 14px;border-top:1px solid var(--line);border-left:3px solid var(--accent);
+    font-size:.95rem;line-height:1.55;color:var(--ink)}
+  .seen{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:10px 0 0;line-height:1.5}
+  .seen b{color:var(--accent);font-weight:500}
+
+  .see{margin:12px 2px 0;font-family:var(--mono);font-size:.7rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+  .see a{color:var(--accent);text-decoration:none;transition:color .15s}
+  .see a:hover{color:#fff;text-decoration:underline}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent);font-weight:500}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){
+    .cols{grid-template-columns:minmax(0,1fr)}
+    .pair{position:static;margin:8px 0 10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#sql-types-and-java-types">&#8592; Week 9 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Week 9 &middot; Reference</p>
+  <h1>SQL Types and Java Types</h1>
+  <p class="lede">Every column of a table has a type, as every field of a Java class does. <b>Pick a SQL type and see the Java type that holds the same value.</b></p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Kind</span>
+      <div class="chips" id="chips" role="group" aria-label="Filter by kind of value">
+        <button class="chip on" data-t="all" aria-pressed="true">All</button>
+        <button class="chip" data-t="whole" aria-pressed="false">Whole numbers</button>
+        <button class="chip" data-t="dec" aria-pressed="false">Numbers with decimals</button>
+        <button class="chip" data-t="text" aria-pressed="false">Text</button>
+        <button class="chip" data-t="date" aria-pressed="false">Dates and times</button>
+        <button class="chip" data-t="other" aria-pressed="false">Other</button>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="zone">
+        <span class="hd">the types &middot; pick one</span>
+        <div class="lhead"><span>SQL type</span><span>what it holds</span><span>Java type</span></div>
+        <div id="list"></div>
+      </div>
+
+      <div class="zone pair" id="pair" aria-live="polite">
+        <span class="hd">the same value, on both sides</span>
+        <div class="big"><span class="a" id="pSql"></span><span class="mid">in Java</span><span class="b" id="pJava"></span></div>
+        <div class="line"><span class="k">the column, in CREATE TABLE</span><code id="pCol"></code></div>
+        <div class="line"><span class="k">a value in that column</span><code id="pVal"></code></div>
+        <div class="line"><span class="k">the field, in the Java class</span><code id="pField"></code></div>
+        <div class="line"><span class="k">reading the column with JDBC (Module 6)</span><code id="pGet"></code></div>
+        <p class="note" id="pNote"></p>
+        <p class="seen" id="pSeen"></p>
+      </div>
+    </div>
+
+    <p class="see">See it:
+      <a href="../visuals/23-create-table.html">CREATE TABLE: The Rules of a Table</a>
+      <a href="../visuals/24-building-a-database.html">Building a Database</a>
+      <a href="../visuals/25-the-jdbc-pipeline.html">The JDBC Pipeline</a>
+      <a href="cheat-sheet.html">Week 9 Cheat Sheet</a>
+      <a href="https://dev.mysql.com/doc/refman/8.0/en/data-types.html" target="_blank" rel="noopener">MySQL manual: data types</a>
+    </p>
+    <p class="hint" id="hint">Showing <b id="count"></b> of <b id="total"></b> types. MySQL 8.0 and Java 17. Every pair here was created, filled and read back with JDBC on MySQL 8.0.</p>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A column type and a field type are the same decision, written in two languages.</b> When a row becomes an object, each column lands in a field that can hold it: INT in an int, VARCHAR in a String, DECIMAL in a BigDecimal, DATE in a LocalDate. Choose the SQL type by what the value is: a whole number, an exact amount of money, a short text, a day.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var KINDS=[["whole","Whole numbers"],["dec","Numbers with decimals"],["text","Text"],["date","Dates and times"],["other","Other"]];
+
+  /* One entry per type. col = [column name, SQL type]; field = [Java type, field name]; get = the JDBC line. */
+  var TYPES=[
+    {k:"whole",sql:"TINYINT",holds:"a very small whole number",java:"int",col:["Stars","TINYINT"],val:"5",field:["int","stars"],
+      get:'results.getInt("Stars")',
+      note:"From -128 to 127. A rating from 1 to 5 fits. In Java an int holds it.",seen:"film.rental_duration in sakila"},
+    {k:"whole",sql:"SMALLINT",holds:"a small whole number",java:"int",col:["UnitsInStock","SMALLINT"],val:"39",field:["int","unitsInStock"],
+      get:'results.getInt("UnitsInStock")',
+      note:"From -32,768 to 32,767. Enough for a count that stays small. In Java an int holds it.",seen:"Products.UnitsInStock in northwind"},
+    {k:"whole",sql:"MEDIUMINT",holds:"a medium whole number",java:"int",col:["Visitors","MEDIUMINT"],val:"250000",field:["int","visitors"],
+      get:'results.getInt("Visitors")',
+      note:"From -8,388,608 to 8,388,607. Between SMALLINT and INT; you will rarely choose it.",seen:"inventory.inventory_id in sakila"},
+    {k:"whole",sql:"INT",holds:"a whole number",java:"int",col:["Credits","INT"],val:"3",field:["int","credits"],
+      get:'results.getInt("Credits")',
+      note:"The everyday whole number, and the usual type of an id. From -2,147,483,648 to 2,147,483,647: the same range as a Java int.",seen:"Products.ProductID in northwind"},
+    {k:"whole",sql:"BIGINT",holds:"a very large whole number",java:"long",col:["Views","BIGINT"],val:"9000000000",field:["long","views"],
+      get:'results.getLong("Views")',
+      note:"For a number that does not fit in an INT. It has the same range as a Java long.",seen:""},
+
+    {k:"dec",sql:"DECIMAL(10,2)",holds:"an exact number with decimals",java:"BigDecimal",col:["Price","DECIMAL(10,2)"],val:"19.99",field:["BigDecimal","price"],
+      get:'results.getBigDecimal("Price")',
+      note:"Exact, so it is the type for money. (10,2) means 10 digits in all, 2 of them after the point. In Java its partner is BigDecimal, for the same reason.",seen:"Products.UnitPrice in northwind, a DECIMAL(10,4)"},
+    {k:"dec",sql:"FLOAT",holds:"an approximate number, about 7 digits",java:"float",col:["Temperature","FLOAT"],val:"36.6",field:["float","temperature"],
+      get:'results.getFloat("Temperature")',
+      note:"Approximate: fine for a measurement, never for money.",seen:""},
+    {k:"dec",sql:"DOUBLE",holds:"an approximate number, about 15 digits",java:"double",col:["Distance","DOUBLE"],val:"42.195",field:["double","distance"],
+      get:'results.getDouble("Distance")',
+      note:"Approximate, exactly as a Java double is: 0.1 + 0.2 gives 0.30000000000000004 in both. Fine for a measurement, never for money.",seen:""},
+
+    {k:"text",sql:"CHAR(2)",holds:"text of a fixed length",java:"String",col:["StateCode","CHAR(2)"],val:"'TX'",field:["String","stateCode"],
+      get:'results.getString("StateCode")',
+      note:"Always the same number of characters: a state code, a country code. The number is that length, 255 at most.",seen:"country.Code in world, a CHAR(3)"},
+    {k:"text",sql:"VARCHAR(100)",holds:"text, up to a length you choose",java:"String",col:["CourseName","VARCHAR(100)"],val:"'Calculus I'",field:["String","courseName"],
+      get:'results.getString("CourseName")',
+      note:"The everyday text type. The number is the longest text the column accepts; a longer one is refused.",seen:"Products.ProductName in northwind, a VARCHAR(40)"},
+    {k:"text",sql:"TEXT",holds:"long text",java:"String",col:["CourseDescription","TEXT"],val:"'An introduction to calculus'",field:["String","courseDescription"],
+      get:'results.getString("CourseDescription")',
+      note:"For long text: a description, a comment. No length to choose; it holds about 65,000 characters.",seen:"film.description in sakila"},
+
+    {k:"date",sql:"DATE",holds:"a day, no time",java:"LocalDate",col:["BirthDate","DATE"],val:"'2000-01-15'",field:["LocalDate","birthDate"],
+      get:'results.getDate("BirthDate").toLocalDate()',
+      note:"Written in quotes, year first: 'YYYY-MM-DD'. In Java it is the LocalDate you already use.",seen:""},
+    {k:"date",sql:"TIME",holds:"a time of day",java:"LocalTime",col:["OpensAt","TIME"],val:"'08:30:00'",field:["LocalTime","opensAt"],
+      get:'results.getTime("OpensAt").toLocalTime()',
+      note:"Written in quotes: 'HH:MM:SS'. In Java it is a LocalTime.",seen:""},
+    {k:"date",sql:"DATETIME",holds:"a day and a time",java:"LocalDateTime",col:["OrderDate","DATETIME"],val:"'2026-12-09 08:30:00'",field:["LocalDateTime","orderDate"],
+      get:'results.getTimestamp("OrderDate").toLocalDateTime()',
+      note:"A date and a time together: 'YYYY-MM-DD HH:MM:SS'. In Java it is a LocalDateTime.",seen:"Orders.OrderDate in northwind"},
+    {k:"date",sql:"TIMESTAMP",holds:"a moment: day and time",java:"LocalDateTime",col:["CreatedAt","TIMESTAMP"],val:"'2026-12-09 08:30:00'",field:["LocalDateTime","createdAt"],
+      get:'results.getTimestamp("CreatedAt").toLocalDateTime()',
+      note:"Used for “when was this row created or changed”. The database fills it in by itself when the column is declared with DEFAULT CURRENT_TIMESTAMP.",seen:"film.last_update in sakila"},
+    {k:"date",sql:"YEAR",holds:"a year, four digits",java:"int",col:["ReleaseYear","YEAR"],val:"2006",field:["int","releaseYear"],
+      get:'results.getInt("ReleaseYear")',
+      note:"Only the year. In Java an int holds it.",seen:"film.release_year in sakila"},
+
+    {k:"other",sql:"BOOLEAN",holds:"true or false",java:"boolean",col:["Active","BOOLEAN"],val:"TRUE",field:["boolean","active"],
+      get:'results.getBoolean("Active")',
+      note:"MySQL keeps it as a TINYINT(1): 1 is true, 0 is false, and that is what Workbench shows.",seen:"staff.active in sakila, shown as TINYINT(1)"},
+    {k:"other",sql:"ENUM(...)",holds:"one value from a list you write",java:"String",col:["Rating","ENUM('G','PG','R')"],val:"'PG'",field:["String","rating"],
+      get:'results.getString("Rating")',
+      note:"The column accepts only the values of its list. In Java it arrives as a String.",seen:"film.rating in sakila"},
+    {k:"other",sql:"SET(...)",holds:"zero or more values from a list",java:"String",col:["Features","SET('Trailers','Commentaries')"],val:"'Trailers,Commentaries'",field:["String","features"],
+      get:'results.getString("Features")',
+      note:"As ENUM, but a row can hold several values of the list. It comes back as one text, the values separated by commas.",seen:"film.special_features in sakila"},
+    {k:"other",sql:"BLOB",holds:"bytes: a picture, a file",java:"byte[]",col:["Photo","BLOB"],val:"the bytes of a picture",field:["byte[]","photo"],
+      get:'results.getBytes("Photo")',
+      note:"Not text: raw bytes. Workbench shows it as BLOB instead of a value.",seen:"staff.picture in sakila"},
+    {k:"other",sql:"BINARY, VARBINARY",holds:"bytes, fixed or variable length",java:"byte[]",col:["Code","BINARY(4)"],val:"four bytes",field:["byte[]","code"],
+      get:'results.getBytes("Code")',
+      note:"CHAR and VARCHAR, but for bytes instead of characters. Rare in this course.",seen:""}
+  ];
+
+  var list=$("#list"), rows=[], heads={}, current=0, filter="all";
+
+  function el(tag,cls,text){var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e;}
+
+  KINDS.forEach(function(kd){
+    var h=el("p","grp",kd[1]); heads[kd[0]]=h; list.appendChild(h);
+    TYPES.forEach(function(t,i){
+      if(t.k!==kd[0]) return;
+      var b=el("button","trow"); b.type="button"; b.setAttribute("data-i",i); b.setAttribute("aria-pressed","false");
+      b.appendChild(el("span","s",t.sql)); b.appendChild(el("span","h",t.holds)); b.appendChild(el("span","j",t.java));
+      list.appendChild(b); rows[i]=b;
+    });
+  });
+
+  function code(target,parts){
+    target.textContent="";
+    parts.forEach(function(p){ if(typeof p==="string") target.appendChild(document.createTextNode(p)); else target.appendChild(el("span",p[0],p[1])); });
+  }
+
+  function pick(i){
+    current=i; var t=TYPES[i];
+    rows.forEach(function(r,n){ r.classList.toggle("on",n===i); r.setAttribute("aria-pressed",n===i?"true":"false"); });
+    $("#pSql").textContent=t.sql; $("#pJava").textContent=t.java;
+    code($("#pCol"),[t.col[0]+" ",["ty",t.col[1]]]);
+    code($("#pVal"),[["v",t.val]]);
+    code($("#pField"),["private ",["jt",t.field[0]]," "+t.field[1]+";"]);
+    code($("#pGet"),[["jt",t.field[0]]," "+t.field[1]+" = "+t.get+";"]);
+    $("#pNote").textContent=t.note;
+    var s=$("#pSeen"); s.textContent="";
+    if(t.seen){ s.appendChild(el("b",null,"In the class databases: ")); s.appendChild(document.createTextNode(t.seen)); }
+    place();
+  }
+
+  /* On a narrow screen the pair opens right under the picked row; on a wide one it stays in its own column. */
+  var pair=$("#pair"), cols=$(".cols"), narrow=matchMedia("(max-width:860px)");
+  function place(){
+    if(narrow.matches){ var r=rows[current]; if(pair.previousSibling!==r) list.insertBefore(pair,r.nextSibling); }
+    else if(pair.parentNode!==cols) cols.appendChild(pair);
+  }
+  if(narrow.addEventListener) narrow.addEventListener("change",place);
+
+  function show(k){
+    filter=k; var n=0, first=-1;
+    TYPES.forEach(function(t,i){ var on=(k==="all"||t.k===k); rows[i].hidden=!on; if(on){ n++; if(first<0) first=i; } });
+    KINDS.forEach(function(kd){ heads[kd[0]].hidden=!(k==="all"||k===kd[0]); });
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"),function(b){
+      var on=b.getAttribute("data-t")===k; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+    });
+    $("#count").textContent=n;
+    if(rows[current].hidden) pick(first);
+  }
+
+  list.addEventListener("click",function(e){ var b=e.target.closest(".trow"); if(b) pick(+b.getAttribute("data-i")); });
+  $("#chips").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(b) show(b.getAttribute("data-t")); });
+  $("#total").textContent=TYPES.length;
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+  pick(TYPES.map(function(t){return t.sql;}).indexOf("INT"));
+  show("all");
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:9,kind:"reference",current:"sql-types-and-java-types"});</script>
+</body>
+</html>
