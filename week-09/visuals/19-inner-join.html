@@ -130,9 +130,9 @@
   <div class="stage">
     <div class="sql" id="sql">
       <div id="selLine"></div>
-      <div><span class="kw">FROM</span> <span class="ot">`order`</span></div>
-      <div><span class="kw">JOIN</span> <span class="ct">customer</span></div>
-      <div class="on" id="onLine">  <span class="kw">ON</span> <span class="ot">`order`</span>.customer_id = <span class="ct">customer</span>.id;</div>
+      <div><span class="kw">FROM</span> <span class="ot">`order` o</span></div>
+      <div><span class="kw">INNER JOIN</span> <span class="ct">customer c</span></div>
+      <div class="on" id="onLine">  <span class="kw">ON</span> <span class="ot">o</span>.customer_id = <span class="ct">c</span>.id;</div>
     </div>
 
     <div class="pair" id="pair">
@@ -165,7 +165,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. JOIN on its own means INNER JOIN, and an INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result. <code>SELECT *</code> shows every column of both tables side by side; when two columns share a name, such as id, write the table name in front.</p>
+    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. The letters o and c are aliases, short names given to the tables so the statement stays short. An INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result. <code>SELECT *</code> shows every column of both tables side by side; when two columns share a name, such as id, write the alias in front: o.id.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -198,7 +198,7 @@
     {id:103,name:"Siddalee Grace",email:"susa@gmail.com"},
     {id:104,name:"Elisha Aslan",email:"gamer06@yahoo.com"}
   ];
-  var ON="ON `order`.customer_id = customer.id";
+  var ON="ON o.customer_id = c.id";
   var oBody=$("#oBody"),cBody=$("#cBody"),rBody=$("#rBody"),wire=$("#wire"),pair=$("#pair"),go=$("#go"),onLine=$("#onLine");
   var step=0,busy=false,run=0,oRows=[],cRows=[],used={},rows=0,star=true,pairs=[];
 
@@ -214,7 +214,7 @@
     var sel=$("#selLine"); sel.innerHTML="";
     sel.appendChild(el("span","kw","SELECT")); sel.appendChild(document.createTextNode(" "));
     if(star) sel.appendChild(document.createTextNode("*"));
-    else { sel.appendChild(el("span","ot","`order`")); sel.appendChild(document.createTextNode(".id, sold_date, name, email")); }
+    else { sel.appendChild(el("span","ot","o")); sel.appendChild(document.createTextNode(".id, sold_date, name, email")); }
     $("#bCols").textContent=star?"Select only id, sold_date, name, email":"Back to SELECT *";
     var h=$("#rHead"); h.innerHTML="";
     (star?[["id","fo"],["sold_date","fo"],["customer_id","fo"],["id","fc split"],["name","fc"],["email","fc"]]
@@ -275,7 +275,7 @@
     var n=step,o=ORDERS[n],tr=oRows[n];
     clearCur(); tr.classList.add("cur"); onLine.classList.add("lit");
     say("Order <b class=\"y\">"+o.id+"</b> holds <b class=\"y\">"+(o.cid===null?"NULL":o.cid)+"</b> in customer_id. It checks the customer ids one by one.","y",
-      o.cid===null?"ON NULL = customer.id":"ON "+o.cid+" = customer.id");
+      o.cid===null?"ON NULL = c.id":"ON "+o.cid+" = c.id");
     var chain=wait(450),found=-1;
     CUSTOMERS.forEach(function(c,i){
       chain=chain.then(function(){
@@ -330,7 +330,7 @@
   $("#bCols").addEventListener("click",function(){
     star=!star; drawResult();
     if(star) say("<b class=\"y\">SELECT *</b> takes every column of both tables: the three of `order`, then the three of customer. The two rows sit side by side as one wide row.","y","SELECT * ... "+ON);
-    else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Two columns are called id, so the statement says which one it wants: <b class=\"y\">`order`.id</b>.","y","SELECT `order`.id, sold_date, name, email ... "+ON);
+    else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Two columns are called id, so the statement says which one it wants: <b class=\"y\">o.id</b>, with the short name of the table in front.","y","SELECT o.id, sold_date, name, email ... "+ON);
   });
   go.addEventListener("click",press);
   $("#bReset").addEventListener("click",build);

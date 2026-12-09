@@ -265,7 +265,7 @@
       order:["SELECT rating, COUNT(*)","FROM film","GROUP BY rating","HAVING COUNT(*) >= 200"],
       why:"HAVING tests whole groups, so it comes right after GROUP BY has made them"},
     {tag:"four clauses",q:"Each film over 180 minutes, with the name of its language.",
-      order:["SELECT film.title, language.name","FROM film","JOIN language ON film.language_id = language.language_id","WHERE film.length > 180"],
+      order:["SELECT f.title, l.name","FROM film f","INNER JOIN language l ON f.language_id = l.language_id","WHERE f.length > 180"],
       why:"JOIN ... ON follows FROM because it brings in the second table, and WHERE then tests the joined rows"},
     {tag:"five clauses",q:"The average length per rating, for films that rent for 0.99, sorted by rating.",
       order:["SELECT rating, AVG(length)","FROM film","WHERE rental_rate = 0.99","GROUP BY rating","ORDER BY rating"],
@@ -274,14 +274,14 @@
       order:["SELECT rating, COUNT(*)","FROM film","WHERE length > 60","GROUP BY rating","HAVING COUNT(*) >= 180","ORDER BY rating"],
       why:"WHERE filters rows before the grouping and HAVING filters groups after it, so GROUP BY sits between them"},
     {tag:"six clauses",q:"Categories with more than 60 films, sorted by name.",
-      order:["SELECT category.name, COUNT(*)","FROM film_category","JOIN category ON film_category.category_id = category.category_id","GROUP BY category.name","HAVING COUNT(*) > 60","ORDER BY category.name"],
+      order:["SELECT c.name, COUNT(*)","FROM film_category fc","INNER JOIN category c ON fc.category_id = c.category_id","GROUP BY c.name","HAVING COUNT(*) > 60","ORDER BY c.name"],
       why:"There is no WHERE here, so GROUP BY follows the JOIN directly, and the others keep their usual places"}
   ]};
 
   var N=Math.min(CFG.n,CFG.rounds.length), round=[], at=0, score=0, misses=[], t0=0, timer=null, busy=false, live=false, waiting=false, nextT=null, pos=0, chips=[];
   function deal(){ return shuffle(CFG.rounds).slice(0,N); }
   function tick(){ $("#hTime").textContent=((performance.now()-t0)/1000).toFixed(1)+"s"; }
-  function kwOf(c){ var m=c.match(/^(SELECT|FROM|JOIN|WHERE|GROUP BY|HAVING|ORDER BY)/); return m[1]==="JOIN"?"JOIN ... ON":m[1]; }
+  function kwOf(c){ var m=c.match(/^(SELECT|FROM|INNER JOIN|JOIN|WHERE|GROUP BY|HAVING|ORDER BY)/); return (m[1]==="JOIN"||m[1]==="INNER JOIN")?"JOIN ... ON":m[1]; }
   function btns(){ return Array.prototype.slice.call(document.querySelectorAll("#opts .opt")); }
   function deranged(order){ var c, k=0; do { c=shuffle(order); k++; } while(k<20&&c.join("|")===order.join("|")); return c; }
 
