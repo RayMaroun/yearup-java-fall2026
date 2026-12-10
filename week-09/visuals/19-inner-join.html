@@ -165,7 +165,7 @@
 
   <div class="take">
     <p class="tk">The one idea</p>
-    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. The letters o and c are aliases, short names given to the tables so the statement stays short. An INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result. <code>SELECT *</code> shows every column of both tables side by side; when two columns share a name, such as id, write the alias in front: o.id.</p>
+    <p><b>A join puts a row of one table next to the row it points at.</b> The ON line names the match: here an order's customer_id equals a customer's id. The letters o and c are aliases, short names given to the tables so the statement stays short. An INNER JOIN keeps only the rows that find a partner. An order with no customer, or a customer with no order, is not in the result. <code>SELECT *</code> shows every column of both tables side by side; in a join, write the alias in front of every column, as in o.id and c.name: two columns can share a name, such as id, and the alias says which one is meant.</p>
   </div>
   <div id="rail"></div>
 </div>
@@ -214,7 +214,7 @@
     var sel=$("#selLine"); sel.innerHTML="";
     sel.appendChild(el("span","kw","SELECT")); sel.appendChild(document.createTextNode(" "));
     if(star) sel.appendChild(document.createTextNode("*"));
-    else { sel.appendChild(el("span","ot","o")); sel.appendChild(document.createTextNode(".id, sold_date, name, email")); }
+    else { sel.appendChild(el("span","ot","o")); sel.appendChild(document.createTextNode(".id, ")); sel.appendChild(el("span","ot","o")); sel.appendChild(document.createTextNode(".sold_date, ")); sel.appendChild(el("span","ct","c")); sel.appendChild(document.createTextNode(".name, ")); sel.appendChild(el("span","ct","c")); sel.appendChild(document.createTextNode(".email")); }
     $("#bCols").textContent=star?"Select only id, sold_date, name, email":"Back to SELECT *";
     var h=$("#rHead"); h.innerHTML="";
     (star?[["id","fo"],["sold_date","fo"],["customer_id","fo"],["id","fc split"],["name","fc"],["email","fc"]]
@@ -330,7 +330,7 @@
   $("#bCols").addEventListener("click",function(){
     star=!star; drawResult();
     if(star) say("<b class=\"y\">SELECT *</b> takes every column of both tables: the three of `order`, then the three of customer. The two rows sit side by side as one wide row.","y","SELECT * ... "+ON);
-    else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Two columns are called id, so the statement says which one it wants: <b class=\"y\">o.id</b>, with the short name of the table in front.","y","SELECT o.id, sold_date, name, email ... "+ON);
+    else say("The same rows, with fewer columns: the SELECT list keeps four of the six. Every column carries the alias of its table in front, so it is always clear where it comes from: <b class=\"y\">o.id</b> is the id of the order, not of the customer.","y","SELECT o.id, o.sold_date, c.name, c.email ... "+ON);
   });
   go.addEventListener("click",press);
   $("#bReset").addEventListener("click",build);
