@@ -243,22 +243,22 @@ several rows back: use IN, not =</code></div>
           <div class="row"><span class="k">the tables</span><code>customer(id, name, email)
 `order`(id, sold_date, customer_id)   <span class="c">-- customer_id is a foreign key; NULL for a cash order</span>
 order is a SQL word, so its name goes in back ticks</code></div>
-          <div class="row"><span class="k">INNER JOIN</span><code>SELECT `order`.id, sold_date, name
-FROM `order`
-JOIN customer
-  ON `order`.customer_id = customer.id;
+          <div class="row"><span class="k">INNER JOIN</span><code>SELECT o.id, o.sold_date, c.name
+FROM `order` o
+INNER JOIN customer c
+  ON o.customer_id = c.id;
 <span class="c">-- only rows that find a partner: 4 of the 6 orders</span></code></div>
-          <div class="row"><span class="k">LEFT JOIN</span><code>SELECT `order`.id, sold_date, name
-FROM `order`
-LEFT JOIN customer
-       ON `order`.customer_id = customer.id;
+          <div class="row"><span class="k">LEFT JOIN</span><code>SELECT o.id, o.sold_date, c.name
+FROM `order` o
+LEFT JOIN customer c
+  ON o.customer_id = c.id;
 <span class="c">-- every order, NULL where there is no customer: 6 rows</span></code></div>
           <div class="row"><span class="k">LEFT result</span><table class="res"><thead><tr><th class="num">id</th><th>sold_date</th><th>name</th></tr></thead>
             <tbody><tr><td class="num">1</td><td>2021-05-21 10:02:00</td><td>Elisha Aslan</td></tr><tr><td class="num">2</td><td>2021-05-21 11:13:45</td><td>Ian Auston</td></tr><tr><td class="num">3</td><td>2021-05-21 12:06:13</td><td class="null">NULL</td></tr><tr><td class="num">4</td><td>2021-05-22 10:00:00</td><td>Siddalee Grace</td></tr><tr><td class="num">5</td><td>2021-05-23 11:02:34</td><td class="null">NULL</td></tr><tr><td class="num">6</td><td>2021-05-25 11:39:40</td><td>Siddalee Grace</td></tr></tbody>
             <caption>INNER JOIN gives the same rows without 3 and 5</caption></table></div>
-          <div class="row"><span class="k">words</span><code>JOIN alone means INNER JOIN; LEFT OUTER JOIN = LEFT JOIN
-the first table named is the left one
-same column name in both tables: write table.column</code></div>
+          <div class="row"><span class="k">words</span><code>o and c are aliases: short names for the tables, written after each table name
+write the alias in front of every column: o.id, c.name
+the first table named is the left one</code></div>
           <p class="see">See it:
             <a href="../visuals/17-keys-between-tables.html">Keys Between Tables</a>
             <a href="../visuals/19-inner-join.html">INNER JOIN</a>
