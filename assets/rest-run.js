@@ -120,7 +120,7 @@ window.REST_RUN = {
 };
 
 /* What is published. Only the modules up to REST_RUN.published are shown on the public site: the pages of a later
- * module, the reference pages that cover it and the mini project stay out until that module is published.
+ * module, and the mini project stay out until that module is published. A reference page shows with its first module.
  * On this computer (localhost or a file opened from disk) every page is shown, so later modules can be reviewed.
  * To see locally what the public site shows, add ?as=public to the address once; ?as=all brings everything back. */
 (function () {
@@ -131,21 +131,48 @@ window.REST_RUN = {
     var forced = sessionStorage.getItem("hub-rest-as");
     all = forced ? forced === "all" : (h === "" || h === "localhost" || h === "127.0.0.1");
   } catch (e) { all = false; }
-  /* the last module a page needs: "Module 4 ..." needs 4, "Reference · Modules 1 to 5" needs 5, the mini project needs 8 */
+  /* the last module a page needs: "Module 4 ..." needs 4, "Reference · Modules 1 to 5" needs 1, the mini project needs 8 */
   function needs(group) {
     var g = String(group || ""), nums = g.match(/\d+/g);
     if (/^Mini project/.test(g)) return 8;
     if (!/^(Module|Reference)/.test(g) || !nums) return 0;
+    if (/^Reference/.test(g)) return Math.min.apply(null, nums.map(Number));   /* a reference page shows with its first module */
     return Math.max.apply(null, nums.map(Number));
   }
   run.needs = needs;
+  var held = {};   /* "visuals/88-build-a-finder.html": a page that is not published yet */
   run.filter = function (man) {
     if (all || !man) return man;
     ["visuals", "reference", "exercises", "games"].forEach(function (k) {
-      if (man[k]) man[k] = man[k].filter(function (p) { return needs(p.group) <= last; });
+      if (man[k]) man[k] = man[k].filter(function (p) {
+        var show = needs(p.group) <= last;
+        if (!show) held[k + "/" + p.file] = true;
+        return show;
+      });
     });
     return man;
   };
+  /* a link to a page that is not published yet becomes plain text, so nobody lands on a missing page */
+  function unlink() {
+    Array.prototype.forEach.call(document.querySelectorAll("a[href]"), function (a) {
+      var m = /(visuals|reference|exercises|games)\/([^\/?#]+\.html)/.exec(a.getAttribute("href") || "");
+      if (!m || !held[m[1] + "/" + m[2]]) return;
+      if (a.classList.contains("see")) { a.parentNode.removeChild(a); return; }   /* a bare "See it" button goes */
+      var span = document.createElement("span");
+      span.className = a.className; span.innerHTML = a.innerHTML;
+      a.parentNode.replaceChild(span, a);
+    });
+  }
+  if (!all && typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", unlink); else unlink();
+    window.addEventListener("load", unlink);
+    /* pages that draw their links again later (the glossary search): a press on such a link does nothing */
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+      var m = a && /(visuals|reference|exercises|games)\/([^\/?#]+\.html)/.exec(a.getAttribute("href") || "");
+      if (m && held[m[1] + "/" + m[2]]) e.preventDefault();
+    }, true);
+  }
   if (!all) run.modules = run.modules.filter(function (m) { return m.n <= last; });
   run.filter(window.HUB_MANIFEST);
 })();

@@ -69,6 +69,7 @@ function restNeeds(group) {
   const g = String(group || ''), nums = g.match(/\d+/g);
   if (/^Mini project/.test(g)) return 8;
   if (!/^(Module|Reference)/.test(g) || !nums) return 0;
+  if (/^Reference/.test(g)) return Math.min(...nums.map(Number));
   return Math.max(...nums.map(Number));
 }
 

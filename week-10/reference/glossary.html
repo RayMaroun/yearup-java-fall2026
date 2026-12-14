@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glossary | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 4px 0 0}
+  .find{position:relative;flex:1 1 260px;max-width:420px}
+  .find input{width:100%;font-family:var(--mono);font-size:.9rem;color:var(--ink);background:rgba(0,0,0,.3);
+    border:1px solid var(--line);border-radius:11px;padding:10px 40px 10px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+  .find input::placeholder{color:var(--muted)}
+  .find input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(110,160,255,.15)}
+  .find kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:.66rem;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:1px 6px;pointer-events:none}
+  .count{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.06em}
+  .count b{color:var(--accent);font-weight:500}
+
+  /* the list: grows with its content, never clipped */
+  .pic{position:relative;min-height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);padding:18px}
+  .grp+.grp{margin-top:22px}
+  .gh{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+  .term{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);padding:12px 14px;
+    display:flex;flex-direction:column;gap:6px;transition:border-color .2s,background .2s}
+  .term:hover{border-color:rgba(110,160,255,.4);background:rgba(110,160,255,.05)}
+  .term h3{font-family:var(--disp);font-weight:700;font-size:1.02rem;margin:0;color:var(--ink);letter-spacing:-.01em}
+  .term p{margin:0;font-size:.9rem;line-height:1.5;color:var(--muted)}
+  .term p b{color:var(--ink);font-weight:500}
+  .term code{display:block;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;background:rgba(0,0,0,.35);
+    border:1px solid var(--line);border-radius:8px;padding:6px 9px;white-space:pre-wrap;word-break:break-word}
+  .see{align-self:flex-start;font-family:var(--mono);font-size:.68rem;letter-spacing:.04em;color:var(--accent);text-decoration:none;
+    border-bottom:1px dashed rgba(110,160,255,.4);padding-bottom:1px;transition:color .15s}
+  .see:hover{color:#fff;border-bottom-color:#fff}
+  .hide{display:none!important}
+  mark{background:rgba(255,200,98,.22);color:var(--ink);border-radius:3px;padding:0 1px}
+  .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent)}
+  @media (max-width:600px){.cards{grid-template-columns:1fr}.count{margin-left:0}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html#glossary">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Week 10 &middot; Reference</p>
+  <h1>Glossary</h1>
+  <p class="lede">The words of the week, one sentence each, module by module. <b>Type a word and the list narrows as you go.</b></p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Filter</span>
+      <label class="find"><input id="q" type="search" placeholder="Try port, JSON, bean, entity..." aria-label="Filter terms" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="pic" id="list">
+      <section class="grp">
+        <h2 class="gh">Module 1 · The web</h2>
+        <div class="cards">
+          <article class="term" data-k="api"><h3>API</h3><p>Application programming interface: a way for one program to ask another program to do something, without knowing how it is done inside.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: What an API Is</a></article>
+          <article class="term" data-k="api web"><h3>Web API</h3><p>The same idea over a network: one program sends a message to a program on another machine and gets an answer back.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: What an API Is</a></article>
+          <article class="term" data-k="end front"><h3>Front end</h3><p>What the user sees and clicks: a web page or a phone app. It never talks to the database; it asks the back end.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: The Three Parts of an Application</a></article>
+          <article class="term" data-k="back end"><h3>Back end</h3><p>The program that holds the rules and does the work. It has no screen and only answers requests. The only part that talks to the database.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: The Three Parts of an Application</a></article>
+          <article class="term" data-k="database"><h3>Database</h3><p>Where the data lives, so it is still there tomorrow. In this course: MySQL.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: The Three Parts of an Application</a></article>
+          <article class="term" data-k="client"><h3>Client</h3><p>The program that asks, such as a browser or a phone app. The client always speaks first.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: Client and Server</a></article>
+          <article class="term" data-k="server"><h3>Server</h3><p>The program that waits for requests and answers them. It never starts a conversation.</p><a class="see" href="../visuals/01-what-an-api-is.html">See it: Client and Server</a></article>
+          <article class="term" data-k="address ip"><h3>IP address</h3><p>A number that identifies one machine on a network, such as 142.251.16.138. The street address of a machine.</p><a class="see" href="../visuals/04-follow-a-request.html">See it: Follow a Request</a></article>
+          <article class="term" data-k="domain name"><h3>Domain name</h3><p>A name people use instead of an IP address, such as google.com.</p><a class="see" href="../visuals/04-follow-a-request.html">See it: Follow a Request</a></article>
+          <article class="term" data-k="dns"><h3>DNS</h3><p>Domain Name System: the service your computer asks for the IP address of a name before a request leaves.</p><a class="see" href="../visuals/04-follow-a-request.html">See it: Follow a Request</a></article>
+          <article class="term" data-k="port"><h3>Port</h3><p>A number that identifies one program on a machine. Only one program can listen on a port at a time. 8080: your API. 3306: MySQL.</p><a class="see" href="../visuals/05-ports-on-your-laptop.html">See it: Ports on Your Laptop</a></article>
+          <article class="term" data-k="localhost"><h3>localhost</h3><p>The name that always means this same machine. Its IP address is 127.0.0.1.</p><a class="see" href="../visuals/04-follow-a-request.html">See it: Follow a Request</a></article>
+          <article class="term" data-k="url"><h3>URL</h3><p>The full address of one thing on the web: protocol, host, port, path and query string in one line.</p><a class="see" href="../visuals/06-parts-of-a-url.html">See it: The Parts of a URL</a></article>
+          <article class="term" data-k="query string"><h3>Query string</h3><p>The part of a URL after the ?, with extra options such as genre=RPG.</p><a class="see" href="../visuals/06-parts-of-a-url.html">See it: The Parts of a URL</a></article>
+          <article class="term" data-k="https"><h3>https</h3><p>The same language as http, sent encrypted so nobody in between can read it. Default port 443; http&#x27;s is 80.</p><a class="see" href="../visuals/06-parts-of-a-url.html">See it: The Parts of a URL</a></article>
+          <article class="term" data-k="http"><h3>HTTP</h3><p>HyperText Transfer Protocol: the language of the web. One request, one response, then the exchange is over.</p><a class="see" href="../visuals/14-the-raw-exchange.html">See it: One Request, One Response</a></article>
+          <article class="term" data-k="request"><h3>Request</h3><p>What the client sends: a method, an address, headers and sometimes a body.</p><a class="see" href="../visuals/14-the-raw-exchange.html">See it: One Request, One Response</a></article>
+          <article class="term" data-k="response"><h3>Response</h3><p>What the server sends back: a status code, headers and a body. The server always answers.</p><a class="see" href="../visuals/14-the-raw-exchange.html">See it: What Is in a Response</a></article>
+          <article class="term" data-k="method"><h3>Method</h3><p>The verb of a request: GET reads, POST creates, PUT replaces, DELETE removes.</p><a class="see" href="../visuals/09-build-a-request.html">See it: Build a Request</a></article>
+          <article class="term" data-k="header"><h3>Header</h3><p>Extra information in a request or response, as a name and a value. Content-Type, Accept and Authorization come up most.</p>See it: Headers You Will Meet</article>
+          <article class="term" data-k="body"><h3>Body</h3><p>The data a request or response carries. A GET and a DELETE carry none.</p><a class="see" href="../visuals/14-the-raw-exchange.html">See it: One Exchange, as It Really Travels</a></article>
+          <article class="term" data-k="code status"><h3>Status code</h3><p>A three-digit number that says how a request went. The first digit gives the family: 2xx worked, 4xx the request was wrong, 5xx the server failed.</p><a class="see" href="../visuals/12-status-families.html">See it: Read the First Digit</a></article>
+          <article class="term" data-k="safe"><h3>Safe</h3><p>A method that only reads. GET is safe: asking a hundred times changes nothing.</p><a class="see" href="../visuals/13-send-it-again.html">See it: Send It Again</a></article>
+          <article class="term" data-k="idempotent"><h3>Idempotent</h3><p>Sending it many times leaves things the same as sending it once. GET, PUT and DELETE are; POST is not.</p><a class="see" href="../visuals/13-send-it-again.html">See it: Send It Again</a></article>
+          <article class="term" data-k="json"><h3>JSON</h3><p>JavaScript Object Notation: the plain text format both sides of the web agree on. It belongs to no language.</p><a class="see" href="../visuals/16-what-json-looks-like.html">See it: What JSON Looks Like</a></article>
+          <article class="term" data-k="json object"><h3>JSON object</h3><p>Pairs of key and value between { and }, separated by commas. A key is always text in double quotes.</p><a class="see" href="../visuals/16-what-json-looks-like.html">See it: What JSON Looks Like</a></article>
+          <article class="term" data-k="array"><h3>Array</h3><p>A list of values in order, between [ and ]. An answer that starts with [ is a list; one that starts with { is one thing.</p><a class="see" href="../visuals/16-what-json-looks-like.html">See it: Braces or Brackets</a></article>
+          <article class="term" data-k="nesting"><h3>Nesting</h3><p>A value that is itself an object (or array), inside another object.</p><a class="see" href="../visuals/16-what-json-looks-like.html">See it: Braces or Brackets</a></article>
+          <article class="term" data-k="rest"><h3>REST</h3><p>A set of rules for designing a web API, not a tool or a library. An API that follows them is predictable.</p>See it: What REST Is</article>
+          <article class="term" data-k="resource"><h3>Resource</h3><p>A thing the API offers, such as a game. It has an address: /games is the collection, /games/4 is one item.</p>See it: Collection and Item</article>
+          <article class="term" data-k="collection"><h3>Collection</h3><p>The address of all the items of a resource, such as /games.</p>See it: Collection and Item</article>
+          <article class="term" data-k="endpoint"><h3>Endpoint</h3><p>One method on one address, such as GET /games/4.</p><a class="see" href="../visuals/24-five-endpoints.html">See it: The Five Endpoints</a></article>
+          <article class="term" data-k="crud"><h3>CRUD</h3><p>Create, read, update, delete: the four actions on data. REST is CRUD over HTTP.</p><a class="see" href="../visuals/24-five-endpoints.html">See it: The Five Endpoints</a></article>
+          <article class="term" data-k="stateless"><h3>Stateless</h3><p>The server keeps no memory of earlier requests. Each request must carry everything the server needs to answer it.</p>See it: Every Request Stands Alone</article>
+        </div>
+      </section>
+      <section class="grp">
+        <h2 class="gh">Module 2 · Spring Boot and a first API</h2>
+        <div class="cards">
+          <article class="term" data-k="framework"><h3>Framework</h3><p>Code that runs the program and calls your code at the right moment. With a library it is the other way round: your code is in charge and calls the library.</p><a class="see" href="../visuals/28-who-does-the-work.html">See it: Who Does the Work?</a></article>
+          <article class="term" data-k="spring"><h3>Spring</h3><p>The most widely used Java framework for back ends. It receives requests, talks to databases, handles security, and calls your code for the parts only you can write.</p>See it: What Spring Boot Adds</article>
+          <article class="term" data-k="boot spring"><h3>Spring Boot</h3><p>Spring with the setup already done. It adds starters, auto-configuration and an embedded server. In this workbook, Spring always means Spring used through Spring Boot.</p>See it: What Spring Boot Adds</article>
+          <article class="term" data-k="starter"><h3>Starter</h3><p>One dependency that brings a whole set of libraries tested to work together. Spring Web adds spring-boot-starter-webmvc.</p>See it: What Spring Boot Adds</article>
+          <article class="term" data-k="auto configuration"><h3>Auto-configuration</h3><p>Spring Boot looks at what is in the project and sets it up with sensible defaults: it sees the web starter, so it starts a web server on port 8080.</p>See it: What Spring Boot Adds</article>
+          <article class="term" data-k="embedded server"><h3>Embedded server</h3><p>A web server built into your program. Here it is Tomcat, and it starts when your program starts. Nothing to install.</p>See it: What Spring Boot Adds</article>
+          <article class="term" data-k="initializr spring"><h3>Spring Initializr</h3><p>The official generator of Spring Boot projects. Built into IntelliJ (File, New, Project, Spring Boot) and on the web at start.spring.io.</p>See it: The New Project Wizard</article>
+          <article class="term" data-k="group"><h3>Group</h3><p>Who makes the project, a web domain written backwards: com.pluralsight.</p>See it: The New Project Wizard</article>
+          <article class="term" data-k="artifact"><h3>Artifact</h3><p>The name of the program itself, without a number: game-library. Group and artifact give the package name, com.pluralsight.gamelibrary.</p>See it: The New Project Wizard</article>
+          <article class="term" data-k="pom xml"><h3>pom.xml</h3><p>The project file: the parent with the Spring Boot version, the Java version, and the dependencies.</p>See it: The pom.xml, Part by Part</article>
+          <article class="term" data-k="parent"><h3>Parent</h3><p>spring-boot-starter-parent in pom.xml. It carries the Spring Boot version and knows the version of every library that works with it, so dependencies are listed without a version.</p>See it: The pom.xml, Part by Part</article>
+          <article class="term" data-k="application properties"><h3>application.properties</h3><p>The settings of the program, one per line, as name=value. A new project has one line: spring.application.name.</p>See it: The Project Structure</article>
+          <article class="term" data-k="annotation"><h3>Annotation</h3><p>A label that starts with @, written above a class, a method or a field. It does nothing by itself; it tells a tool something. @Override is read by the compiler, Spring&#x27;s annotations by Spring at startup.</p>See it: What an Annotation Is</article>
+          <article class="term" data-k="@springbootapplication"><h3>@SpringBootApplication</h3><p>On the main class: start here, turn on auto-configuration, and look for my classes in this package and below.</p>See it: The Base Package</article>
+          <article class="term" data-k="base package"><h3>Base package</h3><p>The package of the main class, com.pluralsight.gamelibrary. Spring looks for your classes there and in every package below it, and nowhere else.</p>See it: The Base Package</article>
+          <article class="term" data-k="controller"><h3>Controller</h3><p>The class that receives requests and decides the answer. One per resource: GameController handles every request that starts with /games.</p>See it: What a Controller Is</article>
+          <article class="term" data-k="@restcontroller"><h3>@RestController</h3><p>On a class: this is a controller, and what its methods return is the answer itself, sent back as JSON in the body.</p>See it: Three Annotations</article>
+          <article class="term" data-k="@requestmapping"><h3>@RequestMapping</h3><p>On the class: the base address of every method inside it, as in @RequestMapping(&quot;/games&quot;).</p>See it: Three Annotations</article>
+          <article class="term" data-k="@getmapping"><h3>@GetMapping</h3><p>On a method: ties it to GET and one address. With nothing in the parentheses, the address is the base address of the class.</p>See it: Three Annotations</article>
+          <article class="term" data-k="dispatcher"><h3>Dispatcher</h3><p>One object inside Spring that receives every request first and calls the controller method whose annotations match the method and the path.</p><a class="see" href="../visuals/38-how-a-request-reaches-your-method.html">See it: How a Request Reaches Your Method</a></article>
+          <article class="term" data-k="serialization"><h3>Serialization</h3><p>Turning an object into text so it can travel, here JSON. Jackson builds the JSON from the getters, not from the fields.</p><a class="see" href="../visuals/39-from-object-to-json.html">See it: From Object to JSON</a></article>
+          <article class="term" data-k="jackson"><h3>Jackson</h3><p>The library Spring uses to turn Java objects into JSON. It comes with Spring Web.</p><a class="see" href="../visuals/39-from-object-to-json.html">See it: From Object to JSON</a></article>
+          <article class="term" data-k="tomcat"><h3>Tomcat</h3><p>The embedded web server. It listens on port 8080 and keeps the program running until you stop it.</p>See it: Why It Keeps Running</article>
+          <article class="term" data-k="insomnia"><h3>Insomnia</h3><p>A free desktop program that builds any HTTP request, sends it, and shows the whole answer: status, time, size, body and headers.</p>See it: The Insomnia Window</article>
+          <article class="term" data-k="collection insomnia"><h3>Collection (Insomnia)</h3><p>A named set of saved requests, one per project. Not the same as a REST collection such as /games.</p>See it: A Collection of Requests</article>
+          <article class="term" data-k="layer"><h3>Layer</h3><p>A group of classes with one job that talks only to the layer next to it: controller, service, repository.</p>See it: Two Jobs, Two Layers</article>
+          <article class="term" data-k="service"><h3>Service</h3><p>The class that holds the work on one resource: the data and the rules. It knows nothing about HTTP.</p>See it: Two Jobs, Two Layers</article>
+          <article class="term" data-k="dependency"><h3>Dependency</h3><p>An object that another class needs to do its job. GameService is a dependency of GameController.</p><a class="see" href="../visuals/46-new-or-handed-over.html">See it: What a Dependency Is</a></article>
+          <article class="term" data-k="container"><h3>Container</h3><p>The part of Spring that creates the objects of your program, keeps them, and connects them: scan, create, connect.</p><a class="see" href="../visuals/51-spring-starts-up.html">See it: The Container and Its Beans</a></article>
+          <article class="term" data-k="bean"><h3>Bean</h3><p>An object the container created and keeps. One of each class, shared by every class that asks for it.</p><a class="see" href="../visuals/51-spring-starts-up.html">See it: The Container and Its Beans</a></article>
+          <article class="term" data-k="@component"><h3>@Component</h3><p>Labels any class Spring should create. The general one.</p>See it: Label a Class</article>
+          <article class="term" data-k="@service"><h3>@Service</h3><p>Labels a service class. It is a @Component whose name says its job.</p>See it: Label a Class</article>
+          <article class="term" data-k="@repository"><h3>@Repository</h3><p>Labels a class that talks to the database. Met in Module 3.</p>See it: Label a Class</article>
+          <article class="term" data-k="constructor injection"><h3>Constructor injection</h3><p>A class asks for its dependencies as constructor parameters, and the container passes them in. The field can be final.</p>See it: Constructor Injection</article>
+          <article class="term" data-k="@autowired"><h3>@Autowired</h3><p>Labels where Spring should inject. Optional on a class with only one constructor, so you leave it off.</p>See it: Constructor Injection</article>
+          <article class="term" data-k="dependency injection"><h3>Dependency injection</h3><p>The technique: a class receives its dependencies from outside instead of creating them itself.</p><a class="see" href="../visuals/46-new-or-handed-over.html">See it: Naming the Idea</a></article>
+          <article class="term" data-k="control inversion of"><h3>Inversion of control</h3><p>The principle: control over creating objects moves from your code to the framework. You do not call Spring; Spring calls you.</p><a class="see" href="../visuals/46-new-or-handed-over.html">See it: Naming the Idea</a></article>
+        </div>
+      </section>
+      <section class="grp">
+        <h2 class="gh">Module 3 · Data with JPA</h2>
+        <div class="cards">
+          <article class="term" data-k="api jakarta jpa persistence"><h3>JPA (Jakarta Persistence API)</h3><p>A standard: the rules and annotations that describe how a Java object is stored in a table. On its own it does no work.</p><a class="see" href="../visuals/53-three-names-three-jobs.html">See it: Three Names, Three Jobs</a></article>
+          <article class="term" data-k="hibernate"><h3>Hibernate</h3><p>The engine that follows the JPA rules: it reads your annotations, writes the SQL, runs it through JDBC and turns rows into objects.</p><a class="see" href="../visuals/53-three-names-three-jobs.html">See it: Three Names, Three Jobs</a></article>
+          <article class="term" data-k="data spring"><h3>Spring Data</h3><p>Spring&#x27;s part on top: you write an interface that names the entity, and Spring writes the class behind it.</p><a class="see" href="../visuals/53-three-names-three-jobs.html">See it: Three Names, Three Jobs</a></article>
+          <article class="term" data-k="data source"><h3>data source</h3><p>The object Spring builds from the spring.datasource lines; it hands out connections to the database whenever Hibernate needs one.</p>See it: The Connection Address</article>
+          <article class="term" data-k="data ddl definition language"><h3>DDL (Data Definition Language)</h3><p>The part of SQL that creates and changes tables: CREATE TABLE, ALTER TABLE, DROP TABLE.</p><a class="see" href="../visuals/57-ddl-auto.html">See it: ddl-auto: Who Makes the Tables</a></article>
+          <article class="term" data-k="auto ddl"><h3>ddl-auto</h3><p>The setting that tells Hibernate what to do with your tables at startup: none, validate, update, create, create-drop.</p><a class="see" href="../visuals/57-ddl-auto.html">See it: ddl-auto: Who Makes the Tables</a></article>
+          <article class="term" data-k="show sql"><h3>show-sql</h3><p>The setting that prints every SQL statement Hibernate runs in the console, each line starting with Hibernate:.</p><a class="see" href="../visuals/67-ask-in-java-sql-comes-out.html">See it: Ask in Java, SQL Comes Out</a></article>
+          <article class="term" data-k="connection hikaricp pool"><h3>connection pool (HikariCP)</h3><p>A few open connections Spring Boot keeps and reuses, because opening a connection is slow.</p>See it: The Pool at Startup</article>
+          <article class="term" data-k="entity"><h3>entity</h3><p>A class whose objects are stored as rows of a table.</p><a class="see" href="../visuals/64-class-next-to-table.html">See it: What Makes an Entity</a></article>
+          <article class="term" data-k="@entity"><h3>@Entity</h3><p>On a class: objects of this class are stored in a table. Without it, Hibernate ignores the class.</p><a class="see" href="../visuals/64-class-next-to-table.html">See it: What Makes an Entity</a></article>
+          <article class="term" data-k="@id"><h3>@Id</h3><p>Names the field that is the primary key.</p>See it: The Number the Database Gives</article>
+          <article class="term" data-k="@generatedvalue generationtype identity strategy"><h3>@GeneratedValue(strategy = GenerationType.IDENTITY)</h3><p>The database gives the id number, like AUTO_INCREMENT. You never set the id yourself.</p>See it: The Number the Database Gives</article>
+          <article class="term" data-k="@column @table"><h3>@Table / @Column</h3><p>Give the name of the table and of each column, instead of letting Hibernate guess.</p><a class="see" href="../visuals/64-class-next-to-table.html">See it: Written or Guessed</a></article>
+          <article class="term" data-k="code first"><h3>code first</h3><p>You write the class first and Hibernate creates the table from it. Database first starts from tables that already exist.</p><a class="see" href="../visuals/64-class-next-to-table.html">See it: Written or Guessed</a></article>
+          <article class="term" data-k="repository"><h3>repository</h3><p>The class that talks to the database for one entity: it reads, saves and deletes rows. With Spring Data you write only its interface.</p><a class="see" href="../visuals/67-ask-in-java-sql-comes-out.html">See it: An Interface, and Spring Writes the Class</a></article>
+          <article class="term" data-k="jparepository"><h3>JpaRepository</h3><p>A Spring Data interface that lists the usual database methods; your repository extends it: JpaRepository&lt;Game, Integer&gt;.</p><a class="see" href="../visuals/67-ask-in-java-sql-comes-out.html">See it: An Interface, and Spring Writes the Class</a></article>
+          <article class="term" data-k="@pathvariable"><h3>@PathVariable</h3><p>Takes the piece of the address in braces, such as {id}, converts it and passes it to the method parameter.</p>See it: The Id in the Path</article>
+          <article class="term" data-k="optional"><h3>Optional</h3><p>A box that holds one object or nothing; findById returns one. Open it with orElse.</p><a class="see" href="../visuals/71-a-box-that-may-be-empty.html">See it: A Box That May Be Empty</a></article>
+          <article class="term" data-k="orelse"><h3>orElse</h3><p>Gives the object in the Optional, or the value you pass when the box is empty.</p><a class="see" href="../visuals/71-a-box-that-may-be-empty.html">See it: A Box That May Be Empty</a></article>
+          <article class="term" data-k="responsestatusexception"><h3>ResponseStatusException</h3><p>A Spring exception you throw from a controller to choose the answer: a status and a message.</p><a class="see" href="../visuals/72-which-status.html">See it: An Honest 404</a></article>
+          <article class="term" data-k="httpstatus"><h3>HttpStatus</h3><p>Spring&#x27;s enum of status codes: HttpStatus.OK is 200, NOT_FOUND is 404, BAD_REQUEST is 400.</p><a class="see" href="../visuals/72-which-status.html">See it: An Honest 404</a></article>
+        </div>
+      </section>
+      <section class="grp">
+        <h2 class="gh">Module 4 · Changing data</h2>
+        <div class="cards">
+          <article class="term" data-k="@postmapping"><h3>@PostMapping</h3><p>Ties one controller method to the POST method on one address. Without an address it takes the controller&#x27;s base address, /games, so GET /games and POST /games go to two different methods.</p><a class="see" href="../visuals/76-json-becomes-a-game.html">See it: A POST Carries a Game</a></article>
+          <article class="term" data-k="@requestbody"><h3>@RequestBody</h3><p>On a parameter: build this parameter from the body of the request. The JSON becomes a Java object.</p><a class="see" href="../visuals/76-json-becomes-a-game.html">See it: JSON Becomes a Game</a></article>
+          <article class="term" data-k="deserialization"><h3>Deserialization</h3><p>Turning JSON text into a Java object: Spring calls the empty constructor, then the setter with the same name for each key. The opposite of serialization.</p><a class="see" href="../visuals/76-json-becomes-a-game.html">See it: JSON Becomes a Game</a></article>
+          <article class="term" data-k="responseentity"><h3>ResponseEntity</h3><p>An answer whose status you choose, with the body inside it. ResponseEntity&lt;Game&gt; carries a Game; ResponseEntity&lt;Void&gt; carries no body.</p>See it: An Answer Whose Status You Choose</article>
+          <article class="term" data-k="201 created"><h3>201 Created</h3><p>The status of a successful create: a new thing was made, and here it is.</p>See it: An Answer Whose Status You Choose</article>
+          <article class="term" data-k="@putmapping"><h3>@PutMapping</h3><p>Ties a method to the PUT method. The id comes from the path, the new version of the game from the body.</p><a class="see" href="../visuals/81-load-copy-save.html">See it: PUT Replaces Everything</a></article>
+          <article class="term" data-k="@deletemapping"><h3>@DeleteMapping</h3><p>Ties a method to the DELETE method. The id comes from the path; there is no body.</p>See it: DELETE and 204</article>
+          <article class="term" data-k="204 content no"><h3>204 No Content</h3><p>It worked, and the body is empty on purpose. The answer to a successful DELETE.</p>See it: DELETE and 204</article>
+          <article class="term" data-k="origin"><h3>Origin</h3><p>The first part of an address: protocol, host and port. http://localhost:5173 and http://localhost:8080 are two origins.</p><a class="see" href="../visuals/86-another-origin.html">See it: Another Origin</a></article>
+          <article class="term" data-k="@crossorigin"><h3>@CrossOrigin</h3><p>On the controller: each answer carries Access-Control-Allow-Origin: *, so a browser lets a page from another origin read it.</p><a class="see" href="../visuals/86-another-origin.html">See it: Another Origin</a></article>
+        </div>
+      </section>
+      <section class="grp">
+        <h2 class="gh">Module 5 · Finding and checking data</h2>
+        <div class="cards">
+          <article class="term" data-k="finder method"><h3>Finder method</h3><p>A method declared in the repository interface, with no body, whose name describes the query. Spring reads the name at startup and writes the query: findByGenre becomes where genre = ?.</p><a class="see" href="../visuals/88-build-a-finder.html">See it: Build a Finder</a></article>
+          <article class="term" data-k="countby existsby findby"><h3>findBy / existsBy / countBy</h3><p>The start of a finder name: findBy returns the matching rows as a List, existsBy returns true or false, countBy returns how many.</p><a class="see" href="../visuals/88-build-a-finder.html">See it: Read a Finder Name</a></article>
+          <article class="term" data-k="@requestparam"><h3>@RequestParam</h3><p>Gives a controller method one value from the query string. The parameter name must match the key after the ?.</p><a class="see" href="../visuals/91-the-same-address-a-shorter-list.html">See it: The Same Address, a Shorter List</a></article>
+          <article class="term" data-k="optional parameter"><h3>Optional parameter</h3><p>A @RequestParam(required = false): a value the client may leave out. When it is left out, the parameter is null.</p><a class="see" href="../visuals/91-the-same-address-a-shorter-list.html">See it: The Same Address, a Shorter List</a></article>
+          <article class="term" data-k="compareto"><h3>compareTo</h3><p>How two BigDecimal values are compared: less than 0, 0 or more than 0. price.compareTo(maxPrice) &lt;= 0 means the price is at most maxPrice.</p>See it: Compare with compareTo</article>
+          <article class="term" data-k="validation"><h3>Validation</h3><p>Comparing the data that arrives against rules, and refusing it when a rule is broken, before it reaches the database.</p><a class="see" href="../visuals/98-valid-on-and-off.html">See it: @Valid On and Off</a></article>
+          <article class="term" data-k="constraint"><h3>Constraint</h3><p>One rule on one field, written as an annotation above the field on the entity, such as @NotBlank or @Min(value = 0).</p><a class="see" href="../visuals/97-the-gates-a-body-passes.html">See it: The Gates a Body Passes</a></article>
+          <article class="term" data-k="@notnull"><h3>@NotNull</h3><p>Refuses a missing value (null). Fits any field.</p><a class="see" href="../visuals/97-the-gates-a-body-passes.html">See it: The Gates a Body Passes</a></article>
+          <article class="term" data-k="@notblank"><h3>@NotBlank</h3><p>Refuses null, an empty text and a text of spaces only. For String fields only.</p><a class="see" href="../visuals/97-the-gates-a-body-passes.html">See it: The Gates a Body Passes</a></article>
+          <article class="term" data-k="@max @min"><h3>@Min / @Max</h3><p>Refuse a number below or above the value given. @Min(value = 0) means 0 or more. They let null through.</p><a class="see" href="../visuals/97-the-gates-a-body-passes.html">See it: The Gates a Body Passes</a></article>
+          <article class="term" data-k="@valid"><h3>@Valid</h3><p>In front of @RequestBody: check the object against its rules before the method runs. A broken rule answers 400 and the method never runs.</p><a class="see" href="../visuals/98-valid-on-and-off.html">See it: @Valid On and Off</a></article>
+        </div>
+      </section>
+      <p class="empty hide" id="none">No term matches. Try a shorter word.</p>
+    </div>
+    <p class="hint">Press <b>/</b> to jump to the filter, <b>Esc</b> to clear it. Matches names and definitions. <b>See it</b> opens the page for that term.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var q=$("#q"), terms=[].slice.call(document.querySelectorAll(".term")), groups=[].slice.call(document.querySelectorAll(".grp"));
+
+  /* keep the original text of each name so highlights can be undone */
+  terms.forEach(function(t){
+    var h=t.querySelector("h3");
+    t._name=h.textContent;
+    var c=t.querySelector("code");
+    t._hay=(t.getAttribute("data-k")+" "+t.querySelector("p").textContent+" "+(c?c.textContent:"")).toLowerCase();
+  });
+
+  function mark(text,word){
+    var h=document.createDocumentFragment(), i=word?text.toLowerCase().indexOf(word):-1;
+    if(i<0){h.appendChild(document.createTextNode(text));return h;}
+    h.appendChild(document.createTextNode(text.slice(0,i)));
+    var m=document.createElement("mark"); m.textContent=text.slice(i,i+word.length); h.appendChild(m);
+    h.appendChild(document.createTextNode(text.slice(i+word.length)));
+    return h;
+  }
+
+  function apply(){
+    var words=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown=0;
+    terms.forEach(function(t){
+      var ok=words.every(function(w){return t._hay.indexOf(w)>=0;});
+      t.classList.toggle("hide",!ok);
+      var h=t.querySelector("h3"); h.textContent=""; h.appendChild(mark(t._name,words[0]||""));
+      if(ok) shown++;
+    });
+    groups.forEach(function(g){ g.classList.toggle("hide",!g.querySelector(".term:not(.hide)")); });
+    $("#none").classList.toggle("hide",shown>0);
+    $("#count").innerHTML="<b>"+shown+"</b> of "+terms.length+" terms";
+  }
+
+  q.addEventListener("input",apply);
+  q.addEventListener("keydown",function(e){ if(e.key==="Escape"){ q.value=""; apply(); q.blur(); } });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="/"&&document.activeElement!==q){ e.preventDefault(); q.focus(); }
+  });
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+  apply();
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"reference",current:"glossary"});</script>
+</body>
+</html>

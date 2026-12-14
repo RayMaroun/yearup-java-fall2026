@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 Cheat Sheet | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 4px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-family:var(--body);font-weight:500;font-size:.82rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(110,160,255,.16);border-color:rgba(110,160,255,.55);color:var(--ink)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .pic{position:relative;min-height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);padding:14px}
+  .sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  .sheet.one{grid-template-columns:minmax(0,1fr)}
+  .card{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);padding:14px 16px 12px;
+    transition:border-color .2s,opacity .2s;min-width:0}
+  .card:hover{border-color:rgba(110,160,255,.35)}
+  .card[hidden]{display:none}
+  .card h2{font-family:var(--disp);font-weight:700;font-size:1.02rem;letter-spacing:-.01em;margin:0 0 10px;color:var(--ink);
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .card h2 .wb{font-family:var(--mono);font-weight:400;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .row{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;padding:5px 0;border-top:1px solid rgba(255,255,255,.04);align-items:baseline}
+  .row:first-of-type{border-top:0}
+  .k{font-size:.78rem;color:var(--muted);line-height:1.35}
+  .row code{font-family:var(--mono);font-size:.8rem;color:#bcd0ff;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+  .row code .c{color:#6f7f9e}
+  .row code .w{color:var(--warn)}
+  .row code .g{color:var(--good)}
+  .see{margin:10px 0 0;padding-top:9px;border-top:1px solid var(--line);font-family:var(--mono);font-size:.7rem;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+  .see a{color:var(--accent);text-decoration:none;transition:color .15s}
+  .see a:hover{color:#fff;text-decoration:underline}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent);font-weight:500}
+  .tbl{width:100%;border-collapse:collapse;margin:8px 0 2px}
+  .tbl th{font-family:var(--mono);font-weight:400;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:4px 8px 7px 0;border-bottom:1px solid var(--line)}
+  .tbl td{padding:6px 8px 6px 0;border-top:1px solid rgba(255,255,255,.04);font-size:.8rem}
+  .tbl td:first-child{font-family:var(--mono);color:#bcd0ff}
+  .tbl td.y{color:var(--good)} .tbl td.n{color:var(--warn)}
+  /* a result table, drawn as the database gives it back */
+  .res{border-collapse:collapse;font-family:var(--mono);font-size:.74rem;margin:2px 0 0}
+  .res th{font-weight:400;color:var(--muted);text-align:left;padding:3px 14px 4px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+  .res td{padding:3px 14px 3px 0;border-top:1px solid rgba(255,255,255,.05);color:var(--ink);white-space:nowrap}
+  .res td.num,.res th.num{text-align:right}
+  .res td.null{color:var(--muted);font-style:italic}
+  .res caption{caption-side:bottom;text-align:left;color:var(--muted);font-size:.68rem;padding-top:4px}
+  @media (max-width:860px){
+    .sheet{grid-template-columns:minmax(0,1fr)}
+    .row{grid-template-columns:minmax(0,1fr);gap:2px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  .row.one{grid-template-columns:minmax(0,1fr)}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#cheat-sheet">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Week 10 &middot; Reference</p>
+  <h1>Week 10 Cheat Sheet</h1>
+  <p class="lede">The patterns of the week, one line per idea. <b>Pick a module to see only its cards; every card links to the page that shows it moving.</b></p>
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Module</span>
+      <div class="chips" id="chips" role="group" aria-label="Filter by module">
+        <button class="chip on" data-t="all" aria-pressed="true">All</button>
+        <button class="chip" data-t="m1" aria-pressed="false">The web</button>
+        <button class="chip" data-t="m2" aria-pressed="false">Spring Boot</button>
+        <button class="chip" data-t="m3" aria-pressed="false">JPA</button>
+        <button class="chip" data-t="m4" aria-pressed="false">Changing data</button>
+        <button class="chip" data-t="m5" aria-pressed="false">Finding and checking</button>
+      </div>
+    </div>
+    <div class="pic">
+      <div class="sheet" id="sheet">
+        <section class="card" data-t="m1">
+          <h2>The parts of a URL <span class="wb">Module 1</span></h2>
+          <div class="row one"><code>http://localhost:8080/games?genre=RPG</code></div>
+          <div class="row one"><code>Protocol http: which language the two sides speak</code></div>
+          <div class="row"><span class="k">Host localhost</span><code>which machine</code></div>
+          <div class="row"><span class="k">Port 8080</span><code>which program on that machine (no port written: 80 for http, 443 for https)</code></div>
+          <div class="row"><span class="k">Path /games</span><code>which thing you are asking about</code></div>
+          <div class="row one"><code>Query string ?genre=RPG: extra options, after the ?</code></div>
+          <p class="see">See it:
+            <a href="../visuals/04-follow-a-request.html">Follow a Request</a>
+            <a href="../visuals/06-parts-of-a-url.html">The Parts of a URL</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>The four methods <span class="wb">Module 1</span></h2>
+          <div class="row"><span class="k">GET</span><code>read something, no body</code></div>
+          <div class="row"><span class="k">POST</span><code>create something new, body = the new data</code></div>
+          <div class="row"><span class="k">PUT</span><code>replace something that exists, body = the full new version</code></div>
+          <div class="row"><span class="k">DELETE</span><code>remove something, no body</code></div>
+          <p class="see">See it:
+            <a href="../visuals/09-build-a-request.html">Build a Request</a>
+            <a href="../visuals/14-the-raw-exchange.html">One Request, One Response</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>Status codes <span class="wb">Module 1</span></h2>
+          <div class="row"><span class="k">2xx it worked</span><code>200 OK, 201 Created, 204 No Content</code></div>
+          <div class="row one"><code>4xx the request was wrong, the client fixes it: 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 405 Method Not Allowed, 409 Conflict</code></div>
+          <div class="row one"><code>5xx the server failed, the server&#x27;s programmer fixes it: 500 Internal Server Error</code></div>
+          <div class="row"><span class="k">Read the first digit first</span><code>a 4 means look at what you sent, a 5 means look at the server&#x27;s code</code></div>
+          <p class="see">See it:
+            <a href="../visuals/12-status-families.html">Read the First Digit</a>
+            <a href="../games/first-digit-first.html">First Digit First</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>A raw exchange <span class="wb">Module 1</span></h2>
+          <div class="row one"><code>GET /games/4 HTTP/1.1
+Host: localhost:8080
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+(empty line, then the body)</code></div>
+          <p class="see">See it:
+            <a href="../visuals/14-the-raw-exchange.html">One Exchange, as It Really Travels</a>
+            <a href="../visuals/04-follow-a-request.html">Follow a Request</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>Safe and idempotent <span class="wb">Module 1</span></h2>
+          <div class="row"><span class="k">GET</span><code>safe and idempotent</code></div>
+          <div class="row"><span class="k">PUT, DELETE</span><code>idempotent, safe to send again after a network failure</code></div>
+          <div class="row"><span class="k">POST</span><code>neither</code></div>
+          <p class="see">See it:
+            <a href="../visuals/13-send-it-again.html">Send It Again</a>
+            <a href="../visuals/09-build-a-request.html">Build a Request</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>JSON values <span class="wb">Module 1</span></h2>
+          <div class="row one"><code>Text &quot;Celeste&quot; (double quotes)</code></div>
+          <div class="row one"><code>Number 19.99</code></div>
+          <div class="row one"><code>true / false</code></div>
+          <div class="row one"><code>null</code></div>
+          <div class="row one"><code>Object { &quot;key&quot;: value, ... }</code></div>
+          <div class="row one"><code>Array [ value, value ]</code></div>
+          <div class="row one"><code>{ means one thing, [ means a list</code></div>
+          <p class="see">See it:
+            The Six Kinds of Value
+            <a href="../visuals/39-from-object-to-json.html">JSON Next to Java</a>
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>REST naming rules <span class="wb">Module 1</span></h2>
+          <div class="row"><span class="k">Nouns, never verbs</span><code>/games, not /getGames</code></div>
+          <div class="row"><span class="k">Plural</span><code>/games for the collection, /games/4 for one</code></div>
+          <div class="row"><span class="k">Id in the path</span><code>/games/4, not /games?id=4</code></div>
+          <div class="row"><span class="k">Filters in the query string</span><code>/games?genre=RPG, not /games/rpg</code></div>
+          <div class="row"><span class="k">A resource inside another</span><code>/studios/3/games</code></div>
+          <p class="see">See it:
+            Four Naming Rules
+            What REST Is
+          </p>
+        </section>
+        <section class="card" data-t="m1">
+          <h2>Five endpoints, a complete API for one resource <span class="wb">Module 1</span></h2>
+          <div class="row"><span class="k">GET /games</span><code>read all, 200 (SELECT)</code></div>
+          <div class="row"><span class="k">GET /games/4</span><code>read one, 200 (SELECT)</code></div>
+          <div class="row"><span class="k">POST /games</span><code>create, 201 (INSERT)</code></div>
+          <div class="row"><span class="k">PUT /games/4</span><code>replace, 200 (UPDATE)</code></div>
+          <div class="row"><span class="k">DELETE /games/4</span><code>remove, 204 (DELETE)</code></div>
+          <p class="see">See it:
+            <a href="../visuals/24-five-endpoints.html">The Five Endpoints</a>
+            <a href="../games/name-the-address.html">Name the Address</a>
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>New Spring Boot project in IntelliJ <span class="wb">Module 2</span></h2>
+          <div class="row one"><code>File &gt; New &gt; Project &gt; Spring Boot</code></div>
+          <div class="row one"><code>Name game-library-1 (the number goes here)</code></div>
+          <div class="row one"><code>Type Maven</code></div>
+          <div class="row one"><code>Group com.pluralsight</code></div>
+          <div class="row one"><code>Artifact game-library (no number)</code></div>
+          <div class="row one"><code>Package name com.pluralsight.gamelibrary</code></div>
+          <div class="row one"><code>JDK 17</code></div>
+          <div class="row one"><code>Java 17</code></div>
+          <div class="row one"><code>Packaging Jar</code></div>
+          <div class="row"><span class="k">Next</span><code>Spring Boot 4.2.0, dependency Spring Web (Web group) &gt; Create</code></div>
+          <div class="row"><span class="k">After every change to pom.xml</span><code>reload Maven</code></div>
+          <p class="see">See it:
+            The New Project Wizard
+            The pom.xml, Part by Part
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>The shape of a project <span class="wb">Module 2</span></h2>
+          <div class="row"><span class="k">pom.xml</span><code>parent spring-boot-starter-parent 4.2.0, dependencies without a version</code></div>
+          <div class="row one"><code>src/main/java/com/pluralsight/gamelibrary: the main class, and controllers, service, repository, models below it</code></div>
+          <div class="row one"><code>src/main/resources/application.properties: spring.application.name=game-library-1</code></div>
+          <div class="row"><span class="k">src/test/java</span><code>tests (Module 7)</code></div>
+          <p class="see">See it:
+            The Project Structure
+            The pom.xml, Part by Part
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>The shape of a controller <span class="wb">Module 2</span></h2>
+          <div class="row"><span class="k">@RestController on the class</span><code>what the methods return is the answer, as JSON</code></div>
+          <div class="row one"><code>@RequestMapping(&quot;/games&quot;) on the class: the base address</code></div>
+          <div class="row"><span class="k">@GetMapping on a method</span><code>GET on the base address, so GET /games</code></div>
+          <div class="row"><span class="k">Return a List&lt;Game&gt;</span><code>Spring sends a JSON array with 200 OK</code></div>
+          <p class="see">See it:
+            What a Controller Is
+            Three Annotations
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>Java to JSON (Jackson reads the getters) <span class="wb">Module 2</span></h2>
+          <div class="row one"><code>getTitle() &gt; &quot;title&quot;</code></div>
+          <div class="row one"><code>getReleaseYear() &gt; &quot;releaseYear&quot;</code></div>
+          <div class="row one"><code>isMultiplayer() &gt; &quot;multiplayer&quot;</code></div>
+          <div class="row one"><code>String &gt; text in quotes</code></div>
+          <div class="row one"><code>int, BigDecimal &gt; number</code></div>
+          <div class="row one"><code>boolean &gt; true or false</code></div>
+          <div class="row one"><code>List&lt;Game&gt; &gt; an array of objects</code></div>
+          <div class="row one"><code>a field of another class &gt; an object inside the object</code></div>
+          <p class="see">See it:
+            <a href="../visuals/39-from-object-to-json.html">From Object to JSON</a>
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>A service, handed over <span class="wb">Module 2</span></h2>
+          <div class="row"><span class="k">@Service on GameService</span><code>the container creates one bean</code></div>
+          <div class="row one"><code>private final GameService gameService; plus a constructor GameController(GameService gameService)</code></div>
+          <div class="row one"><code>Nobody in your code calls new GameService(): Spring calls the constructor</code></div>
+          <div class="row"><span class="k">One constructor</span><code>no @Autowired needed</code></div>
+          <p class="see">See it:
+            Constructor Injection
+            <a href="../visuals/46-new-or-handed-over.html">New, or Handed Over?</a>
+          </p>
+        </section>
+        <section class="card" data-t="m2">
+          <h2>Run and test <span class="wb">Module 2</span></h2>
+          <div class="row one"><code>Run the main class with the green arrow; stop with the red square before running again</code></div>
+          <div class="row"><span class="k">Console</span><code>Tomcat started on port 8080 (http) with context path &#x27;/&#x27;</code></div>
+          <div class="row one"><code>Started GameLibrary1Application in ... seconds</code></div>
+          <div class="row one"><code>Every code change needs a restart</code></div>
+          <div class="row"><span class="k">Insomnia</span><code>one collection per project, one saved request per endpoint, named for what it does (GET all games)</code></div>
+          <p class="see">See it:
+            The First Run
+            A Collection of Requests
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>Two dependencies (pom.xml) <span class="wb">Module 3</span></h2>
+          <div class="row"><span class="k">spring-boot-starter-data-jpa</span><code>JPA, Hibernate, Spring Data, a connection pool</code></div>
+          <div class="row"><span class="k">mysql-connector-j, scope runtime</span><code>the MySQL driver</code></div>
+          <div class="row"><span class="k">Spring Initializr</span><code>Spring Data JPA, MySQL Driver</code></div>
+          <p class="see">See it:
+            Two Dependencies
+            The Connection Address
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>application.properties <span class="wb">Module 3</span></h2>
+          <div class="row one"><code>spring.datasource.url=jdbc:mysql://localhost:3306/gamelibrary
+spring.datasource.username=root
+spring.datasource.password=yearup26
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.open-in-view=false
+spring.web.error.include-message=always</code></div>
+          <p class="see">See it:
+            The Connection Address
+            <a href="../visuals/57-ddl-auto.html">ddl-auto: Who Makes the Tables</a>
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>ddl-auto values <span class="wb">Module 3</span></h2>
+          <div class="row"><span class="k">none</span><code>does nothing to the tables</code></div>
+          <div class="row"><span class="k">validate</span><code>checks tables match the classes, stops the program if not</code></div>
+          <div class="row"><span class="k">update</span><code>creates missing tables, adds missing columns; never renames or deletes</code></div>
+          <div class="row"><span class="k">create</span><code>drops and recreates every table, empty, at each start</code></div>
+          <div class="row"><span class="k">create-drop</span><code>like create, and drops everything when the program stops</code></div>
+          <p class="see">See it:
+            <a href="../visuals/57-ddl-auto.html">ddl-auto: Who Makes the Tables</a>
+            <a href="../visuals/64-class-next-to-table.html">Class Next to Table</a>
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>The shape of an entity <span class="wb">Module 3</span></h2>
+          <div class="row one"><code>@Entity and @Table(name = &quot;games&quot;) on the class</code></div>
+          <div class="row one"><code>@Id, @GeneratedValue(strategy = GenerationType.IDENTITY), @Column(name = &quot;game_id&quot;) on the id</code></div>
+          <div class="row one"><code>@Column(name = &quot;...&quot;) on every other field</code></div>
+          <div class="row one"><code>an empty constructor for Hibernate, the full one for your code</code></div>
+          <div class="row one"><code>imports from jakarta.persistence</code></div>
+          <p class="see">See it:
+            <a href="../visuals/64-class-next-to-table.html">What Makes an Entity</a>
+            <a href="../visuals/64-class-next-to-table.html">Written or Guessed</a>
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>Java types and MySQL types <span class="wb">Module 3</span></h2>
+          <div class="row one"><code>int -&gt; int</code></div>
+          <div class="row one"><code>String -&gt; varchar(255)</code></div>
+          <div class="row one"><code>BigDecimal -&gt; decimal(38,2)</code></div>
+          <div class="row one"><code>boolean -&gt; bit(1)</code></div>
+          <p class="see">See it:
+            <a href="../visuals/64-class-next-to-table.html">Java Types, MySQL Types</a>
+            <a href="../visuals/64-class-next-to-table.html">Class Next to Table</a>
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>Repository <span class="wb">Module 3</span></h2>
+          <div class="row one"><code>public interface GameRepository extends JpaRepository&lt;Game, Integer&gt; { }</code></div>
+          <div class="row one"><code>in the package repository</code></div>
+          <div class="row one"><code>findAll(), findById(id), save(game), deleteById(id), existsById(id), count()</code></div>
+          <div class="row one"><code>the service receives it in its constructor; nothing to new</code></div>
+          <p class="see">See it:
+            <a href="../visuals/67-ask-in-java-sql-comes-out.html">An Interface, and Spring Writes the Class</a>
+            <a href="../visuals/67-ask-in-java-sql-comes-out.html">Ask in Java, SQL Comes Out</a>
+          </p>
+        </section>
+        <section class="card" data-t="m3">
+          <h2>One by id, and an honest 404 <span class="wb">Module 3</span></h2>
+          <div class="row one"><code>@GetMapping(&quot;/{id}&quot;) with @PathVariable int id</code></div>
+          <div class="row"><span class="k">service</span><code>gameRepository.findById(id).orElse(null)</code></div>
+          <div class="row"><span class="k">controller</span><code>if null, throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No game with id &quot; + id)</code></div>
+          <p class="see">See it:
+            The Id in the Path
+            <a href="../visuals/72-which-status.html">An Honest 404</a>
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>Create: POST /games <span class="wb">Module 4</span></h2>
+          <div class="row one"><code>@PostMapping + @RequestBody Game game</code></div>
+          <div class="row"><span class="k">Service</span><code>game.setGameId(0); then gameRepository.save(game)</code></div>
+          <div class="row one"><code>return ResponseEntity.status(HttpStatus.CREATED).body(saved);</code></div>
+          <div class="row"><span class="k">Answer</span><code>201 with the new game and the id MySQL gave it</code></div>
+          <p class="see">See it:
+            <a href="../visuals/76-json-becomes-a-game.html">A POST Carries a Game</a>
+            An Answer Whose Status You Choose
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>A body without a gameId <span class="wb">Module 4</span></h2>
+          <div class="row"><span class="k">application.properties</span><code>spring.jackson.deserialization.fail-on-null-for-primitives=false</code></div>
+          <div class="row one"><code>Without it Spring Boot 4 answers 400: Cannot map `null` into type `int`</code></div>
+          <p class="see">See it:
+            <a href="../visuals/76-json-becomes-a-game.html">JSON Becomes a Game</a>
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>Replace: PUT /games/{id} <span class="wb">Module 4</span></h2>
+          <div class="row one"><code>@PutMapping(&quot;/{id}&quot;) + @PathVariable int id + @RequestBody Game game</code></div>
+          <div class="row"><span class="k">Load</span><code>findById(id).orElse(null); null means 404</code></div>
+          <div class="row"><span class="k">Copy</span><code>one setter line for every field except the id (five for Game)</code></div>
+          <div class="row"><span class="k">Save</span><code>the loaded game has an existing id, so save runs an UPDATE</code></div>
+          <div class="row"><span class="k">Answer</span><code>200 with the saved game</code></div>
+          <p class="see">See it:
+            <a href="../visuals/81-load-copy-save.html">Load, Copy, Save</a>
+            <a href="../visuals/81-load-copy-save.html">PUT Replaces Everything</a>
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>Remove: DELETE /games/{id} <span class="wb">Module 4</span></h2>
+          <div class="row one"><code>@DeleteMapping(&quot;/{id}&quot;); service: existsById, then deleteById</code></div>
+          <div class="row one"><code>return ResponseEntity.noContent().build();  type ResponseEntity&lt;Void&gt;</code></div>
+          <div class="row"><span class="k">Answer</span><code>204, no body</code></div>
+          <p class="see">See it:
+            DELETE and 204
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>The honest 404 <span class="wb">Module 4</span></h2>
+          <div class="row"><span class="k">Service says not there</span><code>null from update, false from delete</code></div>
+          <div class="row"><span class="k">Controller</span><code>throw new ResponseStatusException(HttpStatus.NOT_FOUND, &quot;No game with id &quot; + id);</code></div>
+          <p class="see">See it:
+            The Honest 404
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>Choosing the status <span class="wb">Module 4</span></h2>
+          <div class="row"><span class="k">GET /games</span><code>200 with a list</code></div>
+          <div class="row"><span class="k">GET /games/5</span><code>200, or 404</code></div>
+          <div class="row"><span class="k">POST /games</span><code>201, or 400</code></div>
+          <div class="row"><span class="k">PUT /games/5</span><code>200, or 404, or 400</code></div>
+          <div class="row"><span class="k">DELETE /games/5</span><code>204, or 404</code></div>
+          <div class="row"><span class="k">A 500 is never a choice</span><code>it is a bug</code></div>
+          <p class="see">See it:
+            Choose the Status
+            <a href="../games/pick-the-status.html">Pick the Status</a>
+          </p>
+        </section>
+        <section class="card" data-t="m4">
+          <h2>Another origin <span class="wb">Module 4</span></h2>
+          <div class="row one"><code>@CrossOrigin under @RequestMapping(&quot;/games&quot;) on the controller</code></div>
+          <div class="row"><span class="k">Insomnia is not a browser</span><code>it works with or without it</code></div>
+          <p class="see">See it:
+            <a href="../visuals/86-another-origin.html">Another Origin</a>
+          </p>
+        </section>
+        <section class="card" data-t="m5">
+          <h2>Finder method names <span class="wb">Module 5</span></h2>
+          <div class="row one"><code>findByGenre(String genre)  -&gt;  genre = ?
+findByPriceLessThan(BigDecimal price)  -&gt;  price &lt; ?
+findByReleaseYearGreaterThanEqual(int year)  -&gt;  release_year &gt;= ?
+findByPriceBetween(BigDecimal min, BigDecimal max)  -&gt;  price between ? and ?
+findByTitleContaining(String text)  -&gt;  title like &#x27;%text%&#x27;
+findByMultiplayerTrue()  -&gt;  multiplayer = true
+findByGenreAndMultiplayer(String genre, boolean multiplayer)
+The field is the Java name, never the column; no match gives an empty list</code></div>
+          <p class="see">See it:
+            <a href="../visuals/88-build-a-finder.html">Read a Finder Name</a>
+            <a href="../visuals/88-build-a-finder.html">Build a Finder</a>
+          </p>
+        </section>
+        <section class="card" data-t="m5">
+          <h2>Optional filters on one address <span class="wb">Module 5</span></h2>
+          <div class="row one"><code>GET /games?genre=Action&amp;maxPrice=30</code></div>
+          <div class="row one"><code>@RequestParam(required = false) String genre</code></div>
+          <div class="row one"><code>@RequestParam(required = false) BigDecimal maxPrice</code></div>
+          <div class="row"><span class="k">Types that can be null</span><code>String, Integer (not int), BigDecimal (not double), Boolean (not boolean)</code></div>
+          <p class="see">See it:
+            <a href="../visuals/91-the-same-address-a-shorter-list.html">The Same Address, a Shorter List</a>
+            Absent Means null
+          </p>
+        </section>
+        <section class="card" data-t="m5">
+          <h2>Filters in the service <span class="wb">Module 5</span></h2>
+          <div class="row one"><code>.filter(game -&gt; genre == null || game.getGenre().equalsIgnoreCase(genre))</code></div>
+          <div class="row one"><code>.filter(game -&gt; maxPrice == null || game.getPrice().compareTo(maxPrice) &lt;= 0)</code></div>
+          <div class="row one"><code>A null value skips its filter; every filter can only make the list shorter</code></div>
+          <p class="see">See it:
+            <a href="../visuals/91-the-same-address-a-shorter-list.html">One Filter After Another</a>
+            <a href="../visuals/91-the-same-address-a-shorter-list.html">The Same Address, a Shorter List</a>
+          </p>
+        </section>
+        <section class="card" data-t="m5">
+          <h2>Finder or stream <span class="wb">Module 5</span></h2>
+          <div class="row"><span class="k">Finder</span><code>one fixed question, MySQL filters, only the matching rows are loaded</code></div>
+          <div class="row"><span class="k">Stream</span><code>several optional filters in any combination, every row is loaded</code></div>
+          <p class="see">See it:
+            Finder or Stream?
+            <a href="../visuals/88-build-a-finder.html">Read a Finder Name</a>
+          </p>
+        </section>
+        <section class="card" data-t="m5">
+          <h2>Validation <span class="wb">Module 5</span></h2>
+          <div class="row"><span class="k">pom.xml</span><code>spring-boot-starter-validation, then reload Maven</code></div>
+          <div class="row"><span class="k">On the entity</span><code>@NotBlank(message = &quot;Title is required&quot;)</code></div>
+          <div class="row one"><code>@NotNull(message = &quot;Price is required&quot;) and @Min(value = 0, message = &quot;Price cannot be negative&quot;)</code></div>
+          <div class="row"><span class="k">Controller</span><code>create(@Valid @RequestBody Game game), and the same on update</code></div>
+          <div class="row"><span class="k">application.properties</span><code>spring.web.error.include-binding-errors=always</code></div>
+          <div class="row one"><code>In the 400 answer read field, rejectedValue, defaultMessage</code></div>
+          <p class="see">See it:
+            <a href="../visuals/97-the-gates-a-body-passes.html">The Gates a Body Passes</a>
+            <a href="../visuals/98-valid-on-and-off.html">@Valid On and Off</a>
+          </p>
+        </section>
+      </div>
+    </div>
+    <p class="hint" id="hint">Showing <b id="count"></b> of <b id="total"></b> cards. Java 17, Spring Boot 4.2.0, MySQL 8.0. The examples use the game library.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cards=Array.prototype.slice.call(document.querySelectorAll("#sheet .card"));
+  var chips=Array.prototype.slice.call(document.querySelectorAll("#chips .chip"));
+
+  function show(t){
+    var n=0;
+    cards.forEach(function(c){
+      var on=(t==="all"||c.getAttribute("data-t")===t);
+      c.hidden=!on; if(on) n++;
+    });
+    chips.forEach(function(b){
+      var on=b.getAttribute("data-t")===t;
+      b.classList.toggle("on",on); b.setAttribute("aria-pressed",on?"true":"false");
+    });
+    $("#sheet").classList.toggle("one",n===1);
+    $("#count").textContent=n;
+  }
+  $("#chips").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(b) show(b.getAttribute("data-t")); });
+  $("#total").textContent=cards.length;
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+  show("all");
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"reference",current:"cheat-sheet"});</script>
+</body>
+</html>
