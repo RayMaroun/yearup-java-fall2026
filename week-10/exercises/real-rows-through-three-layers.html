@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Rows Through Three Layers | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- companion: everything visible, a checklist you tick ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .side>div{min-width:0} .console{overflow-x:auto}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.78rem;line-height:1.65;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  /* flow picture and example */
+  .flow{display:flex;flex-direction:column;gap:4px}
+  .flow .nd{display:flex;gap:12px;align-items:baseline;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);padding:8px 12px}
+  .flow .nd b{flex:0 0 6.5rem;font-family:var(--mono);font-size:.78rem;font-weight:500;color:var(--ink)}
+  .flow .nd span{font-size:.82rem;color:var(--muted);line-height:1.4}
+  .flow .nd.you{border-color:rgba(255,200,98,.45)} .flow .nd.you b{color:var(--gold)}
+  .flow .nd.db{border-color:rgba(110,160,255,.45)} .flow .nd.db b{color:var(--accent)}
+  .flow .ar{padding-left:3.2rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.2}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#real-rows-through-three-layers">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-4 &middot; Exercise 6</p>
+  <h1>Real Rows Through Three Layers</h1>
+  <p class="lede"><b>Your API stops answering from a list in memory and answers from MySQL.</b></p>
+
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>Your API stops answering from a list in memory. It reads the sneakers from MySQL, all of them or one by its id, and it answers honestly when a sneaker does not exist.</p>
+        </div>
+
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="box brief" style="margin-bottom:12px"><p><span class="no">Before task 1: make the new project and bring your code over, as in <a href="../exercises/new-project-old-code.html" style="color:#bcd0ff">New Project, Old Code</a>.</span></p></div>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 18 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">The flow of GET /sneakers/1</p>
+          <div class="flow">
+            <div class="nd you"><b>Insomnia</b><span>GET /sneakers/1</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd"><b>controller</b><span>takes the id from the path, decides the status</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd"><b>service</b><span>asks for sneaker 1: found or not found</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd"><b>repository</b><span>findById: an interface, Spring wrote the class</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd db"><b>sneakers</b><span>the table, twelve rows</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="lab">What a finished run looks like</p>
+          <div class="console"><div class="cl">Insomnia, GET /sneakers/1</div><span class="mu">200 OK</span>
+{"sneakerId": 1, "brand": "Nike",
+ "model": "Air Max 90", "price": 130.00,
+ "releaseYear": 2020,
+ "limitedEdition": false}
+
+<div class="cl">Insomnia, GET /sneakers/9999</div><span class="mu">404 Not Found</span>
+{"status": 404, "error": "Not Found",
+ "message": "<span class="mu">your message, with 9999 in it</span>",
+ "path": "/sneakers/9999", ...}</div>
+          <p class="note">Yours will differ: your field names and your message. In the console, every GET prints a <code>Hibernate: select ...</code> line.</p>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>Unknown column in the sample script.</b> Your column names differ from the ones Exercise 5 gives: brand, model, price, release_year, limited_edition. Fix the <code>@Column</code> names, or the table.</li>
+            <li><b>Not twelve rows, or ids that do not start at 1.</b> Run <code>sneakerdrops-data.sql</code> again: it empties the table first, then inserts the twelve sneakers, ids 1 to 12.</li>
+            <li><b>404 with no message.</b> <code>spring.web.error.include-message=always</code> is missing. <code>server.error...</code> does nothing in Spring Boot 4.</li>
+            <li><b>Table 'sneakerdrops.sneakers' doesn't exist</b> when the script runs: start the app once first, so Hibernate creates the table.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links">
+            <a href="../visuals/67-ask-in-java-sql-comes-out.html">Ask in Java, SQL Comes Out</a>
+            <a href="../visuals/71-a-box-that-may-be-empty.html">A Box That May Be Empty</a>
+            <a href="../visuals/72-which-status.html">Which Status?</a>
+            <a href="../visuals/74-one-request-three-layers.html">One Request, Three Layers</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Each layer keeps its one job.</b> The repository reads the table, the service says found or not found, and the controller turns that into 200 or 404.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w10-real-rows-through-three-layers";
+
+  var STEPS=[
+ {"t": "Create a package <code>repository</code> under the base package. In it, create the repository of the entity <code>Sneaker</code>: an interface named <code>SneakerRepository</code>, with nothing between its braces. Check: restart. The console says <code>Found 1 JPA repository interface.</code>", "d": "A new package <b>repository</b>, and in it an interface. The entity first, then the type of its id, as an object type. Nothing inside the braces.", "ok": "Found 1 JPA repository interface. in the console"},
+ {"t": "Open the script <code>sneakerdrops-data.sql</code>, the file your instructor shared, in Workbench and run it. Check: <code>SELECT * FROM sneakers;</code> shows twelve rows, with the ids 1 to 12, and <code>SELECT * FROM brands;</code> shows four rows.", "d": "The app must have started once, so the table exists. The script empties the table first, so you can run it again at any time.", "ok": "twelve rows, ids 1 to 12"},
+ {"t": "Delete the list of sneakers from <code>SneakerService</code>: the field <code>sneakers</code>, and the constructor that fills it with five sneakers. Check: the method <code>getAll</code> shows red. Task 5 fixes it.", "d": "Remove the field and the whole constructor. Red in <b>getAll</b> is expected: it still names the old list.", "ok": "no list left, getAll red for now"},
+ {"t": "Give <code>SneakerService</code> its repository by constructor injection: Spring hands it a <code>SneakerRepository</code>, and the service keeps it in a field named <code>sneakerRepository</code>. The service never writes <code>new</code> for the repository. Check: the field and the constructor show no red.", "d": "The repository arrives the way the services arrived in section 2-4: through the constructor.", "ok": "field and constructor, no red"},
+ {"t": "Change <code>getAll</code> of <code>SneakerService</code> so it returns every row of the table <code>sneakers</code>, read through the repository. Leave <code>SneakerController</code> as it is. Check: restart. In Insomnia, send <code>GET http://localhost:8080/sneakers</code>. It answers the twelve sneakers, and the console shows a <code>Hibernate: select</code> line.", "d": "The controller does not change. Send <b>GET /sneakers</b> in Insomnia and watch the console.", "ok": "twelve sneakers, and a Hibernate: select line in the console"},
+ {"t": "Add a method <code>getById</code> to <code>SneakerService</code>. It receives an <code>int</code> named <code>id</code> and returns the <code>Sneaker</code> with this id, or <code>null</code> when no row has this id. It works the way <code>getById</code> of <code>GameService</code> does in the lesson. Check: the class shows no red.", "d": "<b>findById</b> gives an Optional, a box that may be empty. Section 3-4 shows how to open it, for the game library.", "ok": "getById in the service, no red"},
+ {"t": "Add a method <code>getById</code> to <code>SneakerController</code>. It answers a GET on <code>/sneakers</code> followed by an id, for example <code>/sneakers/1</code>. It takes the id from the address, as an <code>int</code> named <code>id</code>, and returns a <code>Sneaker</code>: what <code>getById</code> of the service gives. Check: restart. In Insomnia, open a new request <code>GET http://localhost:8080/sneakers/1</code>. It answers <code>200 OK</code> with the Nike Air Max 90.", "d": "The name in the braces of <b>/{id}</b> and the name of the parameter match.", "ok": "GET /sneakers/1 answers 200 with one sneaker"},
+ {"t": "Make <code>getById</code> of <code>SneakerController</code> answer <code>404 Not Found</code> when no sneaker has this id, with a message that names the id, for example <code>No sneaker with id 9999</code> for the id 9999. Check: restart. <code>GET http://localhost:8080/sneakers/9999</code> answers <code>404 Not Found</code>.", "d": "Section 3-4 shows a 404 for the game library. The status constants are in <b>HttpStatus</b>.", "ok": "GET /sneakers/9999 answers 404"},
+ {"t": "Add the setting that shows your message in the answer to <code>application.properties</code>, and set it to <code>always</code>. Check: restart. <code>GET http://localhost:8080/sneakers/9999</code> answers 404, and the <code>message</code> in the answer contains 9999.", "d": "Spring Boot 4 name. <b>server.error...</b> from older tutorials does nothing.", "ok": "404, and the message contains 9999"},
+ {"t": "(New) Make <code>getById</code> of <code>SneakerController</code> answer <code>400 Bad Request</code>, with a message of your own, when the id is zero or less. Check: restart. <code>GET http://localhost:8080/sneakers/0</code> and <code>GET http://localhost:8080/sneakers/-3</code> answer <code>400 Bad Request</code> with your message.", "d": "An id of zero or less can never be in the table, so the request itself is wrong: 400, not 404.", "ok": "/sneakers/0 and /sneakers/-3 answer 400 with your message"},
+ {"t": "Create the repository of the entity <code>Brand</code> in <code>repository</code>: an interface named <code>BrandRepository</code>, with nothing between its braces. Check: restart. The console says <code>Found 2 JPA repository interfaces.</code>", "d": "The same one line as SneakerRepository, for the other entity.", "ok": "the console says Found 2 JPA repository interfaces"},
+ {"t": "Delete the list of brands from <code>BrandService</code>: the field <code>brands</code>, and the constructor that fills it with four brands. Then give <code>BrandService</code> its repository by constructor injection: Spring hands it a <code>BrandRepository</code>, and the service keeps it in a field named <code>brandRepository</code>. Check: only the method <code>getAll</code> shows red. The next task fixes it.", "d": "Look at what you did to SneakerService in tasks 3 and 4.", "ok": "only getAll shows red"},
+ {"t": "Change <code>getAll</code> of <code>BrandService</code> so it returns every row of the table <code>brands</code>, read through the repository. Leave <code>BrandController</code> and <code>CatalogService</code> as they are. Check: restart. In Insomnia, <code>GET http://localhost:8080/brands</code> answers the four brands, each with its headquarters object inside, and <code>GET http://localhost:8080/catalog</code> answers twelve sneakers and four brands.", "d": "One line in getAll. The controller and the catalog do not change.", "ok": "GET /brands answers four brands from MySQL, and GET /catalog twelve sneakers and four brands"},
+ {"t": "Open a new request in Insomnia for each of these five addresses, and send each one: <code>GET http://localhost:8080/sneakers</code>, <code>GET http://localhost:8080/sneakers/</code> with one real id from 1 to 12 at the end, <code>GET http://localhost:8080/sneakers/9999</code>, <code>GET http://localhost:8080/sneakers/abc</code> and <code>GET http://localhost:8080/sneakers/0</code>. Check: the five answers are, in this order, <code>200 OK</code>, <code>200 OK</code>, <code>404 Not Found</code>, <code>400 Bad Request</code> and <code>400 Bad Request</code>.", "d": "In Insomnia, a new request for each address, one after the other. Note the status each one answers.", "ok": "the five answers are, in this order, 200, 200, 404, 400 and 400"},
+ {"t": "Push the project to GitHub.", "d": "IntelliJ: <b>Git > Share Project on GitHub</b> (or the Commit panel if it is shared already). A commit message that says what changed, then <b>Commit and Push</b>.", "ok": "github.com shows sneaker-drops-4 with your classes and application.properties"}
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    stepsEl.innerHTML=STEPS.map(function(s,i){
+      return '<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick">✓</span><span class="num">'+(i+1)+'</span><span class="txt">'+s.t+'</span><span class="more">how</span></div>'+
+        '<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    }).join("");
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(e.target.closest(".hd")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"exercises",current:"real-rows-through-three-layers"});</script>
+</body>
+</html>

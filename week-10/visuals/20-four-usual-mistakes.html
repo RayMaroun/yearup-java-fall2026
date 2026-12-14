@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Usual Mistakes | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+
+  /* the four switches */
+  .sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px}
+  .sw{display:flex;align-items:center;gap:10px;font-family:var(--body);font-size:.86rem;padding:9px 12px;border-radius:12px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--muted);text-align:left;transition:.15s}
+  .sw:hover{border-color:var(--accent);color:var(--ink)}
+  .sw .kn{flex-shrink:0;width:30px;height:17px;border-radius:999px;background:rgba(255,255,255,.1);position:relative;transition:.2s}
+  .sw .kn::after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw.on{border-color:rgba(255,106,106,.6);background:rgba(255,106,106,.08);color:var(--ink)}
+  .sw.on .kn{background:rgba(255,106,106,.45)}
+  .sw.on .kn::after{left:15px;background:#fff}
+  .sw.soft.on{border-color:rgba(255,200,98,.6);background:rgba(255,200,98,.08)}
+  .sw.soft.on .kn{background:rgba(255,200,98,.5)}
+
+  /* the trip: text, wire, server */
+  .trip{display:grid;grid-template-columns:minmax(0,1.15fr) 110px minmax(0,1fr);align-items:stretch}
+  .doc{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  pre.big{margin:0;font-family:var(--mono);font-size:clamp(1.05rem,2.3vw,1.55rem);line-height:1.6;color:var(--ink);white-space:pre;overflow-x:auto}
+  .big .chg{color:var(--warn);background:rgba(255,106,106,.12);border-radius:4px}
+  .big .chg.soft{color:var(--gold);background:rgba(255,200,98,.12)}
+  .big s{color:var(--muted);opacity:.8;text-decoration-color:var(--warn);text-decoration-thickness:2px;margin-right:6px}
+  .send{align-self:flex-start;font-family:var(--mono);font-size:.9rem;padding:10px 20px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .send:hover{background:rgba(110,160,255,.28)}
+  .gap{position:relative}
+  .gap::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;background:var(--line)}
+  .pkt{position:absolute;top:calc(50% - 8px);left:4px;width:16px;height:16px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 16px var(--gold);opacity:0;transition:left .5s ease,opacity .2s}
+  .pkt.go{opacity:1;left:calc(100% - 20px)}
+  .pkt.dead{opacity:1;left:calc(100% - 20px);background:var(--warn);box-shadow:0 0 16px var(--warn)}
+  .srv{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .srv .nm{font-family:var(--disp);font-weight:700;font-size:1.05rem}
+  .door,.code{border-radius:14px;border:1.5px dashed rgba(255,255,255,.16);padding:12px;transition:.3s}
+  .door .q,.code .q{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .door .r,.code .r{font-size:.95rem;line-height:1.4;color:var(--muted)}
+  .door.ok{border-style:solid;border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.08)}
+  .door.ok .r{color:var(--good)}
+  .door.no{border-style:solid;border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.1);box-shadow:0 0 30px -10px rgba(255,106,106,.7)}
+  .door.no .r{color:var(--warn);font-family:var(--mono);font-weight:500;font-size:1.1rem}
+  .code.ok{border-style:solid;border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.08)}
+  .code.ok .r{color:var(--good)}
+  .code.soft{border-style:solid;border-color:rgba(255,200,98,.7);background:rgba(255,200,98,.08)}
+  .code.soft .r{color:var(--gold)}
+  .code.never{opacity:.4}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.sws{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:760px){.trip{grid-template-columns:1fr}.gap{height:34px}.gap::before{left:50%;right:auto;top:4px;bottom:4px;width:2px;height:auto}
+    .pkt{display:none}}
+  @media (max-width:600px){.caption{flex-direction:column}.stage{padding:14px}.sws{grid-template-columns:1fr}.doc{padding:14px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#20-four-usual-mistakes">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-3 &middot; JSON</p>
+  <h1>The Usual Mistakes</h1>
+  <p class="lede"><b>Break the game with a switch, send it, and see who stops it.</b></p>
+
+  <div class="stage" id="st">
+    <div class="sws" id="sws">
+      <button class="sw" data-s="sq" aria-pressed="false"><span class="kn"></span>Single quotes around the title</button>
+      <button class="sw" data-s="key" aria-pressed="false"><span class="kn"></span>The key title without quotes</button>
+      <button class="sw" data-s="tc" aria-pressed="false"><span class="kn"></span>A comma after the last pair</button>
+      <button class="sw soft" data-s="pq" aria-pressed="false"><span class="kn"></span>The price in quotes</button>
+    </div>
+    <div class="trip">
+      <div class="doc">
+        <span class="hd" style="margin:0">the JSON you send</span>
+        <pre class="big" id="big"></pre>
+        <button class="send" id="bSend">Send</button>
+      </div>
+      <div class="gap"><span class="pkt" id="pkt"></span></div>
+      <div class="srv">
+        <span class="nm">The server</span>
+        <div class="door" id="door"><p class="q">At the door: is it valid JSON?</p><div class="r" id="doorR">Waiting for a request.</div></div>
+        <div class="code" id="code"><p class="q">The server's own code</p><div class="r" id="codeR">Runs only if the door lets the request in.</div></div>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Double quotes on every key and every text, commas only between pairs, numbers without quotes.</b> Single quotes, a bare key or a trailing comma make the JSON invalid, and the server answers 400 before its code runs. A number in quotes gets in and Spring converts it, but in JSON it is text: write numbers bare.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;"); }
+
+  /* the text in pieces: a switch swaps one piece */
+  var PIECES=[
+    "{\n  \"gameId\": 2,\n  ",
+    {s:"key",off:"\"title\"",on:"title"},
+    ": ",
+    {s:"sq",off:"\"Hades\"",on:"'Hades'"},
+    ",\n  \"price\": ",
+    {s:"pq",off:"24.99",on:"\"24.99\""},
+    {s:"tc",off:"",on:","},
+    "\n}"
+  ];
+  var INVALID=["sq","key","tc"];
+  var FIXED={sq:"Hades is back in double quotes.",key:"The key title has its double quotes back.",tc:"The comma after the last pair is gone.",pq:"24.99 is a number again, with no quotes."};
+  var NAMES={sq:"single quotes around Hades",key:"the key title without quotes",tc:"a comma after the last pair",pq:"the price in quotes"};
+  function textOf(st){ return PIECES.map(function(p){ return typeof p==="string"?p:(st[p.s]?p.on:p.off); }).join(""); }
+  function isValid(text){ try{ JSON.parse(text); return true; }catch(e){ return false; } }
+  /* the outcome of Send, computed from the text */
+  function outcome(st){
+    var text=textOf(st), valid=isValid(text);
+    var probs=INVALID.filter(function(k){ return st[k]; });
+    return {text:text,valid:valid,problems:probs,priceText:!!st.pq};
+  }
+
+  var st={}, fresh=null, freshTimer=0, tok=0;
+  var cap=$("#cap"), say=$("#say");
+  function speak(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function paintText(){
+    $("#big").innerHTML=PIECES.map(function(p){
+      if(typeof p==="string") return esc(p);
+      var now=st[p.s]?p.on:p.off, soft=p.s==="pq"?" soft":"";
+      var old=st[p.s]?p.off:p.on;
+      var strike=(fresh===p.s&&old)?'<s>'+esc(old)+'</s>':"";
+      if(st[p.s]) return strike+'<span class="chg'+soft+'">'+esc(now)+'</span>';
+      return strike+esc(now);
+    }).join("");
+  }
+  function clearServer(){
+    $("#door").className="door"; $("#code").className="code";
+    $("#doorR").textContent="Waiting for a request."; $("#codeR").textContent="Runs only if the door lets the request in.";
+    $("#pkt").className="pkt";
+  }
+  function onCount(){ return ["sq","key","tc","pq"].filter(function(k){ return st[k]; }).length; }
+  function toggle(k){
+    tok++; st[k]=!st[k]; fresh=k; clearTimeout(freshTimer);
+    freshTimer=setTimeout(function(){ fresh=null; paintText(); },reduce?0:1400);
+    var b=document.querySelector('.sw[data-s="'+k+'"]'); b.classList.toggle("on",st[k]); b.setAttribute("aria-pressed",String(st[k]));
+    paintText(); clearServer();
+    var msg;
+    if(!st[k]) msg="Switched off. "+FIXED[k];
+    else if(k==="sq") msg="<b class=\"w\">'Hades'</b>: single quotes. JSON accepts only double quotes around text.";
+    else if(k==="key") msg="<b class=\"w\">title</b> lost its quotes. In JSON every key is text in double quotes.";
+    else if(k==="tc") msg="A comma after <b class=\"w\">24.99</b>, the last pair. JSON wants commas only between pairs.";
+    else msg="<b class=\"y\">\"24.99\"</b>: the price is now in quotes. Will the server let it in?";
+    var n=onCount();
+    speak(msg+(n>1?" "+n+" switches are on.":"")+" Press <b class=\"a\">Send</b>.",st[k]?"y":"");
+  }
+  function send(){
+    var o=outcome(st), pkt=$("#pkt"), door=$("#door"), code=$("#code"), my=++tok;
+    clearServer();
+    void pkt.offsetWidth; pkt.className="pkt go";
+    setTimeout(function(){
+      if(my!==tok) return;
+      pkt.className="pkt";
+      if(!o.valid){
+        pkt.className="pkt dead"; door.className="door no"; $("#doorR").textContent="400 Bad Request";
+        code.className="code never"; $("#codeR").textContent="Never runs: the request was stopped at the door.";
+        var n=o.problems.length, list=o.problems.map(function(k){ return NAMES[k]; }).join(", ");
+        var extra=o.priceText?" The price in quotes is not one of them: that part is valid JSON.":"";
+        speak("<b class=\"w\">Not valid JSON.</b> "+(n===1?"One problem: ":n+" problems: ")+list+". The server answers <b class=\"w\">400 Bad Request</b> at the door, before its own code runs."+extra,"w","400 Bad Request");
+        return;
+      }
+      door.className="door ok"; $("#doorR").textContent="Valid JSON: come in.";
+      if(o.priceText){
+        code.className="code soft"; $("#codeR").textContent="Reads the game: Spring turns the text \"24.99\" into the number 24.99.";
+        speak("<b class=\"y\">Valid JSON</b>, so it passes the door, and this server converts the text \"24.99\" into the price. In JSON it is still <b class=\"y\">text where a number belongs</b>, and some servers refuse it. Write numbers without quotes.","y");
+        return;
+      }
+      code.className="code ok"; $("#codeR").textContent="Reads the game: gameId 2, Hades, 24.99.";
+      speak("<b class=\"g\">Valid JSON.</b> The door lets it in and the server's own code reads the game: a number, a text and a number.","g");
+    },reduce?0:520);
+  }
+  function resetAll(){
+    tok++; st={sq:false,key:false,tc:false,pq:false}; fresh=null; clearTimeout(freshTimer);
+    var bs=document.querySelectorAll(".sw"); for(var i=0;i<bs.length;i++){ bs[i].classList.remove("on"); bs[i].setAttribute("aria-pressed","false"); }
+    paintText(); clearServer();
+    speak("A valid game object, ready to go to the server. Press <b class=\"a\">Send</b>, or flip a switch to make one of the usual mistakes first.");
+  }
+  $("#sws").addEventListener("click",function(e){ var b=e.target.closest(".sw"); if(b) toggle(b.getAttribute("data-s")); });
+  $("#bSend").addEventListener("click",send);
+  $("#bReset").addEventListener("click",resetAll);
+  resetAll();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"20-four-usual-mistakes"});</script>
+</body>
+</html>

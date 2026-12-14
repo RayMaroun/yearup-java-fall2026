@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Take an Address Apart | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px}
+  .ad{font-family:var(--mono);font-size:.8rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .ad:hover{border-color:var(--accent);color:var(--accent)}
+  .ad.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+  .ad.ok{border-color:rgba(70,217,138,.6);color:var(--good)}
+  .ad.ok.on{background:rgba(70,217,138,.14);color:#fff}
+  .score{margin-left:auto;font-family:var(--mono);font-size:.76rem;color:var(--muted)}
+  .score b{color:var(--ink);font-weight:500}
+
+  .addr{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:22px 20px;margin:0 0 18px;text-align:center}
+  .addrtext{display:inline-flex;flex-wrap:wrap;justify-content:center;font-family:var(--mono);font-size:clamp(1.05rem,2.6vw,1.7rem);line-height:1.3}
+  .seg{display:inline-flex;flex-direction:column;align-items:center;padding:4px 1px;border-radius:7px;transition:background .3s,color .3s}
+  .seg i{font-style:normal;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:transparent;margin-top:4px;transition:color .3s}
+  .seg.sep{color:var(--muted)}
+  .seg.c-protocol{color:#c9a7ff} .seg.c-protocol i{color:#c9a7ff}
+  .seg.c-host{color:var(--gold)} .seg.c-host i{color:var(--gold)}
+  .seg.c-port{color:#ff9d9d} .seg.c-port i{color:#ff9d9d}
+  .seg.c-path{color:var(--good)} .seg.c-path i{color:var(--good)}
+  .seg.c-query{color:var(--accent)} .seg.c-query i{color:var(--accent)}
+  .nodef{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:10px;min-height:1em}
+
+  .parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .part{border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:10px 12px;transition:.2s;min-width:0}
+  .part label{display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .part input{width:100%;font-family:var(--mono);font-size:.9rem;color:var(--ink);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:9px;padding:8px 9px;outline:0}
+  .part input:focus{border-color:var(--accent)}
+  .part .why{font-size:.8rem;line-height:1.4;color:var(--muted);margin:7px 0 0;min-height:0}
+  .part.right{border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.07)}
+  .part.wrong{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.07)}
+  .part.wrong .why{color:#ffc4c4}
+  .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btn{font-family:var(--mono);font-size:.86rem;padding:9px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .btn:disabled{opacity:.35;cursor:default}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.parts{grid-template-columns:1fr}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#take-an-address-apart">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-1 &middot; Game</p>
+  <h1>Take an Address Apart</h1>
+  <p class="lede"><b>Five addresses. Write the five parts of each and the page checks every one.</b></p>
+
+  <div class="stage">
+    <div class="top" id="top"></div>
+    <div class="addr">
+      <div class="addrtext" id="addrtext"></div>
+      <div class="nodef" id="nodef"></div>
+    </div>
+    <div class="parts" id="parts">
+      <div class="part" data-k="protocol"><label for="f-protocol">protocol</label><input id="f-protocol" spellcheck="false" autocomplete="off"><p class="why"></p></div>
+      <div class="part" data-k="host"><label for="f-host">host</label><input id="f-host" spellcheck="false" autocomplete="off"><p class="why"></p></div>
+      <div class="part" data-k="port"><label for="f-port">port</label><input id="f-port" spellcheck="false" autocomplete="off" inputmode="numeric"><p class="why"></p></div>
+      <div class="part" data-k="path"><label for="f-path">path</label><input id="f-path" spellcheck="false" autocomplete="off"><p class="why"></p></div>
+      <div class="part" data-k="query"><label for="f-query">query string</label><input id="f-query" spellcheck="false" autocomplete="off" placeholder="empty if none"><p class="why"></p></div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="bCheck">Check</button>
+      <button class="btn ghost" id="bShow">Show the parts</button>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>An address reads left to right: protocol, host, port, path, query string.</b> <code>://</code> ends the protocol, <code>:</code> starts the port, the first <code>/</code> starts the path, <code>?</code> starts the query string. With no port written, http uses 80 and https uses 443.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var ADDRS=[
+    "http://localhost:8080/games",
+    "https://games.example.com/games/5",
+    "http://localhost:8080/games?genre=RPG",
+    "https://api.example.com:8443/games?genre=RPG"+AMP+"maxPrice=30",
+    "http://192.168.1.20:8080/games/12/reviews"
+  ];
+  var KEYS=["protocol","host","port","path","query"];
+  var NAMES={protocol:"protocol",host:"host",port:"port",path:"path",query:"query string"};
+  var DEFAULT_PORT={http:80,https:443};
+
+  /* the answer, computed from the address itself */
+  function split(a){
+    var m=/^([a-z]+):\/\/([^\/:?]+)(?::(\d+))?(\/[^?]*)?(?:\?(.*))?$/.exec(a);
+    return {protocol:m[1],host:m[2],port:m[3]?parseInt(m[3],10):DEFAULT_PORT[m[1]],portWritten:!!m[3],
+      path:m[4]||"/",query:m[5]||""};
+  }
+  /* what the learner typed, cleaned of the separators around it */
+  function clean(k,v){
+    v=String(v).trim();
+    if(k==="protocol") v=v.replace(/:\/*$/,"").toLowerCase();
+    if(k==="host") v=v.toLowerCase();
+    if(k==="port") v=v.replace(/^:/,"");
+    if(k==="path"&&v&&v.charAt(0)!=="/") v="/"+v;
+    if(k==="query") v=v.replace(/^\?/,"");
+    return v;
+  }
+  /* one part checked: null when right, else the reason in plain words */
+  function judge(k,typed,ans){
+    var v=clean(k,typed);
+    if(k==="protocol"){
+      if(v===ans.protocol) return null;
+      if(!v) return "Every address starts with its protocol: the letters before ://.";
+      if(/[.\/]/.test(v)) return "Only the letters before :// are the protocol.";
+      return "Look again at the letters before ://.";
+    }
+    if(k==="host"){
+      if(v===ans.host) return null;
+      if(!v) return "The host is the name or number of the machine, right after ://.";
+      if(/:\/\//.test(v)||/^https?$/.test(v)) return "Leave the protocol out: the host starts after ://.";
+      if(/:\d*$/.test(v)) return "Stop at the colon: the number after it is the port.";
+      if(/\//.test(v)) return "The host stops at the first / after ://. What follows is the path.";
+      return "The host is everything between :// and the next : or /.";
+    }
+    if(k==="port"){
+      if(v===String(ans.port)) return null;
+      if(!v) return ans.portWritten?"A port is written here: the number after the colon.":"No port is written, so the protocol's default is used. Which number goes with "+ans.protocol+"?";
+      if(!/^\d+$/.test(v)) return "A port is only a number.";
+      if(!ans.portWritten) return "No port is written here, so it is the default of "+ans.protocol+": 80 for http, 443 for https.";
+      return "The port is the number right after the host's colon.";
+    }
+    if(k==="path"){
+      if(v===ans.path) return null;
+      if(!v) return "Every address here has a path: it starts at the first / after the host.";
+      if(v.indexOf("?")>=0) return "The path stops at the ?. What follows is the query string.";
+      if(v.indexOf(ans.host)>=0||/:\d/.test(v)) return "Leave the host and port out: the path starts at the first / after them.";
+      if(ans.path.indexOf(v)===0) return "The path goes on until the ? or the end of the address. You stopped early.";
+      return "The path is everything from the first / after the host up to the ? or the end.";
+    }
+    if(k==="query"){
+      if(v===ans.query) return null;
+      if(!ans.query) return "This address has no ?, so it has no query string. Leave the box empty.";
+      if(!v) return "There is a ? in this address: everything after it is the query string.";
+      if(ans.query.indexOf(v)===0) return "The query string is everything after the ?, every pair together.";
+      return "The query string is everything after the ?, written exactly as in the address.";
+    }
+    return null;
+  }
+
+  var at=0, state=[], cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function freshState(){ return ADDRS.map(function(){ return {vals:{protocol:"",host:"",port:"",path:"",query:""},res:null,ok:false,shown:false}; }); }
+
+  /* the address drawn as segments; parts colored once they are right */
+  function paintAddr(){
+    var a=ADDRS[at], ans=split(a), s=state[at], lit={};
+    KEYS.forEach(function(k){ lit[k]=s.ok||s.shown||(s.res&&s.res[k]===null); });
+    var segs=[[ans.protocol,"protocol"],["://",""],[ans.host,"host"]];
+    if(ans.portWritten){ segs.push([":",""]); segs.push([String(ans.port),"port"]); }
+    segs.push([ans.path,"path"]);
+    if(ans.query){ segs.push(["?",""]); segs.push([ans.query,"query"]); }
+    $("#addrtext").innerHTML=segs.map(function(g){
+      var cls="seg"+(g[1]?(lit[g[1]]?" c-"+g[1]:""):" sep");
+      return '<span class="'+cls+'">'+esc(g[0])+'<i>'+(g[1]?esc(NAMES[g[1]]):AMP+"nbsp;")+'</i></span>';
+    }).join("");
+    $("#nodef").textContent=(!ans.portWritten&&lit.port)?"no port written: "+ans.protocol+" uses "+ans.port:"";
+  }
+  function paintTop(){
+    $("#top").innerHTML=ADDRS.map(function(a,i){
+      return '<button class="ad'+(i===at?" on":"")+(state[i].ok?" ok":"")+'" data-i="'+i+'">Address '+(i+1)+(state[i].ok?" done":"")+'</button>';
+    }).join("")+'<span class="score"><b id="nOk">'+state.filter(function(x){ return x.ok; }).length+'</b> of 5 done</span>';
+  }
+  function paintParts(){
+    var s=state[at];
+    KEYS.forEach(function(k){
+      var box=document.querySelector('.part[data-k="'+k+'"]'), inp=$("#f-"+k);
+      inp.value=s.vals[k];
+      box.classList.remove("right","wrong");
+      var why=box.querySelector(".why"); why.textContent="";
+      if(s.res){ box.classList.add(s.res[k]===null?"right":"wrong"); if(s.res[k]) why.textContent=s.res[k]; }
+    });
+    $("#bCheck").disabled=s.ok||s.shown;
+  }
+  function paint(){ paintTop(); paintAddr(); paintParts(); }
+  function go(i){
+    at=i; paint();
+    var s=state[at];
+    if(s.ok) tell("This one is done. Every part is in its color.","g");
+    else if(s.shown) tell("The parts are shown in color. Try the next address.","y");
+    else tell("Address "+(at+1)+". Write each part in its box. With no port written, give the default. Leave the query string empty if there is none.");
+  }
+  function check(){
+    var s=state[at], ans=split(ADDRS[at]), res={}, bad=0;
+    KEYS.forEach(function(k){ s.vals[k]=$("#f-"+k).value; res[k]=judge(k,s.vals[k],ans); if(res[k]) bad++; });
+    s.res=res;
+    if(!bad){
+      s.ok=true; paint();
+      var left=state.filter(function(x){ return !x.ok&&!x.shown; }).length;
+      var nx=-1; for(var i=1;i<=ADDRS.length;i++){ var j=(at+i)%ADDRS.length; if(!state[j].ok&&!state[j].shown){ nx=j; break; } }
+      tell("<b class=\"g\">All five parts right.</b> "+(left?"Next: address "+(nx+1)+".":"All five addresses taken apart."),"g");
+      return;
+    }
+    paint();
+    tell("<b class=\"w\">"+bad+" part"+(bad>1?"s":"")+" to fix.</b> Each red box says why. The parts already right are colored in the address.","w");
+  }
+  function show(){
+    var s=state[at], ans=split(ADDRS[at]);
+    s.shown=true; s.res=null;
+    KEYS.forEach(function(k){ s.vals[k]=k==="port"?String(ans.port):ans[k]; });
+    paint();
+    tell("Here are the parts, in color. Read them left to right, then try the next address on your own.","y");
+  }
+  $("#top").addEventListener("click",function(e){ var b=e.target.closest(".ad"); if(b) go(+b.getAttribute("data-i")); });
+  $("#bCheck").addEventListener("click",check);
+  $("#bShow").addEventListener("click",show);
+  $("#parts").addEventListener("keydown",function(e){ if(e.key==="Enter"&&e.target.tagName==="INPUT"){ e.preventDefault(); check(); } });
+  $("#parts").addEventListener("input",function(e){ if(e.target.tagName!=="INPUT") return; var s=state[at]; s.vals[e.target.id.slice(2)]=e.target.value; });
+  $("#bReset").addEventListener("click",function(){ state=freshState(); go(0); });
+  state=freshState(); go(0);
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"games",current:"take-an-address-apart"});</script>
+</body>
+</html>

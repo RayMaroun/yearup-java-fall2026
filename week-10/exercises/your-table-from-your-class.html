@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Table, from Your Class | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- companion: everything visible, a checklist you tick ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .side>div{min-width:0} .console{overflow-x:auto}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.78rem;line-height:1.65;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+  /* flow picture and example */
+  .flow{display:flex;flex-direction:column;gap:4px}
+  .flow .nd{display:flex;gap:12px;align-items:baseline;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03);padding:8px 12px}
+  .flow .nd b{flex:0 0 6.5rem;font-family:var(--mono);font-size:.78rem;font-weight:500;color:var(--ink)}
+  .flow .nd span{font-size:.82rem;color:var(--muted);line-height:1.4}
+  .flow .nd.you{border-color:rgba(255,200,98,.45)} .flow .nd.you b{color:var(--gold)}
+  .flow .nd.db{border-color:rgba(110,160,255,.45)} .flow .nd.db b{color:var(--accent)}
+  .flow .ar{padding-left:3.2rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.2}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#your-table-from-your-class">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-2 &middot; Exercise 5</p>
+  <h1>Your Table, from Your Class</h1>
+  <p class="lede"><b>Connect Sneaker Drops to MySQL and let Hibernate build the sneakers table from your class.</b></p>
+
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>You connect Sneaker Drops to MySQL and let Hibernate build the <code>sneakers</code> table from your <code>Sneaker</code> class. For now your API still answers from the list in your service.</p>
+        </div>
+
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="box brief" style="margin-bottom:12px"><p><span class="no">Before task 1: make the new project and bring your code over, as in <a href="../exercises/new-project-old-code.html" style="color:#bcd0ff">New Project, Old Code</a>.</span></p></div>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 15 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">The flow</p>
+          <div class="flow">
+            <div class="nd you"><b>you, once</b><span>CREATE DATABASE in Workbench</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd"><b>Sneaker</b><span>an entity, @Column on every field</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd"><b>Hibernate</b><span>at startup, ddl-auto=update</span></div>
+            <div class="ar">&#8595;</div>
+            <div class="nd db"><b>sneakers</b><span>the table, in sneakerdrops</span></div>
+          </div>
+        </div>
+        <div>
+          <p class="lab">What a finished start looks like</p>
+          <div class="console"><div class="cl">IntelliJ, Run window, first start</div>HikariPool-1 - Starting...
+HikariPool-1 - Start completed.
+Hibernate: create table sneakers (
+    sneaker_id integer not null auto_increment,
+    brand varchar(255), model varchar(255),
+    price decimal(38,2),
+    primary key (sneaker_id)) engine=InnoDB
+Started SneakerDrops3Application in 1.6 seconds</div>
+          <p class="note">Yours will differ in the seconds. On the next start there is no create table line: the table exists. Task 11 adds the other two columns with alter table.</p>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>Failed to configure a DataSource: 'url' attribute is not specified.</b> The connection lines are missing from <code>application.properties</code>, or are misspelled.</li>
+            <li><b>The import is red.</b> It says <code>javax.persistence</code>, from an older tutorial. Spring Boot 4 uses <code>jakarta.persistence</code>.</li>
+            <li><b>No sneakers table in Workbench.</b> Refresh the Schemas panel first. Still missing: <code>@Entity</code> is not on the class.</li>
+            <li><b>GET /sneakers still answers the old list.</b> Expected: the service keeps its list for now. Reading the rows is Exercise 6.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links">
+            <a href="../visuals/57-ddl-auto.html">ddl-auto</a>
+            <a href="../visuals/64-class-next-to-table.html">Class Next to Table</a>
+            <a href="../games/first-line-first-cause.html">First Line, First Cause</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>You create the database; Hibernate creates the table from your class.</b> With update it adds what is missing and never renames or deletes, so check the table in Workbench after every change.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w10-your-table-from-your-class";
+
+  var STEPS=[
+ {
+  "t": "Create the database <code>sneakerdrops</code> in Workbench. Check: after a refresh, <code>sneakerdrops</code> appears in the Schemas panel.",
+  "d": "In Workbench: a new SQL tab, <b>CREATE DATABASE</b> and the name, then run it once.",
+  "ok": "sneakerdrops in the Schemas panel"
+ },
+ {
+  "t": "Add the connection to <code>application.properties</code>: the address of the database <code>sneakerdrops</code> on your own machine, then the username and the password of your MySQL login, the one you use in Workbench. Check: start the app. The console shows <code>HikariPool-1 - Start completed.</code>, and there is no error.",
+  "d": "Each setting goes on its own line, with <b>=</b> between the name and the value, as in section 3-1.",
+  "ok": "HikariPool-1 - Start completed., no error"
+ },
+ {
+  "t": "Add two settings to <code>application.properties</code>: set ddl-auto to <code>update</code>, so Hibernate creates and updates your tables, and turn show-sql on, so the console prints every SQL statement. Check: restart. The console shows <code>Started SneakerDrops3Application</code>, and there is no error.",
+  "d": "Both names start with <b>spring.jpa</b>. Copy them with care: Spring ignores a line with a wrong name.",
+  "ok": "Started SneakerDrops3Application, no error"
+ },
+ {
+  "t": "Mark the class <code>Sneaker</code> in <code>models</code> as an entity, and name its table <code>sneakers</code>. Check: the class shows no red.",
+  "d": "The imports come from <b>jakarta.persistence</b>, never javax. Section 3-2 shows how a class is marked and how its table is named.",
+  "ok": "@Entity and @Table on Sneaker, no red"
+ },
+ {
+  "t": "Mark the field <code>sneakerId</code> as the primary key of the table. Make it auto-increment, so MySQL gives the number. Name its column <code>sneaker_id</code>. Check: the class shows no red.",
+  "d": "The three annotations go on the lines right above the field, as in the shape of an entity in section 3-2.",
+  "ok": "sneakerId has @Id, @GeneratedValue and @Column"
+ },
+ {
+  "t": "Name the column of each of the other three fields: <code>brand</code>, <code>model</code> and <code>price</code>, each in a column with the same name as the field. Check: the class shows no red.",
+  "d": "Section 3-2: one line above each field, with the column name in quotes.",
+  "ok": "four fields, four @Column, no red"
+ },
+ {
+  "t": "Make sure <code>Sneaker</code> still has its empty constructor, next to the full one. Hibernate needs it to build each object. Check: restart. The console shows a <code>create table sneakers</code> line. Refresh Workbench: the table <code>sneakers</code> is there with four columns, <code>sneaker_id</code>, <code>brand</code>, <code>model</code> and <code>price</code>.",
+  "d": "Restart, then refresh the Schemas panel in Workbench and open sneakerdrops, Tables.",
+  "ok": "create table sneakers in the console, four columns in Workbench"
+ },
+ {
+  "t": "Add two fields to <code>Sneaker</code>, under <code>price</code>: <code>releaseYear</code>, an <code>int</code>, in the column <code>release_year</code>, and <code>limitedEdition</code>, a <code>boolean</code>, in the column <code>limited_edition</code>. Check: the class shows no red.",
+  "d": "Each new field gets its column name, like the four others.",
+  "ok": "six fields, each with a @Column"
+ },
+ {
+  "t": "Add a getter and a setter for each of the two new fields. Check: the class shows no red.",
+  "d": "IntelliJ can write them: right-click inside the class, <b>Generate</b>, <b>Getter and Setter</b>.",
+  "ok": "four new methods, no red"
+ },
+ {
+  "t": "Add the two new fields to the full constructor of <code>Sneaker</code>, after <code>price</code>. Check: <code>Sneaker</code> shows no red. <code>SneakerService</code> now shows red, because its five sneakers give only four values. The next task fixes it.",
+  "d": "The new parameters come after the price, in this order: release year, then limited edition.",
+  "ok": "Sneaker clean, SneakerService red for now"
+ },
+ {
+  "t": "Give each of the five sneakers in <code>SneakerService</code> its two new values. The release years are Air Max 90 <code>2020</code>, Air Jordan 1 High <code>2022</code>, Carnaby <code>2023</code>, 990 <code>2023</code> and Disruptor <code>2024</code>. The limited edition is <code>false</code> for all five. Check: restart. The console shows two <code>alter table</code> lines. Refresh Workbench: the table <code>sneakers</code> has six columns.",
+  "d": "Each sneaker gets two more values at the end, after its price. Restart and read the console.",
+  "ok": "two alter table lines, six columns in Workbench"
+ },
+ {
+  "t": "(New) Mark the class <code>Headquarters</code> in <code>models</code> as embeddable, and name the column of each of its two fields: <code>city</code> and <code>country</code>. Check: the class shows no red.",
+  "d": "Read the box that comes before this task in the workbook: the class of the object inside gets this one.",
+  "ok": "Headquarters shows no red",
+  "think": true
+ },
+ {
+  "t": "(New) Mark the class <code>Brand</code> as an entity, and name its table <code>brands</code>. Mark <code>brandId</code> as the primary key, auto-increment, in the column <code>brand_id</code>. Name the column of the field <code>name</code>: <code>name</code>. Check: the class shows no red.",
+  "d": "The same annotations you put on Sneaker, with the names of this table and its columns.",
+  "ok": "Brand shows no red",
+  "think": true
+ },
+ {
+  "t": "(New) Mark the field <code>headquarters</code> of <code>Brand</code> as embedded, so its city and its country are stored in the table <code>brands</code>. Check: restart. The console shows a <code>create table brands</code> line. Refresh Workbench: the table <code>brands</code> is there with four columns, <code>brand_id</code>, <code>city</code>, <code>country</code> and <code>name</code>, and there is no table for the headquarters.",
+  "d": "One annotation on one field. Then look for the new table in Workbench.",
+  "ok": "the table brands has four columns, and no headquarters table exists",
+  "think": true
+ },
+ {
+  "t": "Push the project to GitHub.",
+  "d": "IntelliJ: <b>Git > Share Project on GitHub</b> (or the Commit panel if it is shared already). A commit message that says what changed, then <b>Commit and Push</b>.",
+  "ok": "github.com shows sneaker-drops-3 with Sneaker, application.properties"
+ }
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    stepsEl.innerHTML=STEPS.map(function(s,i){
+      return '<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick">✓</span><span class="num">'+(i+1)+'</span><span class="txt">'+s.t+'</span><span class="more">how</span></div>'+
+        '<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    }).join("");
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(e.target.closest(".hd")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"exercises",current:"your-table-from-your-class"});</script>
+</body>
+</html>

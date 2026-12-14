@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What JSON Looks Like | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  .pic{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+  .game{border-radius:16px;border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.05);padding:14px}
+  .game .ttl{font-family:var(--disp);font-weight:700;font-size:1.05rem;margin:0 0 10px}
+  .fld{display:flex;justify-content:space-between;gap:8px;width:100%;font-family:var(--mono);font-size:.84rem;padding:9px 11px;margin:0 0 6px;
+    border-radius:10px;border:1px solid var(--line);background:rgba(6,10,20,.5);color:var(--ink);cursor:pointer;text-align:left;transition:.15s}
+  .fld:hover{border-color:var(--accent)}
+  .fld span{color:var(--muted)}
+  .fld.isin{border-color:rgba(70,217,138,.5);background:rgba(70,217,138,.08)}
+  .fld.isin span::before{content:"\2713  ";color:var(--good)}
+
+  .doc{border-radius:16px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:18px 20px;min-height:100%;overflow-x:auto}
+  .json{font-family:var(--mono);font-size:clamp(.95rem,2.1vw,1.35rem);line-height:1.75;margin:0;white-space:pre}
+  .ln{display:block}
+  .ln.pair{cursor:pointer;border-radius:8px;margin:0 -8px;padding:0 8px;transition:background .15s}
+  .ln.pair:hover{background:rgba(255,106,106,.08)}
+  .ln.fresh{animation:rise .35s}
+  @keyframes rise{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .tok{border-radius:4px;transition:background .2s,box-shadow .2s,color .2s}
+  .tok.brace{color:var(--ink)} .tok.key{color:#9cc0ff} .tok.colon{color:var(--muted)}
+  .tok.val.s{color:#a9ecc6} .tok.val.n{color:var(--gold)} .tok.val.b{color:#c9a7ff} .tok.comma{color:var(--muted)}
+  .doc.hl-brace .tok.brace,.doc.hl-key .tok.key,.doc.hl-colon .tok.colon,.doc.hl-val .tok.val,.doc.hl-comma .tok.comma{
+    background:rgba(255,200,98,.28);box-shadow:0 0 0 2px rgba(255,200,98,.55);color:#fff}
+  .tok.comma.newc{display:inline-block;animation:comma .7s}
+  @keyframes comma{0%{transform:scale(2.6);color:var(--gold);text-shadow:0 0 12px var(--gold)}60%{color:var(--gold)}100%{transform:scale(1)}}
+  .note{font-size:.8rem;color:var(--muted);margin:10px 0 0}
+
+  .arrive{margin:22px 0 0;padding-top:18px;border-top:1px dashed var(--line)}
+  .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .ac{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:12px;min-width:0;transition:border-color .25s,background .25s}
+  .ac .rq{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+  .ac .rq b{color:var(--gold);font-weight:500}
+  .ac .tx{font-family:var(--mono);font-size:.76rem;line-height:1.45;color:#cfe0ff;margin:0 0 10px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);overflow-wrap:anywhere}
+  .ac .tx .f1{display:inline-block;font-size:1.6rem;line-height:1;color:var(--gold);margin-right:4px;vertical-align:-3px}
+  .ac .two{display:flex;gap:6px}
+  .ac .two button{flex:1;font-family:var(--mono);font-size:.76rem;padding:7px 8px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.45);background:rgba(110,160,255,.1);color:#fff;transition:.15s}
+  .ac .two button:hover{background:rgba(110,160,255,.22)}
+  .ac .two button:disabled{opacity:.35;cursor:default}
+  .ac .got{display:none;flex-wrap:wrap;gap:5px;align-items:center;margin:10px 0 0;font-family:var(--mono);font-size:.74rem}
+  .ac .got .gl{font-size:1.2rem;color:var(--good)}
+  .ac .got i{font-style:normal;padding:3px 8px;border-radius:999px;border:1px solid rgba(70,217,138,.5);background:rgba(70,217,138,.08);color:var(--ink)}
+  .ac.right{border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.05)}
+  .ac.right .got{display:flex}
+  .ac.wrong{border-color:var(--warn);background:rgba(255,106,106,.06)}
+  .ac.wrong .tx .f1{color:var(--warn)}
+
+  .parts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 0}
+  .parts .hd{margin:0 6px 0 0}
+  .chip{font-family:var(--mono);font-size:.8rem;padding:6px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.on{background:rgba(255,200,98,.16);border-color:var(--gold);color:#fff}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:760px){.pic{grid-template-columns:minmax(0,1fr)}.json{font-size:.82rem}.three{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.caption{flex-direction:column}.doc{padding:14px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#16-what-json-looks-like">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-3 &middot; JSON</p>
+  <h1>What JSON Looks Like</h1>
+  <p class="lede"><b>Tap the fields of game 4 and watch its JSON write itself. Then sort three answers.</b></p>
+
+  <div class="stage">
+    <div class="pic">
+      <div class="game">
+        <p class="ttl">Game 4</p>
+        <span class="hd">tap a field to add it</span>
+        <div id="fields"></div>
+      </div>
+      <div class="doc" id="doc">
+        <span class="hd">the JSON object</span>
+        <pre class="json" id="json"></pre>
+        <p class="note">Tap a pair to take it out.</p>
+      </div>
+    </div>
+    <div class="parts" id="parts">
+      <span class="hd">light up every</span>
+      <button class="chip" data-p="brace">brace</button>
+      <button class="chip" data-p="key">key</button>
+      <button class="chip" data-p="colon">colon</button>
+      <button class="chip" data-p="val">value</button>
+      <button class="chip" data-p="comma">comma</button>
+    </div>
+    <div class="arrive">
+      <span class="hd">three answers arrive: one thing, or a list?</span>
+      <div class="three" id="three"></div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A JSON object is pairs between braces.</b> Each pair is a key in double quotes, a colon, and a value. Commas go between pairs, never after the last one. Read the first character of any answer first: <code>{</code> is one thing, <code>[</code> is a list, even a list of one.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;"); }
+
+  var FIELDS=[
+    {k:"gameId",v:4,kind:"n"},{k:"title",v:"Celeste",kind:"s"},{k:"genre",v:"Platformer",kind:"s"},
+    {k:"price",v:19.99,kind:"n"},{k:"releaseYear",v:2018,kind:"n"},{k:"multiplayer",v:false,kind:"b"}
+  ];
+  function byKey(k){ for(var i=0;i<FIELDS.length;i++) if(FIELDS[i].k===k) return FIELDS[i]; return null; }
+  function valText(f){ return f.kind==="s"?"\""+f.v+"\"":String(f.v); }
+
+  /* pure: the JSON lines for a list of keys, in the order they were added */
+  function lines(keys){
+    var out=["{"];
+    keys.forEach(function(k,i){ var f=byKey(k); out.push("  \""+k+"\": "+valText(f)+(i<keys.length-1?",":"")); });
+    out.push("}");
+    return out;
+  }
+  function textOf(keys){ return lines(keys).join("\n"); }
+  /* pure: how many of each part */
+  function counts(keys){ var n=keys.length; return {brace:2,key:n,colon:n,val:n,comma:Math.max(0,n-1),pairs:n}; }
+
+  var added=[], lit="", cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function plural(n,one,many){ return n+" "+(n===1?one:many); }
+
+  function paint(fresh,newComma){
+    $("#fields").innerHTML=FIELDS.map(function(f){
+      var inn=added.indexOf(f.k)>=0;
+      return '<button class="fld'+(inn?" isin":"")+'" data-k="'+f.k+'" aria-pressed="'+inn+'"><span>'+f.k+'</span><b>'+esc(f.v)+'</b></button>';
+    }).join("");
+    var h='<span class="ln"><span class="tok brace">{</span></span>';
+    added.forEach(function(k,i){
+      var f=byKey(k), last=i===added.length-1;
+      var cls="ln pair"+(k===fresh?" fresh":"");
+      h+='<span class="'+cls+'" data-k="'+k+'" role="button" tabindex="0" aria-label="take out '+k+'">  '
+        +'<span class="tok key">"'+k+'"</span><span class="tok colon">:</span> '
+        +'<span class="tok val '+f.kind+'">'+esc(valText(f))+'</span>'
+        +(last?"":'<span class="tok comma'+(i===newComma?" newc":"")+'">,</span>')+'</span>';
+    });
+    h+='<span class="ln"><span class="tok brace">}</span></span>';
+    $("#json").innerHTML=h;
+    $("#doc").className="doc"+(lit?" hl-"+lit:"");
+    var chips=document.querySelectorAll(".chip");
+    for(var c=0;c<chips.length;c++) chips[c].classList.toggle("on",chips[c].getAttribute("data-p")===lit);
+  }
+
+  function add(k){
+    if(added.indexOf(k)>=0){ remove(k); return; }
+    added.push(k);
+    var n=added.length;
+    paint(k,n>1?n-2:-1);
+    var pairs=plural(n,"pair","pairs"), commas=plural(n-1,"comma","commas");
+    if(n===1) tell("<b class=\"g\">"+k+"</b> is the first pair: key in double quotes, a colon, the value. Alone, it needs no comma.","g");
+    else tell("<b class=\"g\">"+k+"</b> became pair "+n+". It is now the last, so the line before it gained a <b class=\"y\">comma</b>. "+pairs+", "+commas+".","g");
+  }
+  function remove(k){
+    var i=added.indexOf(k); if(i<0) return;
+    var wasLast=i===added.length-1;
+    added.splice(i,1);
+    paint(null,-1);
+    var n=added.length;
+    if(n===0){ tell("<b class=\"y\">"+k+"</b> is out. The object is empty: only its two braces are left.","y"); return; }
+    var tail=wasLast&&n>0?" The line above it is now the last, so its comma went away.":" Its own comma went with it.";
+    tell("<b class=\"y\">"+k+"</b> is out."+tail+" "+plural(n,"pair","pairs")+", "+plural(n-1,"comma","commas")+".","y");
+  }
+  function light(p){
+    lit=(lit===p)?"":p; paint(null,-1);
+    if(!lit){ tell("Highlight off. Tap a part to light it again."); return; }
+    var c=counts(added), n=c.pairs;
+    var msg={
+      brace:"2 braces, whatever is inside: <b class=\"y\">{</b> opens the object and <b class=\"y\">}</b> closes it.",
+      key:n?plural(n,"key","keys")+", each one text in <b class=\"y\">double quotes</b>, one per pair.":"No keys yet: add a field.",
+      colon:n?plural(n,"colon","colons")+": one inside each pair, between the key and its value.":"No colons yet: each pair brings one.",
+      val:n?plural(n,"value","values")+": text in quotes, numbers and <b class=\"y\">false</b> without.":"No values yet: add a field.",
+      comma:n?plural(n,"pair","pairs")+", "+plural(c.comma,"comma","commas")+": one between each two pairs, none after the last.":"No pairs, so no commas."
+    }[lit];
+    tell(msg,"y");
+  }
+  /* second playground: three answers, the first character says one thing or a list */
+  var ANS=[
+    {req:"GET /games/4",games:null,one:{gameId:4,title:"Celeste"}},
+    {req:"GET /games?genre=Platformer",games:[{gameId:4,title:"Celeste"},{gameId:6,title:"Hollow Knight"}]},
+    {req:"GET /games?genre=RPG",games:[{gameId:10,title:"The Witcher 3"}]}
+  ];
+  function short(g){ return "{ \"gameId\": "+g.gameId+", \"title\": \""+g.title+"\", ... }"; }
+  /* pure: the text that arrives, and what it is */
+  function arrivesText(a){ return a.games?"[ "+a.games.map(short).join(", ")+" ]":short(a.one); }
+  function isList(a){ return arrivesText(a).charAt(0)==="["; }
+  function judge(i,saysList){
+    var a=ANS[i], list=isList(a), ch=list?"[":"{";
+    if(saysList===list){
+      if(!list) return {ok:true,h:"Right: it starts with <b class=\"g\">{</b>, so it is one thing: game 4, <b class=\"g\">Celeste</b>."};
+      if(a.games.length===1) return {ok:true,h:"Right: <b class=\"g\">[</b> means a list, even a list of one. Inside sits one game: <b class=\"g\">"+esc(a.games[0].title)+"</b>."};
+      return {ok:true,h:"Right: it starts with <b class=\"g\">[</b>, so it is a list: <b class=\"g\">"+a.games.length+" games</b>, in order, a comma between them."};
+    }
+    if(list) return {ok:false,h:"Look at the first character: <b class=\"w\">"+ch+"</b>. That is a list"+(a.games.length===1?", even with only one game inside.":", not one thing.")};
+    return {ok:false,h:"Look at the first character: <b class=\"w\">{</b>. That is one thing. A list would start with [."};
+  }
+  function paintThree(){
+    $("#three").innerHTML=ANS.map(function(a,i){
+      var t=arrivesText(a);
+      var got=isList(a)?'<span class="gl">[</span>'+a.games.map(function(g){ return "<i>"+esc(g.title)+"</i>"; }).join("")+'<span class="gl">]</span>'
+        :'<span class="gl">{</span><i>'+esc(a.one.title)+'</i><span class="gl">}</span>';
+      return '<div class="ac" data-i="'+i+'"><p class="rq">'+esc(a.req)+' answers <b>200 OK</b></p>'
+        +'<p class="tx"><span class="f1">'+t.charAt(0)+'</span>'+esc(t.slice(1))+'</p>'
+        +'<div class="two"><button data-l="0">one thing</button><button data-l="1">a list</button></div>'
+        +'<div class="got">'+got+'</div></div>';
+    }).join("");
+  }
+  function sortAnswer(card,saysList){
+    var i=+card.getAttribute("data-i"), r=judge(i,saysList);
+    card.classList.remove("wrong","right");
+    void card.offsetWidth;
+    card.classList.add(r.ok?"right":"wrong");
+    if(r.ok){ var bs=card.querySelectorAll("button"); for(var k=0;k<bs.length;k++) bs[k].disabled=true; }
+    tell(r.h,r.ok?"g":"w");
+  }
+
+  function intro(){
+    added=[]; lit=""; paint(null,-1); paintThree();
+    tell("Game 4 has six fields. Tap them in any order: each one becomes a pair in the JSON object. Below, three answers wait: read each first character.");
+  }
+
+  $("#fields").addEventListener("click",function(e){ var b=e.target.closest(".fld"); if(b) add(b.getAttribute("data-k")); });
+  $("#json").addEventListener("click",function(e){ var l=e.target.closest(".ln.pair"); if(l) remove(l.getAttribute("data-k")); });
+  $("#json").addEventListener("keydown",function(e){ if(e.key!=="Enter"&&e.key!==" ") return; var l=e.target.closest(".ln.pair"); if(l){ e.preventDefault(); remove(l.getAttribute("data-k")); } });
+  $("#parts").addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(b) light(b.getAttribute("data-p")); });
+  $("#three").addEventListener("click",function(e){ var b=e.target.closest("button"); if(!b||b.disabled) return; sortAnswer(b.closest(".ac"),b.getAttribute("data-l")==="1"); });
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"16-what-json-looks-like"});</script>
+</body>
+</html>

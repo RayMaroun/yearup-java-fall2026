@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Parts of a URL | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the address, drawn as five tiles */
+  .addr{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:4px 2px;margin:4px 0 22px}
+  .sep{font-family:var(--mono);font-size:clamp(1.15rem,3vw,2rem);color:var(--muted);padding:0 0 12px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;border:0;background:transparent;padding:0;color:inherit;font:inherit}
+  .tile .lab{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .tile .val{font-family:var(--mono);font-size:clamp(1.15rem,3vw,2rem);padding:8px 12px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(6,10,20,.6);transition:border-color .2s,background .2s,transform .2s;white-space:nowrap}
+  .tile:hover .val{border-color:var(--accent)}
+  .tile:focus-visible{outline:none}
+  .tile:focus-visible .val{outline:2px solid var(--accent);outline-offset:2px}
+  .t0 .val{color:#c9a7ff} .t1 .val{color:var(--gold)} .t2 .val{color:var(--good)} .t3 .val{color:#7fc4ff} .t4 .val{color:#ff9fc2}
+  .tile .val.ghost{color:rgba(132,150,182,.6);border-style:dashed;font-style:italic}
+  .tile .val.none{color:rgba(132,150,182,.6);border-style:dashed;font-size:clamp(.9rem,2vw,1.2rem);padding:14px 12px}
+  .tile.flash .val{border-color:var(--gold);background:rgba(255,200,98,.12);transform:translateY(-3px)}
+  .hint{text-align:center;font-size:.82rem;color:var(--muted);margin:-10px 0 18px}
+
+  /* five answers */
+  .answers{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+  .ans{display:grid;grid-template-columns:130px 160px minmax(0,1fr);gap:12px;align-items:center;padding:9px 12px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(6,10,20,.45);transition:border-color .3s,background .3s,opacity .3s}
+  .ans .pk{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+  .ans .qq{font-family:var(--disp);font-weight:500;font-size:.92rem;color:var(--ink)}
+  .ans .dd{font-size:.9rem;color:var(--muted);line-height:1.4}
+  .ans .dd code{font-size:.95em}
+  .ans.lit{border-color:rgba(255,200,98,.65);background:rgba(255,200,98,.08)}
+  .ans.bad{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.08)}
+  .ans.bad .dd{color:#ffb0b0}
+  .ans.off{opacity:.4}
+  .a0 .pk{color:#c9a7ff} .a1 .pk{color:var(--gold)} .a2 .pk{color:var(--good)} .a3 .pk{color:#7fc4ff} .a4 .pk{color:#ff9fc2}
+
+  .result{border-radius:16px;border:1px solid var(--line);padding:14px;background:rgba(6,10,20,.55);min-height:96px}
+  .result.ok{border-color:rgba(70,217,138,.5)}
+  .result.bad{border-color:rgba(255,106,106,.6)}
+  .result .rh{font-family:var(--disp);font-weight:500;font-size:1rem;margin:0 0 10px}
+  .result.bad .rh{color:#ffb0b0}
+  .games{display:flex;flex-wrap:wrap;gap:8px}
+  .game{border-radius:14px;border:1px solid rgba(70,217,138,.45);background:rgba(70,217,138,.08);padding:8px 12px;animation:pop .3s ease both}
+  .game .gi{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-right:6px}
+  .game .gt{font-weight:500}
+  .game .gg{display:block;font-family:var(--mono);font-size:.72rem;color:var(--good);margin-top:2px}
+  .result .msg{font-family:var(--mono);font-size:.82rem;color:#ffb0b0}
+  .result .note{font-size:.9rem;color:var(--muted);margin:0}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.ans{grid-template-columns:110px minmax(0,1fr)}.ans .dd{grid-column:1 / -1}}
+  @media (max-width:600px){.caption{flex-direction:column}.stage{padding:14px}.tile .val{padding:6px 8px}.sep{padding-bottom:9px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#06-parts-of-a-url">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-1 &middot; How the web works</p>
+  <h1>The Parts of a URL</h1>
+  <p class="lede"><b>Press a part of the address to change it, and see what that part decides.</b></p>
+
+  <div class="stage">
+    <div class="addr" id="addr"></div>
+    <p class="hint">Each tile is a button.</p>
+    <div class="answers" id="answers"></div>
+    <div class="result" id="result"></div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A URL packs five answers into one line.</b> The protocol says which language, the host which machine, the port which program on it, the path which thing, and the query string adds extra options after the <code>?</code>. With no port written, the browser fills in 80 for http and 443 for https.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var GAMES=[
+    [1,"Stardew Valley","Simulation"],[2,"Hades","Action"],[3,"Minecraft","Sandbox"],[4,"Celeste","Platformer"],
+    [5,"Rocket League","Sports"],[6,"Hollow Knight","Platformer"],[7,"Overcooked 2","Party"],[8,"Portal 2","Puzzle"],
+    [9,"Elden Ring","Action"],[10,"The Witcher 3","RPG"]
+  ];
+  var PARTS=[
+    {name:"protocol",q:"Which language?",vals:["http","https"]},
+    {name:"host",q:"Which machine?",vals:["localhost","127.0.0.1"]},
+    {name:"port",q:"Which program?",vals:["8080","9090",""]},
+    {name:"path",q:"Which thing?",vals:["/games","/games/4","/games/6"]},
+    {name:"query string",q:"Extra options?",vals:["","?genre=Platformer","?genre=RPG"]}
+  ];
+  var START=[0,0,0,0,2];
+  var st=START.slice();
+
+  function val(i){ return PARTS[i].vals[st[i]]; }
+  function port(){ var p=val(2); return p?+p:(val(0)==="http"?80:443); }
+  function queryAllowed(){ return val(3)==="/games"; }
+  /* what comes back for the current address */
+  function resolve(){
+    if(val(0)==="https") return {kind:"https"};
+    var p=port();
+    if(p!==8080) return {kind:"refused",port:p};
+    var path=val(3), q=val(4);
+    if(path==="/games"){
+      var g=q?q.split("=")[1]:"";
+      return {kind:"list",games:GAMES.filter(function(x){ return !g||x[2]===g; }),genre:g};
+    }
+    var id=+path.split("/")[2];
+    return {kind:"one",games:GAMES.filter(function(x){ return x[0]===id; })};
+  }
+  function decides(i){
+    var v=val(i);
+    if(i===0) return v==="http"?"<code>http</code>: the language the browser and your program speak."
+      :"<code>https</code>: the same language, sent sealed so nobody in between can read it. Public sites use it.";
+    if(i===1) return v==="localhost"?"<code>localhost</code>: this same machine, your laptop."
+      :"<code>127.0.0.1</code>: the number of this same machine. Same laptop, written as a number.";
+    if(i===2){
+      if(!v) return "None written, so the browser fills in <code>"+port()+"</code>, the usual port for "+val(0)+". Nothing on your laptop listens there.";
+      return v==="8080"?"<code>8080</code>: your game API listens here.":"<code>9090</code>: no program listens on this port.";
+    }
+    if(i===3){
+      if(v==="/games") return "<code>/games</code>: the list of games.";
+      return "<code>"+v+"</code>: one game, number "+v.split("/")[2]+".";
+    }
+    if(!queryAllowed()) return "None. A query string filters a list, and this path asks for one game.";
+    return v?"<code>"+v+"</code>: only the games whose genre is "+v.split("=")[1]+".":"None: no filter, the whole list.";
+  }
+
+  function paintAddr(flashI){
+    var h="";
+    for(var i=0;i<5;i++){
+      if(i===1) h+='<span class="sep">://</span>';
+      if(i===2&&val(2)) h+='<span class="sep">:</span>';
+      var v=val(i), cls="val", shown=v;
+      if(i===2&&!v){ cls+=" ghost"; shown=":"+port(); }
+      if(i===4&&!v){ cls+=" none"; shown="(none)"; }
+      h+='<button class="tile t'+i+(i===flashI?" flash":"")+'" data-i="'+i+'" aria-label="'+PARTS[i].name+': '+(shown)+'. Press to change.">'
+        +'<span class="lab">'+PARTS[i].name+(i===2&&!v?" (filled in)":"")+'</span><span class="'+cls+'">'+shown+'</span></button>';
+    }
+    $("#addr").innerHTML=h;
+    if(flashI>=0&&!reduce) setTimeout(function(){ var t=document.querySelector('.tile[data-i="'+flashI+'"]'); if(t) t.classList.remove("flash"); },500);
+    else if(flashI>=0){ var t=document.querySelector('.tile[data-i="'+flashI+'"]'); if(t) t.classList.remove("flash"); }
+  }
+  function paint(litI){
+    paintAddr(litI);
+    var r=resolve(), failAt=r.kind==="https"?0:r.kind==="refused"?2:-1;
+    $("#answers").innerHTML=PARTS.map(function(p,i){
+      var cls="ans a"+i;
+      if(i===failAt) cls+=" bad"; else if(failAt>=0&&i>failAt) cls+=" off"; else if(i===litI) cls+=" lit";
+      return '<div class="'+cls+'"><span class="pk">'+p.name+'</span><span class="qq">'+p.q+'</span><span class="dd">'+decides(i)+'</span></div>';
+    }).join("");
+    var res=$("#result");
+    if(r.kind==="https"){
+      res.className="result bad";
+      res.innerHTML='<p class="rh">No answer: your program on this laptop speaks http.</p><p class="note">https is for public sites. Switch the protocol back to http to reach your game API.</p>';
+    } else if(r.kind==="refused"){
+      res.className="result bad";
+      res.innerHTML='<p class="rh">Nothing listens on port '+r.port+' on this laptop.</p><p class="msg">ERR_CONNECTION_REFUSED</p>';
+    } else {
+      res.className="result ok";
+      var n=r.games.length;
+      res.innerHTML='<p class="rh">'+(r.kind==="one"?"One game comes back":n+(n===1?" game comes back":" games come back"))+'</p><div class="games">'
+        +r.games.map(function(g){ return '<div class="game"><span class="gi">'+g[0]+'</span><span class="gt">'+g[1]+'</span><span class="gg">'+g[2]+'</span></div>'; }).join("")+'</div>';
+    }
+    return r;
+  }
+
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+line+'</span>':""); }
+  function url(){ return val(0)+"://"+val(1)+(val(2)?":"+val(2):"")+val(3)+(queryAllowed()?val(4):""); }
+  function show(v,i){ return v||(i===2?"no port":"no query string"); }
+  function outcome(r){
+    if(r.kind==="https") return " No answer: your program speaks http, not https.";
+    if(r.kind==="refused") return " Nothing listens on port "+r.port+", so the connection is refused.";
+    if(r.kind==="one") return " Back comes "+r.games[0][1]+".";
+    if(r.genre) return (r.games.length===1?" Back comes ":" Back come ")+r.games.map(function(g){ return g[1]; }).join(" and ")+".";
+    return " Back come all "+r.games.length+" games.";
+  }
+
+  function pressTile(i){
+    if(i===4&&!queryAllowed()){
+      paint(-1);
+      tell("The query string is only for a list. <b class=\"y\">"+val(3)+"</b> already names one game, so there is nothing to filter. Set the path to <b class=\"a\">/games</b> first.","y");
+      return;
+    }
+    var before=val(i), prevQ=val(4);
+    st[i]=(st[i]+1)%PARTS[i].vals.length;
+    if(i===3&&!queryAllowed()) st[4]=0;
+    var r=paint(i), after=val(i);
+    var what={0:"language",1:"machine",2:"program",3:"thing",4:"options"}[i];
+    var lead="<b class=\"y\">"+PARTS[i].name.charAt(0).toUpperCase()+PARTS[i].name.slice(1)+"</b>: "+show(before,i)+" to <b class=\"y\">"+show(after,i)+"</b>. ";
+    var mid;
+    if(i===0) mid=after==="https"?"Same language, now sealed.":"Plain http again, the language your program speaks.";
+    else if(i===1) mid="A different way to write the same machine, so the answer does not change.";
+    else if(i===2) mid=after?"A different program on the same machine.":"With no port written, the browser fills in "+port()+".";
+    else if(i===3) mid=after==="/games"?"Now asking for the whole list.":"Now asking for one game."+(prevQ!==""&&!queryAllowed()?" The query string is dropped: it only filters a list.":"");
+    else mid=after?"A filter on the list.":"No filter now.";
+    tell(lead+mid+outcome(r),r.kind==="list"||r.kind==="one"?"g":"w",url());
+  }
+
+  function intro(){
+    st=START.slice(); paint(-1);
+    tell("The address <b class=\"a\">http://localhost:8080/games?genre=RPG</b> in five parts. Each answers one question, and together they bring back The Witcher 3. Press any tile.");
+  }
+  $("#addr").addEventListener("click",function(e){ var b=e.target.closest(".tile"); if(b) pressTile(+b.getAttribute("data-i")); });
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"06-parts-of-a-url"});</script>
+</body>
+</html>

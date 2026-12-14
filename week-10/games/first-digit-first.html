@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Digit First | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{position:relative;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:22px;min-height:460px}
+  .hud{display:flex;gap:16px;justify-content:flex-end;font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:-6px 0 6px}
+  .hud b{color:var(--ink);font-weight:500}
+  .sit{font-family:var(--disp);font-weight:700;font-size:clamp(1.3rem,3.2vw,1.9rem);text-align:center;margin:6px auto 12px;letter-spacing:-.01em;max-width:30ch}
+  .sit small{display:block;font-family:var(--mono);font-weight:400;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .rq{display:table;margin:0 auto 22px;font-family:var(--mono);font-size:1rem;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:#05070e;color:#bcd0ff;white-space:pre-wrap;word-break:break-word;max-width:100%}
+  .rq .bd{color:#9fe3b6}
+  .row{max-width:860px;margin:0 auto 16px}
+  .fams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .fam{font-family:var(--mono);font-size:1.15rem;padding:12px 10px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s;text-align:center}
+  .fam span{display:block;font-family:var(--body);font-size:.78rem;color:var(--muted);margin-top:4px}
+  .codes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .code{font-family:var(--mono);font-size:1.05rem;padding:9px 6px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s;text-align:center}
+  .code span{display:block;font-family:var(--body);font-size:.72rem;color:var(--muted);margin-top:3px;line-height:1.25}
+  .fam:hover:not(:disabled),.code:hover:not(:disabled){border-color:var(--accent)}
+  .fam:disabled,.code:disabled{cursor:default}
+  .codes.wait .code{opacity:.35}
+  .fam.right,.code.right{border-color:rgba(70,217,138,.75);background:rgba(70,217,138,.14);color:#fff}
+  .fam.wrong,.code.wrong{border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.12);color:#fff}
+  .fam.right span,.code.right span{color:#bff0d3} .fam.wrong span,.code.wrong span{color:#ffc4c4}
+  .acts{display:flex;justify-content:center;gap:10px;margin-top:18px}
+  .btn{font-family:var(--mono);font-size:.9rem;padding:10px 24px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.94);border-radius:18px;padding:20px}
+  .end h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0}
+  .end .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .end .big.good{color:var(--good)}
+  .end p{margin:0;color:var(--muted);text-align:center;max-width:50ch}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:640px){.stage{padding:14px}.board{padding:16px 12px}.codes{grid-template-columns:repeat(2,minmax(0,1fr))}.fam span{font-size:.7rem}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#first-digit-first">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-2 &middot; Game</p>
+  <h1>First Digit First</h1>
+  <p class="lede"><b>A request and what happened to it. Pick the family first, then the code.</b> Ten rounds.</p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="hud"><span>round <b id="hRound">1 / 10</b></span><span>score <b id="hScore">0</b></span></div>
+      <p class="sit" id="sit"></p>
+      <div class="rq" id="rq"></div>
+      <div class="row"><span class="hd">1. the family</span><div class="fams" id="fams"></div></div>
+      <div class="row"><span class="hd">2. the code</span><div class="codes wait" id="codes"></div></div>
+      <div class="acts"><button class="btn" id="bGo" disabled>Next round</button></div>
+      <div class="end" id="end" hidden>
+        <h2>All ten rounds</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <button class="btn" id="bAgain">Play again</button>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Read the first digit first.</b> A 2 means it worked. A 4 means look at what you sent. A 5 means look at the server's code. Then the full code says exactly what happened.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var FAMS={
+    "2xx":{say:"it worked",fix:"Nobody has to fix anything."},
+    "4xx":{say:"the request was wrong",fix:"The client has to fix it."},
+    "5xx":{say:"the server failed",fix:"The server's programmer has to fix it."}
+  };
+  var CODES={
+    200:{name:"OK",when:"it worked, and here is the answer"},
+    201:{name:"Created",when:"a new thing was made"},
+    204:{name:"No Content",when:"it worked, and there is nothing to send back"},
+    400:{name:"Bad Request",when:"the request could not be understood, or its data is not valid"},
+    401:{name:"Unauthorized",when:"the server does not know who you are"},
+    403:{name:"Forbidden",when:"the server knows who you are, and you may not do this"},
+    404:{name:"Not Found",when:"there is no such thing at this address"},
+    405:{name:"Method Not Allowed",when:"this address exists, but not with this method"},
+    409:{name:"Conflict",when:"the request clashes with the data already there"},
+    500:{name:"Internal Server Error",when:"the server's code crashed"}
+  };
+  var ORDER=[200,201,204,400,401,403,404,405,409,500];
+  var ROUNDS=[
+    {sit:"All the games came back",rq:"GET /games",code:200},
+    {sit:"A new game was saved",rq:"POST /games",code:201},
+    {sit:"Game 4 was removed",rq:"DELETE /games/4",code:204},
+    {sit:"The body has a comma after the last pair",rq:"POST /games",body:'{ "title": "Hades", }',code:400},
+    {sit:"No one is logged in, and this request needs it",rq:"DELETE /games/4",code:401},
+    {sit:"Logged in, but this user may not remove games",rq:"DELETE /games/4",code:403},
+    {sit:"There is no game 99",rq:"GET /games/99",code:404},
+    {sit:"A new game sent to the address of one game",rq:"POST /games/4",code:405},
+    {sit:"The new game clashes with the data already there",rq:"POST /games",code:409},
+    {sit:"The server's code crashed while reading the games",rq:"GET /games",code:500}
+  ];
+  var MAX=ROUNDS.length*2;
+  function famOf(code){ return String(code).charAt(0)+"xx"; }
+
+  /* pure scoring, kept apart from the page for testing */
+  function judgeFamily(round,pick){ var f=famOf(round.code); return {ok:pick===f,right:f}; }
+  function judgeCode(round,pick){ return {ok:+pick===round.code,right:round.code}; }
+
+  var deck=[], round=0, score=0, stage=0, cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function codeLabel(c){ return c+" "+CODES[c].name; }
+
+  function show(){
+    var r=deck[round]; stage=0;
+    $("#sit").innerHTML="<small>what happened</small>"+esc(r.sit);
+    $("#rq").innerHTML=esc(r.rq)+(r.body?"\n<span class=\"bd\">"+esc(r.body)+"</span>":"");
+    $("#fams").innerHTML=Object.keys(FAMS).map(function(f){ return '<button class="fam" data-f="'+f+'">'+f+'<span>'+esc(FAMS[f].say)+'</span></button>'; }).join("");
+    $("#codes").innerHTML=ORDER.map(function(c){ return '<button class="code" data-c="'+c+'" disabled>'+c+'<span>'+esc(CODES[c].name)+'</span></button>'; }).join("");
+    $("#codes").classList.add("wait");
+    $("#hRound").textContent=(round+1)+" / "+deck.length;
+    $("#hScore").textContent=score+" / "+MAX;
+    $("#bGo").disabled=true; $("#bGo").textContent=round<deck.length-1?"Next round":"See the score";
+    tell("Read what happened. First pick the family: <b class=\"a\">2xx</b>, <b class=\"a\">4xx</b> or <b class=\"a\">5xx</b>.");
+  }
+  function pickFamily(f){
+    if(stage!==0) return;
+    var r=deck[round], j=judgeFamily(r,f); stage=1;
+    var bs=document.querySelectorAll("#fams .fam");
+    for(var i=0;i<bs.length;i++){ var k=bs[i].getAttribute("data-f"); bs[i].disabled=true;
+      if(k===j.right) bs[i].classList.add("right"); else if(k===f) bs[i].classList.add("wrong"); }
+    var cs=document.querySelectorAll("#codes .code"); for(var n=0;n<cs.length;n++) cs[n].disabled=false;
+    $("#codes").classList.remove("wait");
+    var fr=FAMS[j.right];
+    if(j.ok){ score++; $("#hScore").textContent=score+" / "+MAX;
+      tell("<b class=\"g\">Right: "+j.right+".</b> "+esc(cap1(fr.say))+". "+esc(fr.fix)+" Now pick the code.","g"); }
+    else tell("<b class=\"w\">Not "+f+".</b> "+f+" means "+esc(FAMS[f].say)+". This one is <b class=\"g\">"+j.right+"</b>: "+esc(fr.say)+". "+esc(fr.fix)+" Now pick the code.","w");
+    var first=document.querySelector("#codes .code"); if(first&&document.activeElement&&document.activeElement.classList.contains("fam")) first.focus();
+  }
+  function cap1(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+  function pickCode(c){
+    if(stage!==1) return;
+    var r=deck[round], j=judgeCode(r,c); stage=2;
+    var cs=document.querySelectorAll("#codes .code");
+    for(var i=0;i<cs.length;i++){ var k=+cs[i].getAttribute("data-c"); cs[i].disabled=true;
+      if(k===j.right) cs[i].classList.add("right"); else if(k===+c) cs[i].classList.add("wrong"); }
+    var rc=CODES[j.right];
+    if(j.ok){ score++; $("#hScore").textContent=score+" / "+MAX;
+      tell("<b class=\"g\">Right: "+esc(codeLabel(j.right))+".</b> "+esc(cap1(rc.when))+".","g"); }
+    else tell("<b class=\"w\">"+esc(codeLabel(+c))+"</b> means "+esc(CODES[+c].when)+". Here it is <b class=\"g\">"+esc(codeLabel(j.right))+"</b>: "+esc(rc.when)+".","w");
+    $("#bGo").disabled=false; $("#bGo").focus();
+  }
+  function next(){ if(stage!==2) return; round++; if(round>=deck.length){ finish(); return; } show(); }
+  function finish(){
+    $("#end").hidden=false;
+    $("#endScore").textContent=score+" / "+MAX;
+    $("#endScore").className="big"+(score===MAX?" good":"");
+    $("#endMsg").textContent=score===MAX?"Every family and every code right.":"One point for the family, one for the code. Play again: the rounds come in a new order.";
+    tell("<b class=\"a\">"+score+" of "+MAX+".</b> Press <b class=\"a\">Play again</b> for a new shuffle.",score===MAX?"g":"y");
+    $("#bAgain").focus();
+  }
+  function start(){ deck=shuffle(ROUNDS); round=0; score=0; $("#end").hidden=true; show(); }
+
+  $("#fams").addEventListener("click",function(e){ var b=e.target.closest(".fam"); if(b&&!b.disabled) pickFamily(b.getAttribute("data-f")); });
+  $("#codes").addEventListener("click",function(e){ var b=e.target.closest(".code"); if(b&&!b.disabled) pickCode(b.getAttribute("data-c")); });
+  $("#bGo").addEventListener("click",next);
+  $("#bAgain").addEventListener("click",start);
+  $("#bReset").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||e.target.tagName==="BUTTON"||!$("#end").hidden) return;
+    if(stage===2){ e.preventDefault(); next(); }
+  });
+  start();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"games",current:"first-digit-first"});</script>
+</body>
+</html>

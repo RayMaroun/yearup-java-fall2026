@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Project, Old Code | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code,.caption code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- companion: everything visible, a checklist you tick ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:1fr}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.78rem;line-height:1.65;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  .fin{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid rgba(70,217,138,.3);background:rgba(70,217,138,.05);font-size:.9rem;line-height:1.5;color:var(--ink)}
+  .fin b{color:var(--good);font-weight:500} .fin code{font-family:var(--mono);font-size:.88em;color:#bcd0ff;overflow-wrap:anywhere}
+  .step .dt a{color:var(--accent)}
+  .console{overflow-x:auto}
+  .step .tick:focus-visible,.step .more:focus-visible,.prog button:focus-visible,.links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:640px){.stage{padding:12px}.step .hd{gap:8px;padding:10px 10px}.step .num{min-width:.9rem}.step .dt{padding:0 12px 13px 12px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#new-project-old-code">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Modules 2 to 7 &middot; Before every exercise</p>
+  <h1>New Project, Old Code</h1>
+  <p class="lede"><b>Every exercise is a new project. Here is how to start it from code that already works.</b></p>
+
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <p class="lab">Why a new project each time</p>
+        <div class="box brief">
+          <p>Each finished exercise stays exactly as you left it, and each new one starts from code that runs. You bring your classes over from your <b>last project</b>.</p>
+          <p><span class="no">Did not finish the last exercise? Bring the classes over from the <b>solution your instructor shared</b> instead. The box on the right says how. Either way you start from working code.</span></p>
+        </div>
+
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 6 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+        <p class="fin"><b>You are ready when</b> the new project answers exactly as the old one did, and it is on GitHub. Now start task 1 of the exercise.</p>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">What it looks like</p>
+          <div class="console"><div class="cl">the new project, after step 2</div>sneaker-drops-2
+<span class="mu">└─</span> src/main/java
+   <span class="mu">└─</span> com.pluralsight.sneakerdrops
+      <span class="mu">├─</span> controllers   <span class="mu">copied</span>
+      <span class="mu">├─</span> models        <span class="mu">copied</span>
+      <span class="mu">├─</span> service       <span class="mu">copied, once you have it</span>
+      <span class="mu">├─</span> repository    <span class="mu">copied, once you have it</span>
+      <span class="mu">└─</span> ...Application <span class="mu">made by the wizard, not copied</span></div>
+          <p class="note">The number is in the project's name only. The package is the same in every project, and that is why the copied classes work as they are.</p>
+        </div>
+        <div>
+          <p class="lab">If you did not finish the last exercise</p>
+          <ul class="stuck">
+            <li><b>Start from the solution.</b> Do step 1 as usual. For step 2, take the classes from the solution of the last exercise in your instructor's GitHub repository.</li>
+            <li><b>The whole folder at once.</b> On GitHub press <code>Code</code>, then <code>Download ZIP</code>. Unzip it, open the solution's folder down to <code>com/pluralsight/sneakerdrops</code>, copy the folders inside, and paste them on the same package in IntelliJ.</li>
+            <li><b>Or class by class.</b> Open a class on GitHub and press <code>Copy raw file</code>. In IntelliJ select the package the class belongs to and press <code>Ctrl+V</code>: IntelliJ creates the class with the right name.</li>
+            <li><b>The settings too.</b> Open the solution's <code>application.properties</code> on GitHub and copy its lines, except the first one.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>Red on the first line of every class.</b> The package is not the same. The wizard's Artifact must be <code>sneaker-drops</code>, with no number, so the package is <code>com.pluralsight.sneakerdrops</code>.</li>
+            <li><b>Two classes that end in Application.</b> You copied the old main class too. Delete the copy.</li>
+            <li><b>It starts, but every address answers 404.</b> The classes were pasted outside the base package. Drag the packages onto <code>com.pluralsight.sneakerdrops</code>.</li>
+            <li><b>Red on an import.</b> The old project had a dependency the new one lacks. See step 4.</li>
+            <li><b>Port 8080 was already in use.</b> The old project is still running. Stop it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Same package, new project.</b> The project gets a new number, the package never changes, so your classes move over without a single edit.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w10-new-project-old-code";
+
+  var STEPS=[
+ {
+  "t": "Create the new project with the wizard, with the next number in its name.",
+  "d": "File > New > Project, choose <b>Spring Boot</b> on the left. Name: the name the exercise gives, such as <b>sneaker-drops-2</b>. Location: your <b>workbook-8</b> folder. Tick <b>Create Git repository</b>, as always. Language <b>Java</b>, Type <b>Maven</b>, Group <b>com.pluralsight</b>, Artifact <b>sneaker-drops</b> (never a number here), Package name <b>com.pluralsight.sneakerdrops</b>, JDK <b>17</b>, Java <b>17</b>, Packaging <b>Jar</b>. Tick <b>Create Git repository</b>. Press Next, tick the dependencies the exercise names, press Create. If a small window at the bottom right says <b>Maven build scripts found</b>, press <b>Load Maven Project</b>.",
+  "ok": "the new project is open and its package is com.pluralsight.sneakerdrops"
+ },
+ {
+  "t": "Copy your packages from your last project into the same package of the new one.",
+  "d": "Open your last project in a second window: File > Open, choose it, then <b>New Window</b>. In its Project panel open <b>src/main/java/com.pluralsight.sneakerdrops</b>. Select the packages inside (<b>controllers</b>, <b>models</b>, and <b>service</b> and <b>repository</b> once you have them): click the first, hold <b>Ctrl</b>, click the others. Press <b>Ctrl+C</b>. In the new project select the package <b>com.pluralsight.sneakerdrops</b> and press <b>Ctrl+V</b>, then OK. Leave the class whose name ends in <b>Application</b> where it is: the new project has its own.",
+  "ok": "the same packages are in the new project, and nothing is red"
+ },
+ {
+  "t": "Copy your settings, from Module 3 on.",
+  "d": "Open <b>src/main/resources/application.properties</b> in the old project. Copy every line except the first one, which holds the project's name. Paste them under the first line of the same file in the new project. In Module 2 there is nothing to copy yet.",
+  "ok": "the new file has its own first line, then your lines"
+ },
+ {
+  "t": "Check that nothing is red.",
+  "d": "Red on an import, such as <b>jakarta.persistence</b>? The old project has a dependency the new one lacks. Open the two <b>pom.xml</b> files side by side, copy the missing <b>dependency</b> block into the new one, then press the small Maven reload button that appears in the editor.",
+  "ok": "no red in any class"
+ },
+ {
+  "t": "Run it before you change anything.",
+  "d": "Stop the old project first. Run the new one and send one request you know, such as <b>GET /sneakers</b>. It must answer exactly as the old project did.",
+  "ok": "the same answer as before, from the new project"
+ },
+ {
+  "t": "Share it on GitHub.",
+  "d": "Git > GitHub > <b>Share Project on GitHub</b> (under VCS if there is no Git menu). During the exercise: Git > Commit, then <b>Commit and Push</b>.",
+  "ok": "github.com shows the new repository"
+ }
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    stepsEl.innerHTML=STEPS.map(function(s,i){
+      return '<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick" role="button" tabindex="0" aria-label="tick step '+(i+1)+'">✓</span><span class="num">'+(i+1)+'</span><span class="txt">'+s.t+'</span><span class="more" role="button" tabindex="0">how</span></div>'+
+        '<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    }).join("");
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  function act(target){
+    var st=target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(target.closest("a")) return;
+    if(target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(target.closest(".hd")){ st.classList.toggle("open"); }
+  }
+  stepsEl.addEventListener("click",function(e){ act(e.target); });
+  stepsEl.addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.closest(".tick,.more")){ e.preventDefault(); act(e.target); } });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"exercises",current:"new-project-old-code"});</script>
+</body>
+</html>

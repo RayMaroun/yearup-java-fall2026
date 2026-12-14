@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design Table: Sneaker Drops API | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .grp{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:22px 0 8px}
+  .grp:first-of-type{margin-top:4px}
+  .grp small{letter-spacing:.06em;text-transform:none;color:var(--muted);margin-left:8px}
+  .hdr,.row{display:grid;grid-template-columns:minmax(0,1.25fr) 120px minmax(0,1.6fr) 180px 74px;gap:8px;align-items:start}
+  .hdr{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 10px 6px}
+  .row{padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.45);margin-bottom:6px;transition:border-color .2s,background .2s}
+  .row.pass{border-color:rgba(70,217,138,.55);background:rgba(70,217,138,.06)}
+  .row.fix{border-color:rgba(255,200,98,.45)}
+  .op{font-size:.92rem;line-height:1.35;padding-top:8px}
+  .op small{display:block;font-size:.76rem;color:var(--muted)}
+  select,input{width:100%;font-family:var(--mono);font-size:.86rem;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:9px;padding:8px 9px;outline:0}
+  select:focus,input:focus{border-color:var(--accent)}
+  select option{background:#0c1428;color:var(--ink)}
+  .f.bad select,.f.bad input{border-color:rgba(255,106,106,.7)}
+  .f.good select,.f.good input{border-color:rgba(70,217,138,.55)}
+  .f .msg{font-size:.78rem;line-height:1.4;color:#ffc9a0;margin:5px 2px 0}
+  .pill{justify-self:end;margin-top:6px;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .row.pass .pill{border-color:rgba(70,217,138,.6);color:var(--good)}
+  .row.fix .pill{border-color:rgba(255,200,98,.6);color:var(--gold)}
+
+  .bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .prog{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .prog b{color:var(--ink);font-weight:500}
+  .btn{font-family:var(--mono);font-size:.88rem;padding:10px 22px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--muted);margin-left:auto}
+  .btn.ghost:hover{border-color:var(--warn);color:var(--warn)}
+  pre.out{margin:14px 0 0;font-family:var(--mono);font-size:.78rem;line-height:1.55;color:#cfe0ff;background:rgba(0,0,0,.35);border:1px solid rgba(70,217,138,.45);border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .links span{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);align-self:center;margin-right:4px}
+  .links a{font-family:var(--mono);font-size:.76rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-decoration:none;transition:.15s}
+  .links a:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.hdr{display:none}.row{grid-template-columns:104px minmax(0,1fr);grid-template-areas:"op op" "m s" "a a" "p p"}.op{grid-area:op;padding-top:0}.f.meth{grid-area:m}.f.stat{grid-area:s}.f.addr{grid-area:a}.pill{grid-area:p;justify-self:start;margin-top:0}}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#sneaker-drops-design">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-4 &middot; Exercise 2</p>
+  <h1>Design Table: Sneaker Drops API</h1>
+  <p class="lede"><b>Fill in a method, an address and a status for every row.</b> The page checks each one against the naming rules and keeps your work on this browser.</p>
+
+  <div class="stage">
+    <div class="hdr"><span>what the request does</span><span>method</span><span>address</span><span>status</span><span></span></div>
+    <div id="table"></div>
+    <div class="bar">
+      <span class="prog"><b id="nPass">0</b> of <span id="nAll"></span> rows pass</span>
+      <button class="btn ghost" id="bClear">Clear the table</button>
+    </div>
+    <pre class="out" id="out" hidden></pre>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+    </div>
+    <div class="links"><span>pages that help</span>
+      <a href="../games/name-the-address.html">Name the Address</a>
+      <a href="../visuals/09-build-a-request.html">Build a Request</a>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The design comes before the code.</b> Every row is one endpoint: a method on an address, and the status it answers with. Once the table is right, each day of building turns one or two rows into code.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w10-sneaker-drops-design";
+
+  var STATUS={200:"200 OK",201:"201 Created",204:"204 No Content",400:"400 Bad Request",401:"401 Unauthorized",403:"403 Forbidden",
+    404:"404 Not Found",405:"405 Method Not Allowed",409:"409 Conflict",500:"500 Internal Server Error"};
+  var GROUPS=[["The five operations","task 4"],["When it fails","task 5"],["Searching","task 6"]];
+  /* each row: what it does, the methods and address shapes that fit, the status, and the kind of operation */
+  var ROWS=[
+    {g:0,op:"Read all the sneakers",m:["GET"],shape:["/sneakers"],st:200,kind:"read-all"},
+    {g:0,op:"Read one sneaker",m:["GET"],shape:["/sneakers/{id}"],st:200,kind:"one"},
+    {g:0,op:"Create a sneaker",m:["POST"],shape:["/sneakers"],st:201,kind:"create"},
+    {g:0,op:"Replace a sneaker",sub:"every field, new values",m:["PUT"],shape:["/sneakers/{id}"],st:200,kind:"replace"},
+    {g:0,op:"Remove a sneaker",m:["DELETE"],shape:["/sneakers/{id}"],st:204,kind:"remove"},
+    {g:1,op:"A sneaker id that does not exist",sub:"read, replace or remove",m:["GET","PUT","DELETE"],shape:["/sneakers/{id}"],st:404,kind:"missing"},
+    {g:1,op:"A broken body",sub:"JSON the server cannot read",m:["POST","PUT"],shape:["/sneakers","/sneakers/{id}"],st:400,kind:"body"},
+    {g:1,op:"A blank model",sub:"the model is empty",m:["POST","PUT"],shape:["/sneakers","/sneakers/{id}"],st:400,kind:"body"},
+    {g:2,op:"Search by brand",m:["GET"],shape:["/sneakers"],query:/brand/i,st:200,kind:"search-brand"},
+    {g:2,op:"Search by price",m:["GET"],shape:["/sneakers"],query:/price/i,st:200,kind:"search-price"},
+    {g:2,op:"The sneakers of brand 3",m:["GET"],shape:["/brands/{id}/sneakers"],st:200,kind:"nested"}
+  ];
+
+  /* ---------- the naming rules ---------- */
+  var VERB=/^(get|create|add|update|delete|remove|find|fetch|save|edit|put|post|make|change|search|list|filter)([A-Z_\-]|$)/;
+  var EXTRA=/^(all|count|first|new|by|one|item|items)$/i;
+  var SINGULAR={sneaker:"sneakers",brand:"brands"};
+  function isId(s){ return /^[0-9]+$/.test(s)||/^\{[A-Za-z]+\}$/.test(s); }
+  function parseAddr(text){
+    var a=String(text||"").trim().replace(/^https?:\/\/[^\/]*/i,"");
+    var q=a.indexOf("?"), path=q<0?a:a.slice(0,q), query=q<0?null:a.slice(q+1);
+    var segs=path.split("/").slice(1);
+    var pairs=query===null?[]:query.split(AMP).filter(function(x){ return x!==""; }).map(function(x){ var i=x.indexOf("="); return i<0?[x,null]:[x.slice(0,i),x.slice(i+1)]; });
+    return {raw:a,path:path,query:query,segs:segs,pairs:pairs,
+      shape:"/"+segs.map(function(s){ return isId(s)?"{id}":s; }).join("/")};
+  }
+  /* the general rules every address follows: null when it follows them, else what is wrong */
+  function ruleProblem(p){
+    if(!p.raw) return "Write the address.";
+    if(p.raw.charAt(0)!=="/") return "An address starts with /.";
+    if(/\s/.test(p.raw)) return "No spaces in an address.";
+    if(p.path.length>1&&/\/$/.test(p.path)) return "Drop the / at the end of the path.";
+    if(/\/\//.test(p.path)) return "Two / in a row.";
+    for(var i=0;i<p.segs.length;i++){
+      var s=p.segs[i];
+      if(!s) return "Something is missing between two /.";
+      if(isId(s)) continue;
+      if(VERB.test(s)||VERB.test(s.toLowerCase())) return "\""+s+"\" is an action word. The method already says what to do; the address only names things.";
+      if(EXTRA.test(s)) return "\""+s+"\" is an extra word. The collection and the query string already say it.";
+      if(SINGULAR[s.toLowerCase()]) return "\""+s+"\" is singular. A collection is named in the plural.";
+      if(/[A-Z]/.test(s)) return "\""+s+"\": write the path in lower case.";
+      if(i>0&&p.segs[i-1]==="sneakers") return "After /sneakers/ comes the id of one sneaker. \""+s+"\" is not an id: a filter goes in the query string, after ?.";
+    }
+    if(p.query!==null){
+      if(!p.pairs.length) return "There is a ? with nothing after it.";
+      for(var k=0;k<p.pairs.length;k++){
+        var key=p.pairs[k][0];
+        if(/^(id|sneakerId|sneaker_id)$/i.test(key)) return "An id belongs in the path, not in the query string.";
+        if(p.pairs[k][1]===null||p.pairs[k][1]===""||!key) return "A filter in the query string is written name=value.";
+      }
+    }
+    return null;
+  }
+  /* the row's own needs, once the general rules pass */
+  function rowAddrProblem(row,p,method){
+    var shape=p.shape, hasQ=p.query!==null;
+    if(row.kind==="read-all"){
+      if(shape==="/sneakers/{id}") return "This row is about every sneaker, not one: leave the id out.";
+      if(shape==="/sneakers"&&hasQ) return "Reading all the sneakers needs no filter.";
+      if(shape!=="/sneakers") return "This row reads the whole collection of sneakers.";
+      return null;
+    }
+    if(row.kind==="one"||row.kind==="replace"||row.kind==="remove"||row.kind==="missing"){
+      if(shape==="/sneakers") return "This row is about one sneaker: the address must say which one.";
+      if(shape==="/sneakers/{id}"&&hasQ) return "This row needs no query string: the id says it all.";
+      if(shape!=="/sneakers/{id}") return "This row is about one sneaker of the sneakers collection.";
+      return null;
+    }
+    if(row.kind==="create"){
+      if(shape==="/sneakers/{id}") return "A new sneaker has no id yet: the server gives it one. Send it to the collection.";
+      if(shape!=="/sneakers"||hasQ) return "A new sneaker goes into the sneakers collection.";
+      return null;
+    }
+    if(row.kind==="body"){
+      if(hasQ) return "The problem here is in the body, not in the address: no query string.";
+      if(method==="POST"&&shape==="/sneakers/{id}") return "A POST creates, so it goes to the collection, without an id.";
+      if(method==="PUT"&&shape==="/sneakers") return "A PUT replaces one sneaker, so the address names which one.";
+      if(row.shape.indexOf(shape)<0) return "A body is sent when you create or replace a sneaker. Use that address.";
+      return null;
+    }
+    if(row.kind==="search-brand"||row.kind==="search-price"){
+      var what=row.kind==="search-brand"?"brand":"price";
+      if(shape!=="/sneakers") return "A search still reads the sneakers collection, narrowed by a filter.";
+      if(!hasQ) return "Searching narrows the collection with a filter: add it after ?.";
+      var hit=p.pairs.some(function(x){ return row.query.test(x[0]); });
+      if(!hit) return "The filter on this row is about the "+what+". Name it so.";
+      return null;
+    }
+    if(row.kind==="nested"){
+      if(shape==="/brands/{id}") return "That is brand 3 itself. Its sneakers sit inside it.";
+      if(shape==="/sneakers"||shape==="/sneakers/{id}") return "Brand 3 is one brand, and these sneakers belong to it: start from the brands collection.";
+      if(hasQ) return "No query string here: the brand's id goes in the path.";
+      if(shape!=="/brands/{id}/sneakers") return "Start from the brands collection, name brand 3, then its sneakers.";
+      if(/^[0-9]+$/.test(p.segs[1])&&p.segs[1]!=="3") return "This row is about brand 3.";
+      return null;
+    }
+    return null;
+  }
+  var OPWORD={"read-all":"only reads","one":"only reads","search-brand":"only reads","search-price":"only reads","nested":"only reads",
+    "create":"creates a sneaker","replace":"replaces every field of one sneaker","remove":"removes one sneaker"};
+  function methodProblem(row,m){
+    if(!m) return "Pick a method.";
+    if(row.m.indexOf(m)>=0) return null;
+    if(row.kind==="missing") return m==="POST"?"A POST creates something new, so there is no existing id to miss. Pick a method that names one sneaker.":null;
+    if(row.kind==="body") return "Only a request that carries a body can send a broken one. Which methods send a body?";
+    var verb={"only reads":"reads","creates a sneaker":"creates","replaces every field of one sneaker":"replaces","removes one sneaker":"removes"}[OPWORD[row.kind]];
+    return "This row "+OPWORD[row.kind]+". Which method "+verb+"?";
+  }
+  function statusProblem(row,s){
+    if(!s) return "Pick a status.";
+    s=+s; var want=row.st, fam=Math.floor(s/100);
+    if(s===want) return null;
+    if(want<300){
+      if(fam!==2) return "This row works, so its status is in the 200 family.";
+      if(want===201) return s===204?"Creating sends the new sneaker back, with its id.":"It worked, and something new exists now. Which 2xx code says created?";
+      if(want===204) return s===201?"Nothing was created here.":"It worked, and nothing is left to send back. Which 2xx code says: done, no body?";
+      if(s===201) return "201 says something new was created. Nothing new here.";
+      return "204 means no body, but this row sends sneakers back.";
+    }
+    if(fam===2) return "This row fails, so its status is not in the 200 family.";
+    if(s===500) return "Nothing broke on the server: the client sent something wrong, so it is in the 400 family.";
+    if(s===401||s===403) return "This is not about who is asking.";
+    if(s===405) return "The method is allowed on this address.";
+    if(want===404) return s===400?"The request itself is well formed; the sneaker is just not there.":"Which code says the thing asked for is not there?";
+    if(s===404) return "The sneaker is not the problem here; the body is.";
+    if(s===409) return "409 means a clash with what is already stored. Here the request itself is wrong.";
+    return "Which code says the request itself is wrong?";
+  }
+  function checkRow(i,v){
+    var row=ROWS[i], p=parseAddr(v.a);
+    var mp=methodProblem(row,v.m);
+    var ap=v.a.trim()?(ruleProblem(p)||rowAddrProblem(row,p,v.m)):"Write the address.";
+    var sp=statusProblem(row,v.s);
+    return {m:mp,a:ap,s:sp,pass:!mp&&!ap&&!sp,empty:!v.m&&!v.a.trim()&&!v.s};
+  }
+
+  /* ---------- storage ---------- */
+  function blank(){ return ROWS.map(function(){ return {m:"",a:"",s:""}; }); }
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY); if(!raw) return blank();
+      var d=JSON.parse(raw);
+      if(!d||!Array.isArray(d.rows)) return blank();
+      return ROWS.map(function(r,i){ var x=d.rows[i]||{}; return {m:String(x.m||""),a:String(x.a||""),s:String(x.s||"")}; });
+    }catch(e){ return blank(); }
+  }
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({rows:vals})); }catch(e){} }
+
+  /* ---------- page ---------- */
+  var vals=load(), cap=$("#cap"), say=$("#say"), clearArmed=false;
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function build(){
+    var h="", g=-1;
+    ROWS.forEach(function(r,i){
+      if(r.g!==g){ g=r.g; h+='<p class="grp">'+GROUPS[g][0]+'<small>'+GROUPS[g][1]+'</small></p>'; }
+      h+='<div class="row" data-i="'+i+'"><div class="op">'+esc(r.op)+(r.sub?'<small>'+esc(r.sub)+'</small>':'')+'</div>'
+        +'<div class="f meth"><select aria-label="method"><option value="">method</option><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select><p class="msg" hidden></p></div>'
+        +'<div class="f addr"><input aria-label="address" placeholder="/..." spellcheck="false" autocomplete="off"><p class="msg" hidden></p></div>'
+        +'<div class="f stat"><select aria-label="status"><option value="">status</option>'
+        +Object.keys(STATUS).map(function(k){ return '<option value="'+k+'">'+STATUS[k]+'</option>'; }).join("")+'</select><p class="msg" hidden></p></div>'
+        +'<span class="pill">to fill</span></div>';
+    });
+    $("#table").innerHTML=h;
+    $("#nAll").textContent=String(ROWS.length);
+    var rows=document.querySelectorAll("#table .row");
+    for(var i=0;i<rows.length;i++){
+      rows[i].querySelector(".meth select").value=vals[i].m;
+      rows[i].querySelector(".addr input").value=vals[i].a;
+      rows[i].querySelector(".stat select").value=vals[i].s;
+    }
+  }
+  function field(el,problem,filled){
+    el.classList.remove("good","bad");
+    var msg=el.querySelector(".msg");
+    if(!filled){ msg.hidden=true; return; }
+    if(problem){ el.classList.add("bad"); msg.textContent=problem; msg.hidden=false; }
+    else { el.classList.add("good"); msg.hidden=true; }
+  }
+  function paintRow(i){
+    var row=document.querySelector('#table .row[data-i="'+i+'"]'), v=vals[i], r=checkRow(i,v);
+    field(row.querySelector(".meth"),r.m,!!v.m);
+    field(row.querySelector(".addr"),r.a,!!v.a.trim());
+    field(row.querySelector(".stat"),r.s,!!v.s);
+    row.classList.toggle("pass",r.pass);
+    row.classList.toggle("fix",!r.pass&&!r.empty);
+    row.querySelector(".pill").textContent=r.pass?"passes":r.empty?"to fill":"fix";
+    return r;
+  }
+  function paintAll(){
+    var n=0, firstFix=-1;
+    for(var i=0;i<ROWS.length;i++){ var r=paintRow(i); if(r.pass) n++; else if(firstFix<0&&!r.empty) firstFix=i; }
+    $("#nPass").textContent=String(n);
+    var done=n===ROWS.length;
+    return {n:n,done:done,firstFix:firstFix};
+  }
+  function summary(st){
+    if(st.done) tell("<b class=\"g\">Every row passes.</b> Eleven endpoints, and every address follows the naming rules.","g");
+    else if(st.firstFix>=0) tell("<b class=\"y\">"+st.n+" of "+ROWS.length+" rows pass.</b> Each row in gold says what to look at. The page never fills in the answer: it only says which rule a row breaks.","y");
+    else if(st.n) tell("<b class=\"a\">"+st.n+" of "+ROWS.length+" rows pass.</b> Keep going, row by row.");
+    else tell("Eleven rows, one endpoint each. Start with the five operations. Your work stays on this browser, even after a reload.");
+  }
+  function onEdit(e){
+    var row=e.target.closest(".row"); if(!row) return;
+    var i=+row.getAttribute("data-i");
+    vals[i]={m:row.querySelector(".meth select").value,a:row.querySelector(".addr input").value,s:row.querySelector(".stat select").value};
+    save(); clearArmed=false; $("#bClear").textContent="Clear the table";
+    summary(paintAll());
+  }
+  $("#table").addEventListener("input",onEdit);
+  $("#table").addEventListener("change",onEdit);
+  $("#bClear").addEventListener("click",function(){
+    if(!clearArmed){ clearArmed=true; $("#bClear").textContent="Press again to clear"; tell("Press <b class=\"w\">Clear the table</b> once more to empty every row. This cannot be undone.","w"); return; }
+    clearArmed=false; $("#bClear").textContent="Clear the table";
+    vals=blank(); save(); build(); summary(paintAll());
+  });
+  build(); summary(paintAll());
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"exercises",current:"sneaker-drops-design"});</script>
+</body>
+</html>

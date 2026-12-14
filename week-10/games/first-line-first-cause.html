@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Line, First Cause | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{position:relative;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:22px;min-height:540px;overflow:hidden}
+  .hud{display:flex;gap:16px;justify-content:flex-end;font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:-6px 0 10px}
+  .hud b{color:var(--ink);font-weight:500}
+
+  /* where the line appeared, and the line itself */
+  .src{max-width:900px;margin:0 auto 20px}
+  .where{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px}
+  .pill{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:999px;border:1px solid var(--line)}
+  .pill.startup{color:#c9a7ff;border-color:rgba(201,167,255,.4);background:rgba(201,167,255,.08)}
+  .pill.build{color:var(--gold);border-color:rgba(255,200,98,.4);background:rgba(255,200,98,.08)}
+  .pill.answer{color:var(--accent);border-color:rgba(110,160,255,.45);background:rgba(110,160,255,.1)}
+  .req{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .req b{color:var(--ink);font-weight:500}
+  .con{font-family:var(--mono);font-size:clamp(.78rem,1.4vw,.92rem);line-height:1.6;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:#05070e;color:#cdd6ea}
+  .ln{display:block;padding:1px 12px;border-radius:6px;white-space:pre-wrap;word-break:break-word;transition:background .25s,opacity .25s,color .25s}
+  .ln .lv{display:inline-block;min-width:3.6em}
+  .ln.w .lv{color:var(--gold)} .ln.e .lv{color:var(--warn)}
+  .ln.d{color:var(--muted);font-style:italic}
+  .ln.st{color:#fff;font-weight:500}
+  .con.done2 .ln{opacity:.42}
+  .con.done2 .ln.key{opacity:1;background:rgba(255,200,98,.16);box-shadow:0 0 0 1px rgba(255,200,98,.4) inset;color:#fff}
+  .keyhint{font-family:var(--mono);font-size:.7rem;color:var(--gold);margin:6px 2px 0;min-height:1.1em}
+
+  .ask{font-family:var(--disp);font-weight:500;font-size:1.1rem;text-align:center;margin:0 0 12px}
+  .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:900px;margin:0 auto}
+  .opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font-family:var(--body);font-size:.95rem;line-height:1.4;padding:11px 14px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .opt .k{flex-shrink:0;font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-top:2px}
+  .opt:hover:not(:disabled){border-color:var(--accent)}
+  .opt:disabled{cursor:default}
+  .opt.hit{border-color:rgba(70,217,138,.75);background:rgba(70,217,138,.14);color:#fff}
+  .opt.miss{border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.12);color:#fff}
+  .opt.dim{opacity:.4}
+  .acts{display:flex;justify-content:center;gap:10px;margin-top:18px;min-height:42px}
+  .btn{font-family:var(--mono);font-size:.9rem;padding:10px 24px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .btn small{font-size:.68rem;color:var(--muted);margin-left:8px}
+
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.95);border-radius:18px;padding:20px;transition:opacity .25s}
+  .screen h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0;text-align:center}
+  .screen p{margin:0;color:var(--muted);text-align:center;max-width:52ch;line-height:1.5}
+  .screen .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .screen .big.good{color:var(--good)} .screen .big.gold{color:var(--gold)}
+  .misses{font-family:var(--mono);font-size:.74rem;color:var(--muted);line-height:1.5;text-align:left;max-width:720px;width:100%;max-height:230px;overflow-y:auto;padding:0 8px}
+  .misses div{padding:5px 0;border-top:1px solid var(--line)}
+  .misses b{color:var(--warn);font-weight:500;word-break:break-word} .misses i{display:block;font-style:normal;font-family:var(--body);color:var(--good)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:640px){.stage{padding:14px}.board{padding:16px 12px}.opts{grid-template-columns:minmax(0,1fr)}.opt{min-width:0}.con{padding:10px 2px}.ln{padding:1px 8px}.ln .lv{min-width:0;margin-right:.6em}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#first-line-first-cause">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Data with JPA &middot; Game</p>
+  <h1>First Line, First Cause</h1>
+  <p class="lede"><b>A line from the console or the answer. Pick what caused it.</b> Ten rounds.</p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="hud"><span>round <b id="hRound">0 / 10</b></span><span>score <b id="hScore">0</b></span></div>
+      <div class="src">
+        <div class="where"><span class="pill" id="pill"></span><span class="req" id="req"></span></div>
+        <div class="con" id="con"></div>
+        <div class="keyhint" id="keyhint"></div>
+      </div>
+      <p class="ask">What caused it?</p>
+      <div class="opts" id="opts"></div>
+      <div class="acts"><button class="btn" id="bNext" hidden>Next round<small>Enter</small></button></div>
+
+      <div class="screen" id="startScr">
+        <h2>First Line, First Cause</h2>
+        <p>Each round shows what appeared in the startup console, the IntelliJ build or an Insomnia answer. Pick the cause. Keys 1 to 4 pick, Enter or Space goes on.</p>
+        <button class="btn" id="bStart">Start</button>
+      </div>
+      <div class="screen" id="endScr" hidden>
+        <h2>All ten rounds</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <div class="misses" id="endMiss"></div>
+        <button class="btn" id="bAgain">Play again</button>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Read the first line that names the cause.</b> The later lines usually only say that something failed: Application run failed and the Dialect error come after the real reason, such as Unknown database or Access denied.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var WHERE={startup:"startup console",build:"IntelliJ build",answer:"Insomnia answer"};
+  var DIALECT="Failed to initialize JPA EntityManagerFactory: Unable to create requested service [org.hibernate.engine.jdbc.env.spi.JdbcEnvironment] due to: Unable to determine Dialect without JDBC metadata (please set 'jakarta.persistence.jdbc.url' for common cases or 'hibernate.dialect' when a custom Dialect implementation must be provided)";
+  /* a line: [level, text]; level "" plain, "WARN", "ERROR", "d" dim note, "st" status line */
+  var POOL=[
+    {where:"startup",cause:"The JPA starter is in the pom, but application.properties has no connection lines.",
+     lines:[["","APPLICATION FAILED TO START"],["","Description:"],["","Failed to configure a DataSource: 'url' attribute is not specified and no embedded datasource could be configured."],["","Reason: Failed to determine a suitable driver class"]],key:[2],
+     why:"With the JPA starter in the pom, Spring Boot needs a database, and no url line in application.properties says where it is."},
+    {where:"startup",cause:"The gamelibrary database was never created in Workbench.",
+     lines:[["WARN","HHH000247: ErrorCode: 1049, SQLState: 42000"],["WARN","Unknown database 'gamelibrary'"],["d","...   (long stack trace)"],["ERROR",DIALECT],["ERROR","Application run failed"]],key:[1],
+     why:"The name gamelibrary is spelled right, so the database itself is missing: create it in Workbench before the first start."},
+    {where:"startup",cause:"Wrong username or password in application.properties.",
+     lines:[["","HikariPool-1 - Starting..."],["WARN","HHH000247: ErrorCode: 1045, SQLState: 28000"],["WARN","Access denied for user 'root'@'localhost' (using password: YES)"],["ERROR",DIALECT],["ERROR","Application run failed"]],key:[2],
+     why:"Access denied is the first line that names a cause: MySQL refused the login, and the Dialect error below it only follows from that."},
+    {where:"startup",cause:"A misspelled database name at the end of the url.",
+     lines:[["WARN","HHH000247: ErrorCode: 1049, SQLState: 42000"],["WARN","Unknown database 'gamelibray'"],["d","...   (long stack trace)"],["ERROR",DIALECT],["ERROR","Application run failed"]],key:[1],
+     why:"gamelibray is missing an r: MySQL has no database by that name, so the url line needs the right spelling."},
+    {where:"startup",cause:"ddl-auto=validate, and the table lacks a column the class has.",
+     lines:[["","Schema validation: missing column [multiplayer] in table [games]"]],key:[0],
+     why:"validate only compares: Game has multiplayer, the games table does not, so Hibernate stops the startup instead of changing the table."},
+    {where:"startup",cause:"No @Id on gameId.",
+     lines:[["","Entity 'com.pluralsight.gamelibrary.models.Game' has no identifier (every '@Entity' class must declare or inherit at least one '@Id' or '@EmbeddedId' property)"]],key:[0],
+     why:"Every entity needs one field with @Id so Hibernate knows the primary key, and in Game that field is gameId."},
+    {where:"startup",cause:"@Entity is missing on the Game class.",
+     lines:[["","Not a managed type: class com.pluralsight.gamelibrary.models.Game"]],key:[0],
+     why:"The repository asks for Game, but without @Entity Hibernate does not manage Game as a table."},
+    {where:"build",file:"Game.java",cause:"An import from an older tutorial: Spring Boot 4 uses jakarta.persistence.",
+     lines:[["","package javax.persistence does not exist"]],key:[0],
+     why:"javax.persistence is the old name from older tutorials; in Spring Boot 4 the imports are jakarta.persistence."},
+    {where:"answer",req:"GET /games/5",cause:"Game has only the full constructor, no empty one.",
+     lines:[["st","500 Internal Server Error"],["","{\"timestamp\":\"...\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No default constructor for entity 'com.pluralsight.gamelibrary.models.Game'\",\"path\":\"/games/5\"}"]],key:[1],
+     why:"Hibernate makes each Game with the empty constructor and then fills the fields, so a class with only the full constructor fails at the first read."},
+    {where:"answer",req:"GET /games/abc",cause:"Text where the id goes in the address.",
+     lines:[["st","400 Bad Request"],["","{\"timestamp\":\"...\",\"status\":400,\"error\":\"Bad Request\",\"message\":\"Method parameter 'id': Failed to convert value of type 'java.lang.String' to required type 'int'; For input string: \\\"abc\\\"\",\"path\":\"/games/abc\"}"]],key:[1],
+     why:"Spring could not turn abc into an int, so it answered 400 itself and the controller method never ran."},
+    {where:"answer",req:"GET /games/9999",cause:"get() on an empty Optional: findById found no row.",
+     lines:[["st","500 Internal Server Error"],["","{\"timestamp\":\"...\",\"status\":500,\"error\":\"Internal Server Error\",\"message\":\"No value present\",\"path\":\"/games/9999\"}"]],key:[1],
+     why:"findById(9999) gives an empty Optional and get() throws on an empty one; orElse is the safe way to open it."},
+    {where:"answer",req:"GET /games/9999",cause:"spring.web.error.include-message=always is missing (or written with the old server.error name).",
+     lines:[["st","404 Not Found"],["","{\"timestamp\":\"...\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/games/9999\"}"]],key:[1],
+     why:"The 404 is right, but Spring Boot leaves your message out unless spring.web.error.include-message=always is in application.properties."},
+    {where:"startup",note:"at every start",cause:"ddl-auto=create: the table is dropped and made again at each start.",
+     lines:[["","Hibernate: drop table if exists games"],["","Hibernate: create table games (game_id integer not null auto_increment, multiplayer bit, price decimal(38,2), release_year integer, genre varchar(255), title varchar(255), primary key (game_id)) engine=InnoDB"]],key:[0],
+     why:"With create, Hibernate drops the games table and makes it again empty at every start, so the rows are gone each time."},
+    {where:"answer",req:"GET /games/9999",cause:"The controller returns null: no ResponseStatusException for a missing game.",
+     lines:[["st","200 OK"],["d","(empty body)"]],key:[0,1],
+     why:"orElse(null) gave null and the controller sent it back as an empty 200; a missing game needs a ResponseStatusException with 404."},
+    {where:"build",file:"GameRepository.java",cause:"A primitive type between the angle brackets: write Integer.",
+     lines:[["","unexpected type"],["","  required: reference"],["","  found:    int"]],key:[0,1,2],
+     why:"JpaRepository<Game, int> puts a primitive between the angle brackets; the types there must be object types, so the id type is Integer."}
+  ];
+  var N=10;
+
+  var deck=[], at=0, score=0, misses=[], opts=[], live=false, answered=false, cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function lineHTML(l,i,r){
+    var lv=l[0], cls="ln"+(lv==="WARN"?" w":lv==="ERROR"?" e":lv==="d"?" d":lv==="st"?" st":"")+(r.key.indexOf(i)>=0?" key":"");
+    var pre=(lv==="WARN"||lv==="ERROR")?'<span class="lv">'+lv+'</span> ':"";
+    return '<span class="'+cls+'">'+pre+esc(l[1])+'</span>';
+  }
+  function show(){
+    var r=deck[at]; answered=false;
+    var p=$("#pill"); p.className="pill "+r.where; p.textContent=WHERE[r.where];
+    $("#req").innerHTML=r.req?"request <b>"+esc(r.req)+"</b>":r.file?"in <b>"+esc(r.file)+"</b>":r.note?esc(r.note):"";
+    $("#con").className="con"; $("#con").innerHTML=r.lines.map(function(l,i){ return lineHTML(l,i,r); }).join("");
+    $("#keyhint").textContent="";
+    var others=shuffle(POOL.filter(function(x){ return x!==r; })).slice(0,3);
+    opts=shuffle([r].concat(others));
+    $("#opts").innerHTML=opts.map(function(o,i){ return '<button class="opt" data-i="'+i+'"><span class="k">'+(i+1)+'</span><span>'+esc(o.cause)+'</span></button>'; }).join("");
+    $("#hRound").textContent=(at+1)+" / "+N; $("#hScore").textContent=String(score);
+    $("#bNext").hidden=true;
+    tell("Read the lines from the top. Which one names the cause? Pick it below, or press <b class=\"a\">1</b> to <b class=\"a\">4</b>.");
+  }
+  function pick(i){
+    if(!live||answered) return;
+    var r=deck[at], good=opts[i]===r; answered=true;
+    var bs=document.querySelectorAll("#opts .opt");
+    for(var k=0;k<bs.length;k++){ bs[k].disabled=true;
+      if(opts[k]===r) bs[k].classList.add("hit"); else if(k===i) bs[k].classList.add("miss"); else bs[k].classList.add("dim"); }
+    $("#con").className="con done2";
+    $("#keyhint").textContent=r.key.length>1?"these lines name the cause":"this line names the cause";
+    if(good){ score++; $("#hScore").textContent=String(score); tell("<b class=\"g\">Right.</b> "+esc(r.why),"g"); }
+    else { misses.push(r); tell("<b class=\"w\">Not quite.</b> "+esc(r.why),"w"); }
+    var b=$("#bNext"); b.hidden=false; b.firstChild.nodeValue=at<N-1?"Next round":"See the score"; b.focus();
+  }
+  function next(){
+    if(!live||!answered) return;
+    at++; if(at>=N){ end(); return; } show();
+  }
+  function firstText(r){ var l=r.lines[r.key[0]][1]; return l.length>90?l.slice(0,88)+"...":l; }
+  function end(){
+    live=false; $("#bNext").hidden=true;
+    $("#endScore").textContent=score+" / "+N;
+    $("#endScore").className="big"+(score===N?" good":score>=7?"":" gold");
+    $("#endMsg").textContent=score===N?"Every cause found from its first line.":misses.length===1?"One to look at again:":"These "+misses.length+" to look at again:";
+    $("#endMiss").innerHTML=misses.map(function(r){ return '<div><b>'+esc(firstText(r))+'</b><i>'+esc(r.cause)+'</i></div>'; }).join("");
+    $("#endScr").hidden=false; $("#bAgain").focus();
+    tell("<b class=\"a\">"+score+" of "+N+".</b> Press <b class=\"a\">Play again</b> for ten new rounds.",score===N?"g":"y");
+  }
+  function start(){
+    deck=shuffle(POOL).slice(0,N); at=0; score=0; misses=[]; live=true;
+    $("#startScr").hidden=true; $("#endScr").hidden=true; show();
+  }
+
+  $("#opts").addEventListener("click",function(e){ var b=e.target.closest(".opt"); if(b&&!b.disabled) pick(+b.getAttribute("data-i")); });
+  $("#bNext").addEventListener("click",next);
+  $("#bStart").addEventListener("click",start);
+  $("#bAgain").addEventListener("click",start);
+  $("#bReset").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){
+    if(/INPUT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey) return;
+    var go=e.key==="Enter"||e.code==="Space"||e.key===" ";
+    if(live&&!answered){ var n=parseInt(e.key,10); if(n>=1&&n<=4){ e.preventDefault(); pick(n-1); } return; }
+    if(!go||e.target.tagName==="BUTTON") return;
+    if(live&&answered){ e.preventDefault(); next(); return; }
+    if(!live){ e.preventDefault(); start(); }
+  });
+  tell("Ten of fifteen lines, drawn at random. Press <b class=\"a\">Start</b> or Enter.");
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"games",current:"first-line-first-cause"});</script>
+</body>
+</html>

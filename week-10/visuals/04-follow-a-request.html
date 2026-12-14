@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Follow a Request | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the address bar */
+  .addr{display:flex;gap:8px;align-items:center;padding:8px 8px 8px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.6)}
+  .addr .pre{font-family:var(--mono);font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .addr input{flex:1;min-width:0;font-family:var(--mono);font-size:1.05rem;color:var(--ink);background:transparent;border:0;outline:0;padding:6px 4px}
+  .addr:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(110,160,255,.18)}
+  .send{font-family:var(--mono);font-size:.86rem;padding:9px 18px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .send:hover{background:rgba(110,160,255,.28)}
+  .send:disabled{opacity:.35;cursor:default}
+  .picks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 18px}
+  .pick{font-family:var(--mono);font-size:.74rem;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);color:var(--muted);transition:.15s}
+  .pick:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* the four stations */
+  .track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;position:relative}
+  .hop{position:relative;border-radius:16px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px;min-height:210px;
+    transition:border-color .3s,box-shadow .3s,opacity .3s;opacity:.45}
+  .hop.lit{opacity:1;border-color:rgba(255,200,98,.6);box-shadow:0 0 30px -10px rgba(255,200,98,.6)}
+  .hop.past{opacity:1;border-color:rgba(110,160,255,.4)}
+  .hop.fail{opacity:1;border-color:rgba(255,106,106,.75);box-shadow:0 0 30px -10px rgba(255,106,106,.7)}
+  .hop .no{position:absolute;right:12px;top:10px;font-family:var(--disp);font-weight:700;font-size:1.1rem;color:rgba(132,150,182,.5)}
+  .hop .q{font-family:var(--disp);font-weight:500;font-size:.98rem;margin:0 0 10px;padding-right:22px;color:var(--ink)}
+  .hop::after{content:"";position:absolute;top:50%;right:-22px;width:18px;height:2px;background:var(--line);transition:background .3s}
+  .hop:last-child::after{display:none}
+  .hop.past::after{background:var(--accent)}
+  .big{font-family:var(--mono);font-size:1rem;color:var(--ink);overflow-wrap:anywhere;line-height:1.5}
+  .big .h{color:var(--gold);background:rgba(255,200,98,.1);border-radius:5px;padding:0 3px}
+  .big .p{color:#c9a7ff}
+  .small{font-size:.8rem;color:var(--muted);line-height:1.45;margin:8px 0 0}
+  .rows{display:flex;flex-direction:column;gap:5px}
+  .row{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.74rem;padding:6px 8px;border-radius:9px;
+    border:1px solid var(--line);color:var(--muted);transition:.25s}
+  .row b{font-weight:500;color:var(--ink)}
+  .row span,.row b{min-width:0;overflow-wrap:anywhere}
+  .row.on{border-color:rgba(255,200,98,.7);background:rgba(255,200,98,.1);color:var(--ink)}
+  .row.on b{color:var(--gold)}
+  .row.bad{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.1);color:#ffb0b0}
+  .row.mach{flex-direction:column;gap:2px}
+  .row.mach i{font-style:normal;font-size:.68rem}
+  .packet{position:absolute;top:-9px;left:0;width:16px;height:16px;border-radius:50%;background:var(--gold);
+    box-shadow:0 0 16px var(--gold);transition:left .45s ease,opacity .2s;opacity:0}
+  .packet.on{opacity:1}
+  .packet.dead{background:var(--warn);box-shadow:0 0 16px var(--warn)}
+  .nextbar{display:flex;justify-content:flex-end;margin-top:14px}
+  .step{font-family:var(--mono);font-size:.84rem;padding:10px 16px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b;transition:.15s}
+  .step:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .step:disabled{opacity:.35;cursor:default}
+
+  /* check mode */
+  .reqs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .req{font-family:var(--mono);font-size:.8rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .req:hover{border-color:var(--accent);color:var(--accent)}
+  .req.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+  .req.ok{border-color:rgba(70,217,138,.6);color:var(--good)}
+  .req.ok.on{background:rgba(70,217,138,.14);color:#fff}
+  .theaddr{font-family:var(--mono);font-size:clamp(1rem,2.2vw,1.3rem);color:var(--ink);margin:0 0 14px;overflow-wrap:anywhere}
+  .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .slot{min-height:78px;border-radius:12px;border:1px dashed var(--line);padding:8px 10px;font-size:.84rem;line-height:1.35;cursor:pointer;
+    background:transparent;color:var(--ink);text-align:left;font-family:var(--body);transition:.2s;position:relative}
+  .slot .sn{display:block;font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-bottom:4px}
+  .slot.full{border-style:solid;border-color:rgba(110,160,255,.45);background:rgba(110,160,255,.08)}
+  .slot.right{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.12)}
+  .slot.wrong{border-color:rgba(255,106,106,.75);background:rgba(255,106,106,.1)}
+  .cards{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+  .card{font-family:var(--body);font-size:.86rem;padding:9px 13px;border-radius:12px;cursor:pointer;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);transition:.15s;text-align:left;max-width:260px}
+  .card:hover{border-color:var(--accent)}
+  .card code{font-size:.85em}
+  .checkrow{display:flex;gap:10px;align-items:center;margin-top:14px}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.track{grid-template-columns:repeat(2,minmax(0,1fr))}.hop::after{display:none}.packet{display:none}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.caption{flex-direction:column}.track{grid-template-columns:1fr}.hop{min-height:0}.addr .pre{display:none}.addr{padding-left:10px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#04-follow-a-request">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-1 &middot; How the web works</p>
+  <h1>Follow a Request</h1>
+  <p class="lede"><b>Type an address and follow it, hop by hop, to the program that answers.</b></p>
+
+  <div class="stage" id="follow">
+    <div class="addr">
+      <span class="pre">address</span>
+      <input id="addr" value="http://games.example.com/games" spellcheck="false" autocomplete="off" aria-label="address">
+      <button class="send" id="bSend">Send</button>
+    </div>
+    <div class="picks" id="picks">
+      <button class="pick" data-a="http://games.example.com/games">http://games.example.com/games</button>
+      <button class="pick" data-a="https://store.example.com/games/5">https://store.example.com/games/5</button>
+      <button class="pick" data-a="http://games.example.com:8080/games?genre=RPG">http://games.example.com:8080/games?genre=RPG</button>
+      <button class="pick" data-a="http://localhost:8080/games">http://localhost:8080/games</button>
+      <button class="pick" data-a="http://localhost:9090/games">http://localhost:9090/games</button>
+      <button class="pick" data-a="http://lost.example.com/games">http://lost.example.com/games</button>
+    </div>
+
+    <div class="track" id="track">
+      <span class="packet" id="packet"></span>
+      <div class="hop" id="hop0"><span class="no">1</span><p class="q">The name</p><div id="v0"></div></div>
+      <div class="hop" id="hop1"><span class="no">2</span><p class="q">DNS: name to number</p><div class="rows" id="v1"></div></div>
+      <div class="hop" id="hop2"><span class="no">3</span><p class="q">The IP address finds a machine</p><div class="rows" id="v2"></div></div>
+      <div class="hop" id="hop3"><span class="no">4</span><p class="q">The port finds a program</p><div class="rows" id="v3"></div></div>
+    </div>
+    <div class="nextbar"><button class="step" id="bNext" disabled>Next hop</button></div>
+
+    <div class="caption" id="cap1">
+      <div class="t" id="say1"></div>
+      <button class="reset" id="bReset1">Reset</button>
+    </div>
+  </div>
+
+  <div class="stage" id="check">
+    <span class="hd">Your turn: put the hops in order</span>
+    <div class="reqs" id="reqs"></div>
+    <p class="theaddr" id="theaddr"></p>
+    <div class="slots" id="slots"></div>
+    <span class="hd">the hops, shuffled: tap them in order</span>
+    <div class="cards" id="cards"></div>
+    <div class="checkrow"><button class="send" id="bCheck">Check</button></div>
+    <div class="caption" id="cap2">
+      <div class="t" id="say2"></div>
+      <button class="reset" id="bReset2">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A name becomes a number, the number finds a machine, the port finds a program.</b> DNS turns the name into an IP address; the IP address leads to one machine; the port picks one program on it. <code>localhost</code> skips DNS: it always means this computer. With no port written, http uses 80 and https uses 443.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+
+  /* the small internet of this page: a DNS book and three machines */
+  var DNS=[["games.example.com","203.0.113.10"],["store.example.com","203.0.113.25"]];
+  var MACHINES=[
+    {ip:"203.0.113.10",name:"the games server",ports:[[80,"games website"],[443,"games website, secure"],[8080,"games API"]]},
+    {ip:"203.0.113.25",name:"the store server",ports:[[80,"store website"],[443,"store website, secure"]]},
+    {ip:"127.0.0.1",name:"this computer",ports:[[8080,"your API"],[3306,"MySQL"]]}
+  ];
+  var DEFAULT_PORT={http:80,https:443};
+
+  /* take an address apart: protocol, host, port, the rest */
+  function parse(text){
+    var s=String(text).trim(), added=false;
+    if(!s) return {error:"empty"};
+    var m=/^([a-zA-Z]+):\/\/(.*)$/.exec(s);
+    if(!m){ if(/:\/\//.test(s)) return {error:"bad"}; s="http://"+s; added=true; m=/^([a-zA-Z]+):\/\/(.*)$/.exec(s); }
+    var protocol=m[1].toLowerCase(), rest=m[2];
+    if(protocol!=="http"&&protocol!=="https") return {error:"protocol",protocol:protocol};
+    var cut=rest.search(/[\/?]/), hostport=cut<0?rest:rest.slice(0,cut), tail=cut<0?"":rest.slice(cut);
+    var hp=/^([a-zA-Z0-9.\-]+)(?::(\d*))?$/.exec(hostport);
+    if(!hp||!hp[1]) return {error:"bad"};
+    if(hp[2]==="") return {error:"bad"};
+    var written=hp[2]!==undefined;
+    var port=written?parseInt(hp[2],10):DEFAULT_PORT[protocol];
+    return {protocol:protocol,host:hp[1].toLowerCase(),port:port,portWritten:written,tail:tail||"/",added:added,
+      text:protocol+"://"+hostport+tail};
+  }
+  function isIp(h){ return /^\d{1,3}(\.\d{1,3}){3}$/.test(h); }
+  /* the whole trip, computed from the address */
+  function trip(a){
+    var t={dns:null,dnsKind:"",ip:null,machine:null,program:null,fail:""};
+    if(a.host==="localhost"){ t.dnsKind="local"; t.ip="127.0.0.1"; }
+    else if(isIp(a.host)){ t.dnsKind="number"; t.ip=a.host; }
+    else {
+      t.dnsKind="lookup";
+      DNS.forEach(function(r){ if(r[0]===a.host) t.ip=r[1]; });
+      if(!t.ip){ t.fail="dns"; return t; }
+    }
+    MACHINES.forEach(function(mc){ if(mc.ip===t.ip) t.machine=mc; });
+    if(!t.machine){ t.fail="machine"; return t; }
+    t.machine.ports.forEach(function(p){ if(p[0]===a.port) t.program=p[1]; });
+    if(!t.program) t.fail="port";
+    return t;
+  }
+  /* the five hops of the check mode, as card text */
+  function hopsFor(text){
+    var a=parse(text), t=trip(a);
+    var dnsText=t.dnsKind==="local"?"DNS is skipped: <code>localhost</code> always means this computer"
+      :"DNS looks up <code>"+esc(a.host)+"</code>";
+    return [
+      {k:"name",h:"The name <code>"+esc(a.host)+"</code>"},
+      {k:"dns",h:dnsText},
+      {k:"ip",h:"The IP address <code>"+esc(t.ip)+"</code>"},
+      {k:"port",h:"The port <code>"+a.port+"</code>"+(a.portWritten?"":" ("+a.protocol+"'s default)")},
+      {k:"program",h:"The program: "+esc(t.program)}
+    ];
+  }
+
+  /* ---------- playground 1: follow ---------- */
+  var cap1=$("#cap1"), say1=$("#say1"), input=$("#addr"), bNext=$("#bNext"), packet=$("#packet");
+  var cur=null, curTrip=null, at=-1;
+  function say(cap,el,html,tone){ cap.className="caption"+(tone?" "+tone:""); el.innerHTML=html; }
+  function paintIdle(){
+    $("#v0").innerHTML='<p class="small">The address bar holds a name. Computers find each other by numbers.</p>';
+    $("#v1").innerHTML=DNS.map(function(r){ return '<div class="row mach"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'; }).join("")
+      +'<div class="row mach"><span>localhost</span><b>127.0.0.1</b></div>';
+    $("#v2").innerHTML=MACHINES.map(function(mc,i){ return '<div class="row mach" data-m="'+i+'"><b>'+mc.ip+'</b><i>'+mc.name+'</i></div>'; }).join("");
+    $("#v3").innerHTML='<p class="small">Waiting for a machine.</p>';
+    for(var i=0;i<4;i++) $("#hop"+i).className="hop";
+    packet.className="packet"; packet.style.left="0px";
+  }
+  function movePacket(i){
+    var hop=$("#hop"+i), track=$("#track");
+    if(!hop||!track.getBoundingClientRect) return;
+    var x=hop.offsetLeft+hop.offsetWidth/2-8;
+    packet.style.left=(isNaN(x)?0:x)+"px";
+  }
+  function intro(){
+    cur=null; curTrip=null; at=-1; bNext.disabled=true; paintIdle();
+    say(cap1,say1,"Four stops between the address bar and the program that answers. Pick an address or type one, then press <b class=\"a\">Send</b>.");
+  }
+  function send(){
+    var a=parse(input.value);
+    if(a.error){
+      intro();
+      say(cap1,say1,a.error==="protocol"?"The browser only speaks <b class=\"w\">http</b> and <b class=\"w\">https</b> here. Start the address with one of them."
+        :"That is not an address the browser can follow. Try <b class=\"a\">http://</b>, a name, and a path.","w");
+      return;
+    }
+    cur=a; curTrip=trip(a); at=-1; paintIdle();
+    if(a.added) input.value=a.text;
+    next();
+  }
+  function next(){
+    if(!cur) return;
+    at++;
+    for(var i=0;i<4;i++){ var h=$("#hop"+i); h.className="hop"+(i<at?" past":i===at?" lit":""); }
+    packet.className="packet on"; movePacket(at);
+    var a=cur, t=curTrip;
+    if(at===0){
+      var shown='<code>'+esc(a.text)+'</code>';
+      $("#v0").innerHTML='<div class="big"><span class="h">'+esc(a.host)+'</span></div><p class="small">taken from '+shown+'<br>port '+a.port+(a.portWritten?", written in the address":", "+a.protocol+"'s default")+'</p>';
+      var https=a.protocol==="https"?" <b class=\"a\">https</b> makes the same trip, sealed so nobody on the way can read it.":"";
+      say(cap1,say1,"The browser takes the name <b class=\"y\">"+esc(a.host)+"</b> out of the address. A name is for people; the network needs a number."+https,"y");
+    } else if(at===1){
+      var rows=document.querySelectorAll("#v1 .row");
+      for(var r=0;r<rows.length;r++){
+        var nm=rows[r].firstChild.textContent;
+        if(nm===a.host&&t.dnsKind!=="number") rows[r].classList.add("on");
+      }
+      if(t.dnsKind==="local") say(cap1,say1,"<b class=\"y\">localhost</b> needs no lookup: it always means this same computer, <b class=\"y\">127.0.0.1</b>.","y");
+      else if(t.dnsKind==="number") say(cap1,say1,"<b class=\"y\">"+esc(a.host)+"</b> is already a number, so there is nothing for DNS to look up.","y");
+      else if(t.fail==="dns"){
+        $("#v1").insertAdjacentHTML("beforeend",'<div class="row mach bad"><span>'+esc(a.host)+'</span><b>no such name</b></div>');
+        $("#hop1").className="hop fail"; packet.className="packet on dead";
+        say(cap1,say1,"DNS has no number for <b class=\"w\">"+esc(a.host)+"</b>. The trip stops here, and the browser shows that the site cannot be reached.","w");
+        say1.insertAdjacentHTML("beforeend",'<span class="line">DNS_PROBE_FINISHED_NXDOMAIN</span>');
+        bNext.disabled=true; return;
+      }
+      else say(cap1,say1,"DNS looks up the name like a phone book: <b class=\"y\">"+esc(a.host)+"</b> is <b class=\"y\">"+t.ip+"</b>.","y");
+    } else if(at===2){
+      if(t.fail==="machine"){
+        $("#hop2").className="hop fail"; packet.className="packet on dead";
+        say(cap1,say1,"No machine here answers to <b class=\"w\">"+esc(t.ip)+"</b>. The browser waits, then gives up.","w");
+        bNext.disabled=true; return;
+      }
+      var ms=document.querySelectorAll("#v2 .row");
+      for(var k=0;k<ms.length;k++) if(MACHINES[k]===t.machine) ms[k].classList.add("on");
+      $("#v3").innerHTML=t.machine.ports.map(function(p){ return '<div class="row" data-p="'+p[0]+'"><span>port '+p[0]+'</span><b>'+p[1]+'</b></div>'; }).join("");
+      say(cap1,say1,"The number <b class=\"y\">"+t.ip+"</b> leads to one machine: <b class=\"y\">"+t.machine.name+"</b>. It runs "+t.machine.ports.length+" programs. Which one gets the request?","y");
+    } else if(at===3){
+      if(t.fail==="port"){
+        $("#v3").insertAdjacentHTML("beforeend",'<div class="row bad"><span>port '+a.port+'</span><b>nothing</b></div>');
+        $("#hop3").className="hop fail"; packet.className="packet on dead";
+        say(cap1,say1,"The machine is there, but no program listens on port <b class=\"w\">"+a.port+"</b>. The machine says no at once.","w");
+        say1.insertAdjacentHTML("beforeend",'<span class="line">ERR_CONNECTION_REFUSED</span>');
+        bNext.disabled=true; return;
+      }
+      var ps=document.querySelectorAll("#v3 .row");
+      for(var q=0;q<ps.length;q++) if(+ps[q].getAttribute("data-p")===a.port) ps[q].classList.add("on");
+      $("#hop3").className="hop lit";
+      say(cap1,say1,"Port <b class=\"g\">"+a.port+"</b> picks the program: <b class=\"g\">"+esc(t.program)+"</b>. It reads <b class=\"g\">"+esc(a.tail)+"</b> and sends its answer back the same way.","g");
+      bNext.disabled=true; return;
+    }
+    bNext.disabled=false;
+  }
+  $("#bSend").addEventListener("click",send);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+  $("#picks").addEventListener("click",function(e){ var b=e.target.closest(".pick"); if(!b) return; input.value=b.getAttribute("data-a"); send(); });
+  bNext.addEventListener("click",next);
+  $("#bReset1").addEventListener("click",function(){ input.value="http://games.example.com/games"; intro(); });
+  addEventListener("resize",function(){ if(cur&&at>=0) movePacket(at); });
+
+  /* ---------- playground 2: put the hops in order ---------- */
+  var REQS=["http://games.example.com/games","http://localhost:8080/games","https://store.example.com/games/5"];
+  var ORDER=[[3,0,4,1,2],[2,4,1,0,3],[4,2,0,3,1]];
+  var ORDER_NAMES=["the name","DNS","the IP address","the port","the program"];
+  var WHY={
+    name:"First comes the name you typed: it is all the browser has.",
+    dns:"Second, DNS turns the name into a number. Even localhost has this step: it is skipped, because the answer is always this computer.",
+    ip:"Third, the IP address: it leads to one machine.",
+    port:"Fourth, the port: one machine runs many programs, and the port picks one.",
+    program:"Last, the program behind that port reads the request and answers."
+  };
+  var cap2=$("#cap2"), say2=$("#say2"), state=[], ri=0;
+  function fresh(i){ return {hops:hopsFor(REQS[i]),placed:[],checked:false,ok:false}; }
+  function resetAll(){ state=REQS.map(function(r,i){ return fresh(i); }); ri=0; paint2();
+    say(cap2,say2,"Three requests. Tap the five hops of each in the order the request meets them, then press <b class=\"a\">Check</b>."); }
+  function paint2(){
+    $("#reqs").innerHTML=REQS.map(function(r,i){ return '<button class="req'+(i===ri?" on":"")+(state[i].ok?" ok":"")+'" data-r="'+i+'">Request '+(i+1)+(state[i].ok?" done":"")+'</button>'; }).join("");
+    var s=state[ri];
+    $("#theaddr").textContent=REQS[ri];
+    var slots="";
+    for(var i=0;i<5;i++){
+      var idx=s.placed[i], cls="slot";
+      if(idx!==undefined){ cls+=" full"; if(s.checked) cls+=(s.hops[idx].k===s.hops[i].k?" right":" wrong"); }
+      slots+='<button class="'+cls+'" data-s="'+i+'"><span class="sn">'+(i+1)+'</span>'+(idx!==undefined?s.hops[idx].h:"")+'</button>';
+    }
+    $("#slots").innerHTML=slots;
+    $("#cards").innerHTML=ORDER[ri].filter(function(i){ return s.placed.indexOf(i)<0; })
+      .map(function(i){ return '<button class="card" data-c="'+i+'">'+s.hops[i].h+'</button>'; }).join("");
+    $("#bCheck").disabled=s.placed.length<5||s.ok;
+  }
+  function place(i){ var s=state[ri]; if(s.ok||s.placed.length>=5) return; s.placed.push(i); s.checked=false; paint2();
+    say(cap2,say2,s.placed.length<5?"Slot "+s.placed.length+" filled. Tap a filled slot to take its card back.":"All five placed. Press <b class=\"a\">Check</b>."); }
+  function unplace(slot){ var s=state[ri]; if(s.ok||s.placed[slot]===undefined) return; s.placed.splice(slot,1); s.checked=false; paint2();
+    say(cap2,say2,"Card taken back. The cards after it moved up one slot."); }
+  function check(){
+    var s=state[ri]; if(s.placed.length<5) return;
+    s.checked=true; var wrong=-1;
+    for(var i=0;i<5;i++) if(s.hops[s.placed[i]].k!==s.hops[i].k&&wrong<0) wrong=i;
+    if(wrong<0){
+      s.ok=true; paint2();
+      var left=state.filter(function(x){ return !x.ok; }).length;
+      say(cap2,say2,left?"<b class=\"g\">In order.</b> Name, DNS, IP address, port, program. "+left+" request"+(left>1?"s":"")+" to go."
+        :"<b class=\"g\">All three in order.</b> Every request makes the same trip, even the one to your own computer.","g");
+      return;
+    }
+    paint2();
+    say(cap2,say2,"<b class=\"w\">Slot "+(wrong+1)+" should be "+ORDER_NAMES[wrong]+".</b> "+WHY[state[ri].hops[wrong].k]+" Tap the red slots to take them back.","w");
+  }
+  $("#reqs").addEventListener("click",function(e){ var b=e.target.closest(".req"); if(!b) return; ri=+b.getAttribute("data-r"); paint2();
+    say(cap2,say2,state[ri].ok?"This one is done. Its hops are in order.":"Tap the five hops in the order the request meets them."); });
+  $("#cards").addEventListener("click",function(e){ var b=e.target.closest(".card"); if(b) place(+b.getAttribute("data-c")); });
+  $("#slots").addEventListener("click",function(e){ var b=e.target.closest(".slot"); if(b) unplace(+b.getAttribute("data-s")); });
+  $("#bCheck").addEventListener("click",check);
+  $("#bReset2").addEventListener("click",resetAll);
+
+  intro(); resetAll();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"04-follow-a-request"});</script>
+</body>
+</html>

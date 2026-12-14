@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Request | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* missions */
+  .missions{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .mis{font-family:var(--mono);font-size:.76rem;padding:6px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .mis:hover{border-color:var(--accent);color:var(--accent)}
+  .mis.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+  .mis.ok{border-color:rgba(70,217,138,.6);color:var(--good)}
+  .mis.ok.on{background:rgba(70,217,138,.14);color:#fff}
+  .mis.fail{border-style:dashed}
+  .goal{font-family:var(--disp);font-weight:500;font-size:1.15rem;margin:0 0 18px;color:var(--ink)}
+  .goal small{font-family:var(--mono);font-weight:400;font-size:.7rem;color:var(--muted);margin-left:8px;letter-spacing:.08em}
+
+  /* the picture: request, server, response */
+  .flow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+  .box{position:relative;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px;min-width:0}
+  .box.req{border-color:rgba(110,160,255,.35)}
+  .tscroll{overflow-x:auto}
+  .box::after{content:"";position:absolute;top:44px;right:-18px;width:14px;height:2px;background:var(--line)}
+  .box.res::after{display:none}
+  .box.flash{animation:flash .5s ease}
+  @keyframes flash{from{box-shadow:0 0 0 3px rgba(255,200,98,.45)}to{box-shadow:none}}
+  .meths{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}
+  .m{font-family:var(--mono);font-size:.8rem;padding:6px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .m:hover{border-color:var(--accent);color:var(--ink)}
+  .m.on{background:rgba(110,160,255,.2);border-color:var(--accent);color:#fff}
+  .url{display:flex;align-items:center;border:1px solid var(--line);border-radius:11px;background:rgba(0,0,0,.3);padding:0 0 0 10px;margin:0 0 10px}
+  .url span{font-family:var(--mono);font-size:.74rem;color:var(--muted);white-space:nowrap}
+  .url input{flex:1;min-width:0;font-family:var(--mono);font-size:.92rem;color:var(--ink);background:transparent;border:0;outline:0;padding:9px 8px 9px 2px}
+  .url:focus-within{border-color:var(--accent)}
+  textarea{width:100%;min-height:128px;resize:vertical;font-family:var(--mono);font-size:.8rem;line-height:1.5;color:var(--ink);background:rgba(0,0,0,.3);
+    border:1px solid var(--line);border-radius:11px;padding:9px 10px;outline:0}
+  textarea:focus{border-color:var(--accent)}
+  .nobody{font-family:var(--mono);font-size:.76rem;color:var(--muted);padding:10px;border:1px dashed var(--line);border-radius:11px;margin:0}
+  .send{margin-top:10px;width:100%;font-family:var(--mono);font-size:.9rem;padding:10px 16px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .send:hover{background:rgba(110,160,255,.28)}
+  .send:disabled{opacity:.35;cursor:default}
+
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.74rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-weight:500;font-size:.62rem;letter-spacing:.08em;color:var(--muted);padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.16)}
+  td{padding:6px;border-bottom:1px solid var(--line);transition:background .3s,opacity .4s}
+  tr.read td{background:rgba(110,160,255,.12)}
+  tr.made td{background:rgba(70,217,138,.14);animation:land .45s ease}
+  tr.changed td{background:rgba(255,200,98,.1)}
+  tr.gone td{background:rgba(255,106,106,.14);opacity:.35;text-decoration:line-through}
+  @keyframes land{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  td .old{display:block;color:var(--muted);text-decoration:line-through}
+  td .new{display:block;color:var(--gold)}
+  .empty td{color:var(--muted);text-align:center}
+
+  .code{font-family:var(--disp);font-weight:700;font-size:2.2rem;line-height:1;color:var(--muted);margin:0 0 4px;font-variant-numeric:tabular-nums}
+  .code small{font-family:var(--body);font-weight:500;font-size:.9rem;margin-left:8px}
+  .code.s2{color:var(--good)} .code.s4{color:var(--warn)} .code.s5{color:#ff9d9d}
+  .heads{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin:6px 0 8px;line-height:1.6}
+  pre.body{margin:0;max-height:260px;overflow:auto;font-family:var(--mono);font-size:.74rem;line-height:1.5;color:#cfe0ff;background:rgba(0,0,0,.3);
+    border:1px solid var(--line);border-radius:11px;padding:9px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  /* the last step */
+  .twice{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+  .trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);margin-bottom:6px;transition:.2s}
+  .trow .rq{font-family:var(--mono);font-size:.82rem}
+  .trow .rq i{font-style:normal;color:var(--muted);margin-left:8px}
+  .yn{display:flex;gap:5px}
+  .yn button{font-family:var(--mono);font-size:.76rem;padding:5px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .yn button.on{background:rgba(110,160,255,.2);border-color:var(--accent);color:#fff}
+  .trow .why{grid-column:1 / -1;font-size:.84rem;line-height:1.45;color:var(--muted)}
+  .trow.right{border-color:rgba(70,217,138,.55);background:rgba(70,217,138,.06)}
+  .trow.wrong{border-color:rgba(255,106,106,.65);background:rgba(255,106,106,.07)}
+  .trow.right .why,.trow.wrong .why{color:var(--ink)}
+  .tcheck{font-family:var(--mono);font-size:.86rem;padding:9px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;margin-top:6px}
+  .tcheck:disabled{opacity:.35;cursor:default}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:960px){.flow{grid-template-columns:1fr}.box::after{display:none}}
+  @media (max-width:600px){.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#09-build-a-request">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-2 &middot; HTTP</p>
+  <h1>Build a Request</h1>
+  <p class="lede"><b>Pick a method, an address and a body. The game library answers.</b></p>
+
+  <div class="stage">
+    <span class="hd">eight missions</span>
+    <div class="missions" id="missions"></div>
+    <p class="goal" id="goal"></p>
+
+    <div class="flow">
+      <div class="box req" id="boxReq">
+        <span class="hd">the request</span>
+        <div class="meths" id="meths">
+          <button class="m on" data-m="GET">GET</button>
+          <button class="m" data-m="POST">POST</button>
+          <button class="m" data-m="PUT">PUT</button>
+          <button class="m" data-m="DELETE">DELETE</button>
+        </div>
+        <div class="url"><span>http://localhost:8080</span><input id="path" value="/games" spellcheck="false" autocomplete="off" aria-label="address"></div>
+        <span class="hd" id="bodyLab">body</span>
+        <textarea id="body" spellcheck="false" aria-label="request body" hidden></textarea>
+        <p class="nobody" id="nobody">A GET carries no body.</p>
+        <button class="send" id="bSend">Send</button>
+      </div>
+
+      <div class="box srv" id="boxSrv">
+        <span class="hd">the server: games it holds</span>
+        <div class="tscroll"><table><thead><tr><th>id</th><th>title</th><th>genre</th><th>price</th><th>year</th></tr></thead><tbody id="shelf"></tbody></table></div>
+      </div>
+
+      <div class="box res" id="boxRes">
+        <span class="hd">the response</span>
+        <p class="code" id="code">&nbsp;</p>
+        <div class="heads" id="heads">Nothing sent yet.</div>
+        <pre class="body" id="resBody" hidden></pre>
+      </div>
+    </div>
+
+    <div class="twice" id="twice" hidden>
+      <span class="hd">last step: safe to send twice?</span>
+      <div id="trows"></div>
+      <button class="tcheck" id="bTwice" disabled>Check</button>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>One request, one response: the method says what to do, the address says to what, the status says how it went.</b> 2xx means it worked, 4xx means the request was wrong. GET, PUT and DELETE are idempotent: sending one twice leaves the server as one send did. POST is not: each one that works creates one more.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var START=[
+    {id:1,title:"Stardew Valley",genre:"Simulation",price:14.99,releaseYear:2016,multiplayer:true},
+    {id:2,title:"Hades",genre:"Action",price:24.99,releaseYear:2020,multiplayer:false},
+    {id:3,title:"Minecraft",genre:"Sandbox",price:29.99,releaseYear:2011,multiplayer:true},
+    {id:4,title:"Celeste",genre:"Platformer",price:19.99,releaseYear:2018,multiplayer:false}
+  ];
+  var TEMPLATE='{\n  "title": "Tetris Effect",\n  "genre": "Puzzle",\n  "price": 29.99,\n  "releaseYear": 2018,\n  "multiplayer": false\n}';
+  var TEXT={200:"OK",201:"Created",204:"No Content",400:"Bad Request",404:"Not Found",405:"Method Not Allowed"};
+
+  var games=[], nextId=5, method="GET", marks={};
+
+  /* ---------- the server: real rules, computed ---------- */
+  function copyGames(){ return START.map(function(g){ return {id:g.id,title:g.title,genre:g.genre,price:g.price,releaseYear:g.releaseYear,multiplayer:g.multiplayer}; }); }
+  /* a game as it travels: the same field names as the real API */
+  function wire(x){
+    if(Array.isArray(x)) return x.map(wire);
+    if(x&&typeof x==="object"&&("id" in x)&&("title" in x)) return {gameId:x.id,title:x.title,genre:x.genre,price:x.price,releaseYear:x.releaseYear,multiplayer:x.multiplayer===true};
+    return x;
+  }
+  function find(id){ for(var i=0;i<games.length;i++) if(games[i].id===id) return i; return -1; }
+  function errBody(status,path){ return {status:status,error:TEXT[status],path:path}; }
+  /* read a JSON body against the rules of a game */
+  function readBody(text){
+    var t=String(text||"").trim();
+    if(!t) return {why:"The body is empty. This request needs a game in JSON."};
+    var o;
+    try{ o=JSON.parse(t); }catch(e){ return {why:"The body is not valid JSON, so the server cannot read it."}; }
+    if(o===null||typeof o!=="object"||Array.isArray(o)) return {why:"The body must be one JSON object, in { }."};
+    if(typeof o.title!=="string"||!o.title.trim()) return {why:"The title is missing or blank. Every game needs one."};
+    if(typeof o.genre!=="string"||!o.genre.trim()) return {why:"The genre is missing or blank. Every game needs one."};
+    if(o.price===undefined||o.price===null) return {why:"The price is missing. Every game needs one."};
+    /* like the real server: a number written in quotes is converted; text that is not a number is refused */
+    if(typeof o.price==="string"&&/^-?[0-9]+(\.[0-9]+)?$/.test(o.price.trim())) o.price=parseFloat(o.price);
+    if(typeof o.releaseYear==="string"&&/^-?[0-9]+$/.test(o.releaseYear.trim())) o.releaseYear=parseInt(o.releaseYear,10);
+    if(typeof o.price!=="number") return {why:"The price is not a number, and the server cannot turn it into one."};
+    if(o.price<0) return {why:"The price cannot be below zero."};
+    if(o.releaseYear!==undefined&&o.releaseYear!==null&&(typeof o.releaseYear!=="number"||o.releaseYear%1!==0)) return {why:"The release year is not a whole number, and the server cannot turn it into one."};
+    return {game:{title:o.title,genre:o.genre,price:o.price,releaseYear:(o.releaseYear===undefined?null:o.releaseYear),multiplayer:o.multiplayer===true}};
+  }
+  /* one request in, one response out: {status, body, allow, kind, why, effect} */
+  function handle(m,rawPath,bodyText){
+    var p=String(rawPath||"").trim().replace(/^https?:\/\/[^\/]*/i,"");
+    if(p.charAt(0)!=="/") p="/"+p;
+    var q=p.indexOf("?"), path=q<0?p:p.slice(0,q), query=q<0?"":p.slice(q+1);
+    var r={status:0,body:null,allow:"",route:"",kind:"",why:"",effect:null,id:null,path:path,query:query};
+    if(path==="/games"){
+      r.route="collection";
+      if(m==="GET"){
+        var params={};
+        query.split(AMP).forEach(function(pair){ if(!pair) return; var kv=pair.split("="); params[decodeURIComponent(kv[0]||"")]=decodeURIComponent(kv.slice(1).join("=")||""); });
+        var list=games.filter(function(g){
+          if(params.genre!==undefined&&g.genre.toLowerCase()!==params.genre.toLowerCase()) return false;
+          if(params.maxPrice!==undefined&&!(g.price<=parseFloat(params.maxPrice))) return false;
+          return true;
+        });
+        r.status=200; r.body=list; r.effect={read:list.map(function(g){ return g.id; })}; r.filtered=query!=="";
+        return r;
+      }
+      if(m==="POST"){
+        var b=readBody(bodyText);
+        if(b.why){ r.status=400; r.kind="body"; r.why=b.why; r.body=errBody(400,path); return r; }
+        var g={id:nextId++,title:b.game.title,genre:b.game.genre,price:b.game.price,releaseYear:b.game.releaseYear,multiplayer:b.game.multiplayer};
+        games.push(g); r.status=201; r.body=g; r.effect={made:g.id}; return r;
+      }
+      r.status=405; r.allow="GET, POST"; r.body=errBody(405,path); return r;
+    }
+    var mm=/^\/games\/([^\/]+)$/.exec(path);
+    if(mm){
+      r.route="item";
+      if(m==="POST"){ r.status=405; r.allow="GET, PUT, DELETE"; r.body=errBody(405,path); return r; }
+      if(!/^-?\d+$/.test(mm[1])){ r.status=400; r.kind="id"; r.why="\""+mm[1]+"\" is not a number, and a game id is a number."; r.body=errBody(400,path); return r; }
+      var id=parseInt(mm[1],10), at=find(id); r.id=id;
+      if(m==="PUT"){
+        var pb=readBody(bodyText);
+        if(pb.why){ r.status=400; r.kind="body"; r.why=pb.why; r.body=errBody(400,path); return r; }
+        if(at<0){ r.status=404; r.why="There is no game "+id+"."; r.body=errBody(404,path); return r; }
+        var old=games[at], neu={id:id,title:pb.game.title,genre:pb.game.genre,price:pb.game.price,releaseYear:pb.game.releaseYear,multiplayer:pb.game.multiplayer};
+        games[at]=neu; r.status=200; r.body=neu; r.effect={changed:id,old:old}; return r;
+      }
+      if(at<0){ r.status=404; r.why="There is no game "+id+"."; r.body=errBody(404,path); return r; }
+      if(m==="GET"){ r.status=200; r.body=games[at]; r.effect={read:[id]}; return r; }
+      if(m==="DELETE"){ var gone=games.splice(at,1)[0]; r.status=204; r.body=null; r.effect={gone:gone}; return r; }
+    }
+    r.status=404; r.route="none"; r.body=errBody(404,path);
+    r.why=/\/$/.test(path)&&path.length>1?"The address ends with a /, and that is a different address from the one without it."
+      :"The server has nothing at "+path+". It only knows /games and /games/ followed by an id.";
+    return r;
+  }
+
+  /* ---------- the eight missions ---------- */
+  var MISSIONS=[
+    {k:"all",t:"Read all the games",hint:"Which method reads, and which address is the whole collection?",
+      done:function(rq,r){ return rq.m==="GET"&&r.route==="collection"&&r.status===200&&!r.query; }},
+    {k:"one",t:"Read one game",hint:"Reading one game needs its id in the address.",
+      done:function(rq,r){ return rq.m==="GET"&&r.route==="item"&&r.status===200; }},
+    {k:"create",t:"Create a new game",hint:"Which method creates? A new game has no id yet, so it goes to the collection, with the game in the body.",
+      done:function(rq,r){ return rq.m==="POST"&&r.status===201; }},
+    {k:"replace",t:"Replace a game with new details",hint:"Which method replaces? Name the game by its id and send all its new details in the body.",
+      done:function(rq,r){ return rq.m==="PUT"&&r.status===200; }},
+    {k:"remove",t:"Remove a game",hint:"Which method removes? Name the game by its id; no body is needed.",
+      done:function(rq,r){ return rq.m==="DELETE"&&r.status===204; }},
+    {k:"404",t:"Must fail: ask for a game that does not exist",hint:"Use an id that is not in the server's table.",fail:true,
+      done:function(rq,r){ return r.route==="item"&&r.status===404; }},
+    {k:"400",t:"Must fail: send a body the server cannot accept",hint:"Create or replace a game, and break the body: delete a quote, or put a comma after the last pair.",fail:true,
+      done:function(rq,r){ return r.status===400&&r.kind==="body"; }},
+    {k:"405",t:"Must fail: use a verb this address does not allow",hint:"Each address takes only some verbs. Try one that makes no sense for it.",fail:true,
+      done:function(rq,r){ return r.status===405; }}
+  ];
+  var cur=0, doneBy={};
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function money(n){ return typeof n==="number"?n.toFixed(2):esc(n); }
+  function paintShelf(effect){
+    effect=effect||{};
+    var rows=games.map(function(g){
+      var cls="";
+      if(effect.read&&effect.read.indexOf(g.id)>=0) cls="read";
+      if(effect.made===g.id) cls="made";
+      var cells=[g.id,esc(g.title),esc(g.genre),money(g.price),g.releaseYear===null?"":g.releaseYear];
+      if(effect.changed===g.id){
+        cls="changed"; var o=effect.old;
+        var olds=[o.id,esc(o.title),esc(o.genre),money(o.price),o.releaseYear===null?"":o.releaseYear];
+        cells=cells.map(function(c,i){ return i>0&&String(c)!==String(olds[i])?'<span class="old">'+olds[i]+'</span><span class="new">'+c+'</span>':c; });
+      }
+      return '<tr class="'+cls+'" data-id="'+g.id+'"><td>'+cells.join("</td><td>")+'</td></tr>';
+    });
+    if(effect.gone){
+      var x=effect.gone;
+      rows.push('<tr class="gone"><td>'+x.id+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.genre)+'</td><td>'+money(x.price)+'</td><td>'+(x.releaseYear===null?"":x.releaseYear)+'</td></tr>');
+    }
+    if(!rows.length) rows.push('<tr class="empty"><td colspan="5">no games</td></tr>');
+    $("#shelf").innerHTML=rows.join("");
+  }
+  function paintMissions(){
+    $("#missions").innerHTML=MISSIONS.map(function(m,i){
+      return '<button class="mis'+(i===cur?" on":"")+(doneBy[m.k]?" ok":"")+(m.fail?" fail":"")+'" data-i="'+i+'">'+(i+1)+(doneBy[m.k]?" done":"")+'</button>';
+    }).join("");
+    var m=MISSIONS[cur];
+    $("#goal").innerHTML="Mission "+(cur+1)+": "+esc(m.t)+(doneBy[m.k]?'<small>done</small>':"");
+  }
+  function paintMethod(){
+    var bs=document.querySelectorAll("#meths .m");
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",bs[i].getAttribute("data-m")===method);
+    var withBody=method==="POST"||method==="PUT", ta=$("#body");
+    ta.hidden=!withBody; $("#nobody").hidden=withBody;
+    $("#nobody").textContent="A "+method+" carries no body.";
+    if(withBody&&!ta.value.trim()) ta.value=TEMPLATE;
+  }
+  function paintResponse(m,r){
+    var c=$("#code");
+    c.className="code s"+String(r.status).charAt(0);
+    c.innerHTML=r.status+"<small>"+TEXT[r.status]+"</small>";
+    var h=[];
+    if(r.body!==null) h.push("Content-Type: application/json");
+    if(r.allow) h.push("Allow: "+r.allow);
+    if(r.body===null) h.push("(no body)");
+    $("#heads").innerHTML=h.map(esc).join("<br>");
+    var pre=$("#resBody");
+    pre.hidden=r.body===null;
+    pre.textContent=r.body===null?"":JSON.stringify(wire(r.body),null,2);
+    var box=$("#boxRes"); box.classList.remove("flash"); void box.offsetWidth; if(!reduce) box.classList.add("flash");
+  }
+
+  /* what the server did, in one sentence */
+  function explain(m,r){
+    var s=r.status;
+    if(s===200&&r.route==="collection") return "<b class=\"g\">200 OK</b>: "+r.body.length+" game"+(r.body.length===1?"":"s")+" sent back"+(r.filtered?", only those that pass the query string":"")+". A GET only reads; nothing changed.";
+    if(s===200&&m==="GET") return "<b class=\"g\">200 OK</b>: game "+r.id+" sent back. Nothing changed.";
+    if(s===200&&m==="PUT") return "<b class=\"g\">200 OK</b>: game "+r.id+" now holds exactly what the body said.";
+    if(s===201) return "<b class=\"g\">201 Created</b>: the server gave the new game id "+r.body.id+" and sent it back.";
+    if(s===204) return "<b class=\"g\">204 No Content</b>: game "+r.effect.gone.id+" is gone. There is nothing left to send, so no body.";
+    if(s===405) return "<b class=\"w\">405 Method Not Allowed</b>: "+esc(r.path)+" does not take a "+m+". The Allow header lists what it takes.";
+    if(s===404) return "<b class=\"w\">404 Not Found</b>: "+esc(r.why);
+    if(s===400) return "<b class=\"w\">400 Bad Request</b>: "+esc(r.why);
+    return "The server answered "+s+".";
+  }
+
+  function send(){
+    var rq={m:method,path:$("#path").value,body:(method==="POST"||method==="PUT")?$("#body").value:""};
+    var r=handle(rq.m,rq.path,rq.body);
+    paintShelf(r.effect); paintResponse(rq.m,r);
+    var shown=r.path+(r.query?"?"+r.query:"");
+    var line=rq.m+" "+shown+"   →   "+r.status+" "+TEXT[r.status];
+    var newly=[];
+    MISSIONS.forEach(function(ms){ if(!doneBy[ms.k]&&ms.done(rq,r)){ doneBy[ms.k]={m:rq.m,path:shown,status:r.status}; newly.push(ms); } });
+    var tone=r.status<300?"g":"w", tail="";
+    var mine=MISSIONS[cur];
+    if(newly.indexOf(mine)>=0){
+      tail=" <b class=\"g\">Mission "+(cur+1)+" done.</b>";
+      var nx=-1; for(var i=1;i<=MISSIONS.length;i++){ var j=(cur+i)%MISSIONS.length; if(!doneBy[MISSIONS[j].k]){ nx=j; break; } }
+      if(nx>=0) cur=nx;
+      tone="g";
+    } else if(newly.length){
+      tail=" That completes mission "+(MISSIONS.indexOf(newly[0])+1)+".";
+      tone="y";
+    } else if(!doneBy[mine.k]){
+      tail=" Not mission "+(cur+1)+" yet: "+esc(mine.hint);
+      tone=r.status>=400&&!mine.fail?"w":"y";
+    }
+    paintMissions();
+    var all=MISSIONS.every(function(ms){ return doneBy[ms.k]; });
+    if(all&&$("#twice").hidden){ buildTwice(); tail+=" <b class=\"g\">All eight done.</b> Last step below: which of them are safe to send twice?"; }
+    tell(explain(rq.m,r)+tail,tone);
+    say.insertAdjacentHTML("beforeend",'<span class="line">'+esc(line)+'</span>');
+  }
+
+  /* ---------- the last step: safe to send twice? ---------- */
+  function twiceAnswer(m){ return m!=="POST"; }
+  function twiceWhy(rq){
+    if(rq.m==="GET") return "Yes. A GET only reads. Send it once or ten times, the server's games stay the same.";
+    if(rq.m==="PUT") return "Yes. A second PUT writes the same values again: the game ends exactly as after the first. PUT is idempotent.";
+    if(rq.m==="DELETE") return "Yes. After the first DELETE the game is gone; a second one finds nothing and changes nothing more. DELETE is idempotent.";
+    return rq.status<300?"No. Every POST that works creates one more game: send it twice and you get two games with two ids."
+      :"No. This one changed nothing, but POST is not idempotent: wherever a POST works, each send creates one more game. It is the verb that decides.";
+  }
+  function buildTwice(){
+    $("#twice").hidden=false;
+    $("#trows").innerHTML=MISSIONS.map(function(ms,i){
+      var rq=doneBy[ms.k];
+      return '<div class="trow" data-i="'+i+'"><span class="rq">'+esc(rq.m+" "+rq.path)+'<i>'+rq.status+" "+TEXT[rq.status]+'</i></span>'
+        +'<span class="yn"><button data-v="yes">yes</button><button data-v="no">no</button></span><span class="why"></span></div>';
+    }).join("");
+    marks={}; $("#bTwice").disabled=true;
+  }
+  $("#trows").addEventListener("click",function(e){
+    var b=e.target.closest(".yn button"); if(!b) return;
+    var row=b.closest(".trow"), i=+row.getAttribute("data-i");
+    marks[i]=b.getAttribute("data-v")==="yes";
+    var bs=row.querySelectorAll(".yn button"); for(var k=0;k<bs.length;k++) bs[k].classList.toggle("on",bs[k]===b);
+    row.classList.remove("right","wrong"); row.querySelector(".why").textContent="";
+    $("#bTwice").disabled=Object.keys(marks).length<MISSIONS.length;
+  });
+  $("#bTwice").addEventListener("click",function(){
+    var right=0;
+    MISSIONS.forEach(function(ms,i){
+      var rq=doneBy[ms.k], row=document.querySelector('.trow[data-i="'+i+'"]'), good=marks[i]===twiceAnswer(rq.m);
+      row.classList.remove("right","wrong"); row.classList.add(good?"right":"wrong");
+      row.querySelector(".why").textContent=twiceWhy(rq);
+      if(good) right++;
+    });
+    if(right===MISSIONS.length) tell("<b class=\"g\">All eight right.</b> Only the POSTs are not safe to send twice: each one that works creates a new game.","g");
+    else tell("<b class=\"y\">"+right+" of 8 right.</b> Read the reason under each red row, change your answer, and check again. Hint: look at the verb, not at the status.","y");
+  });
+
+  /* ---------- wiring ---------- */
+  function intro(){
+    games=copyGames(); nextId=5; method="GET"; cur=0; doneBy={}; marks={};
+    $("#path").value="/games"; $("#body").value="";
+    paintShelf(); paintMethod(); paintMissions();
+    $("#code").className="code"; $("#code").innerHTML=AMP+"nbsp;"; $("#heads").textContent="Nothing sent yet."; $("#resBody").hidden=true;
+    $("#twice").hidden=true; $("#trows").innerHTML="";
+    tell("The server holds four games. Build the request for mission 1 and press <b class=\"a\">Send</b>. Missions 6 to 8 must fail.");
+  }
+  $("#meths").addEventListener("click",function(e){ var b=e.target.closest(".m"); if(!b) return; method=b.getAttribute("data-m"); paintMethod(); });
+  $("#missions").addEventListener("click",function(e){ var b=e.target.closest(".mis"); if(!b) return; cur=+b.getAttribute("data-i"); paintMissions();
+    var m=MISSIONS[cur]; tell(doneBy[m.k]?"Mission "+(cur+1)+" is done: "+esc(doneBy[m.k].m+" "+doneBy[m.k].path)+" answered "+doneBy[m.k].status+".":esc(m.hint)); });
+  $("#bSend").addEventListener("click",send);
+  $("#path").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"09-build-a-request"});</script>
+</body>
+</html>

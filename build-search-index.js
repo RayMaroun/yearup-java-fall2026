@@ -63,6 +63,15 @@ const weekDirs = fs
   .filter(d => /^week-\d+$/.test(d) && fs.statSync(path.join(HUB, d)).isDirectory())
   .sort();
 
+/* Weeks 10 and 11 publish module by module: the same rule as assets/rest-run.js ("published"). */
+const REST_PUBLISHED = Number((/"published":\s*(\d+)/.exec(fs.readFileSync(path.join(HUB, 'assets', 'rest-run.js'), 'utf8')) || [0, 99])[1]);
+function restNeeds(group) {
+  const g = String(group || ''), nums = g.match(/\d+/g);
+  if (/^Mini project/.test(g)) return 8;
+  if (!/^(Module|Reference)/.test(g) || !nums) return 0;
+  return Math.max(...nums.map(Number));
+}
+
 const index = [];
 let skipped = 0;
 let weeksRead = 0;
@@ -82,6 +91,7 @@ for (const wk of weekDirs) {
   for (const [kind, section] of KINDS) {
     for (const entry of man[kind] || []) {
       if (!entry || !entry.file) continue;
+      if ((week === 10 || week === 11) && restNeeds(entry.group) > REST_PUBLISHED) { skipped++; continue; }
       const rel = `${wk}/${kind}/${entry.file}`;
       const abs = path.join(HUB, rel);
       if (!fs.existsSync(abs)) { skipped++; continue; }

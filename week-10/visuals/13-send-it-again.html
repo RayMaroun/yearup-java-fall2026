@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Send It Again | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the four requests */
+  .reqs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .req{font-family:var(--mono);font-size:.84rem;padding:7px 14px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .req:hover{border-color:var(--accent);color:var(--ink)}
+  .req.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+
+  .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;margin:0 0 14px}
+  .box{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px;min-width:0}
+  .box.rq{border-color:rgba(110,160,255,.35)}
+  .rline{font-family:var(--mono);font-size:1.15rem;margin:0 0 8px;overflow-wrap:anywhere}
+  .rline .mth{color:var(--gold);margin-right:8px}
+  .rbody{font-family:var(--mono);font-size:.74rem;line-height:1.5;color:#cfe0ff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin:0 0 10px;overflow-wrap:anywhere}
+  .rbody.none{color:var(--muted);border-style:dashed}
+  .sendrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .send{font-family:var(--mono);font-size:.95rem;padding:10px 22px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .send:hover{background:rgba(110,160,255,.28)}
+  .count{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .count b{font-family:var(--disp);font-size:1.3rem;color:var(--ink);font-variant-numeric:tabular-nums;margin:0 4px}
+  .stcode{font-family:var(--disp);font-weight:700;font-size:2.2rem;line-height:1;color:var(--muted);margin:0 0 4px;font-variant-numeric:tabular-nums}
+  .stcode small{font-family:var(--body);font-weight:500;font-size:.9rem;margin-left:8px}
+  .stcode.s2{color:var(--good)} .stcode.s4{color:var(--warn)}
+  .stcode.pop{animation:pop .4s ease}
+  @keyframes pop{from{transform:scale(1.18)}to{transform:none}}
+  .hist{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .hist span{font-family:var(--mono);font-size:.7rem;padding:2px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .hist span.s2{border-color:rgba(70,217,138,.45);color:var(--good)} .hist span.s4{border-color:rgba(255,106,106,.5);color:#ffb0b0}
+
+  /* the shelf: what the server holds */
+  .shelf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .gc{position:relative;border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:9px 11px;min-width:0;transition:border-color .3s,background .3s,opacity .4s}
+  .gc .id{font-family:var(--mono);font-size:.66rem;color:var(--muted)}
+  .gc .ti{font-family:var(--disp);font-weight:500;font-size:.9rem;margin:2px 0;overflow-wrap:anywhere}
+  .gc .pr{font-family:var(--mono);font-size:.78rem;color:#bcd0ff}
+  .gc .pr s{color:var(--muted);margin-right:6px}
+  .gc .pr em{font-style:normal;color:var(--gold)}
+  .gc.read{border-color:rgba(110,160,255,.7);background:rgba(110,160,255,.1)}
+  .gc.changed{border-color:rgba(255,200,98,.7);background:rgba(255,200,98,.08)}
+  .gc.same{border-color:rgba(255,200,98,.45)}
+  .gc.gone{border-style:dashed;border-color:rgba(255,106,106,.55);background:transparent;opacity:.45}
+  .gc.gone .ti{text-decoration:line-through;color:#ffb0b0}
+  .gc.made{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.09)}
+  .gc.land{animation:land .45s ease}
+  .gc.knock{animation:knock .4s ease}
+  @keyframes land{from{opacity:0;transform:translateY(-10px) scale(.95)}to{opacity:1;transform:none}}
+  @keyframes knock{30%{box-shadow:0 0 0 3px rgba(255,200,98,.45)}100%{box-shadow:none}}
+  .gc.knock.gone{animation-name:knockw}
+  @keyframes knockw{30%{box-shadow:0 0 0 3px rgba(255,106,106,.5)}100%{box-shadow:none}}
+
+  /* the two snapshots and the verdict */
+  .compare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr);gap:10px;margin-top:14px}
+  .snap{border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);padding:10px 12px;min-width:0}
+  .dots{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 6px}
+  .dots i{font-style:normal;font-family:var(--mono);font-size:.62rem;width:22px;height:20px;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+  .dots i.c{border-color:rgba(255,200,98,.7);color:var(--gold)}
+  .dots i.n{border-color:rgba(70,217,138,.7);color:var(--good)}
+  .snap p{margin:0;font-family:var(--mono);font-size:.72rem;color:var(--ink);line-height:1.5}
+  .snap .blank{color:var(--muted)}
+  .verdict{border-radius:14px;border:1px dashed var(--line);padding:10px 12px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .verdict .v{font-family:var(--disp);font-weight:700;font-size:1.25rem;color:var(--muted)}
+  .verdict .why{font-size:.82rem;color:var(--muted);margin-top:3px;line-height:1.4}
+  .verdict.safe{border-style:solid;border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.08)} .verdict.safe .v{color:var(--accent)}
+  .verdict.idem{border-style:solid;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.08)} .verdict.idem .v{color:var(--good)}
+  .verdict.nope{border-style:solid;border-color:rgba(255,106,106,.65);background:rgba(255,106,106,.08)} .verdict.nope .v{color:var(--warn)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr))}.top{grid-template-columns:1fr}.compare{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.verdict{grid-column:1 / -1}}
+  @media (max-width:600px){.caption{flex-direction:column}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#13-send-it-again">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-2 &middot; HTTP</p>
+  <h1>Send It Again</h1>
+  <p class="lede"><b>Pick a request and send it again and again. Watch what the server holds.</b></p>
+
+  <div class="stage">
+    <span class="hd">pick a request</span>
+    <div class="reqs" id="reqs"></div>
+
+    <div class="top">
+      <div class="box rq">
+        <span class="hd">the request</span>
+        <p class="rline" id="rline"></p>
+        <div class="rbody" id="rbody"></div>
+        <div class="sendrow"><button class="send" id="bSend">Send</button><span class="count">sent<b id="count">0</b>times</span></div>
+      </div>
+      <div class="box">
+        <span class="hd">the response</span>
+        <p class="stcode" id="stcode">&nbsp;</p>
+        <div class="hist" id="hist"></div>
+      </div>
+    </div>
+
+    <span class="hd">the server: the games it holds</span>
+    <div class="shelf" id="shelf"></div>
+
+    <div class="compare">
+      <div class="snap"><span class="hd">after one send</span><div id="snap1"></div></div>
+      <div class="snap"><span class="hd">now</span><div id="snapN"></div></div>
+      <div class="verdict" id="verdict"><span class="v" id="vv">no verdict yet</span><span class="why" id="vw">Send at least twice to compare.</span></div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Ask two questions about every method: is it safe, and is it idempotent?</b> Safe means it only reads. Idempotent means many sends leave the server as one send did. GET is both. PUT and DELETE are not safe, but they are idempotent: they change the server once, then never again, even when the status changes. POST is neither: every send makes one more game. That is why a client may resend a GET, PUT or DELETE after a network failure, and must be careful with a POST.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var START=[
+    [1,"Stardew Valley","Simulation",14.99,2016,true],[2,"Hades","Action",24.99,2020,false],[3,"Minecraft","Sandbox",29.99,2011,true],
+    [4,"Celeste","Platformer",19.99,2018,false],[5,"Rocket League","Sports",0.00,2015,true],[6,"Hollow Knight","Platformer",14.99,2017,false],
+    [7,"Overcooked 2","Party",24.99,2018,true],[8,"Portal 2","Puzzle",9.99,2011,true],[9,"Elden Ring","Action",59.99,2022,true],
+    [10,"The Witcher 3","RPG",39.99,2015,false]
+  ];
+  var REQS=[
+    {k:"get",m:"GET",path:"/games/4",body:null},
+    {k:"put",m:"PUT",path:"/games/4",body:'{ "title": "Celeste", "genre": "Platformer", "price": 14.99, "releaseYear": 2018, "multiplayer": false }'},
+    {k:"del",m:"DELETE",path:"/games/4",body:null},
+    {k:"post",m:"POST",path:"/games",body:'{ "title": "Tetris Effect", "genre": "Puzzle", "price": 29.99, "releaseYear": 2018, "multiplayer": false }'}
+  ];
+  var TEXT={200:"OK",201:"Created",204:"No Content",404:"Not Found"};
+
+  /* ---------- the server, as pure functions over a list of games ---------- */
+  function fresh(){ return {games:START.map(function(r){ return {gameId:r[0],title:r[1],genre:r[2],price:r[3],releaseYear:r[4],multiplayer:r[5]}; }),nextId:11}; }
+  function clone(db){ return {games:db.games.map(function(g){ var c={}; for(var k in g) c[k]=g[k]; return c; }),nextId:db.nextId}; }
+  function at(db,id){ for(var i=0;i<db.games.length;i++) if(db.games[i].gameId===id) return i; return -1; }
+  /* send one request: returns the status and the new data (the input is not touched) */
+  function handle(db,k){
+    var d=clone(db), i=at(d,4);
+    if(k==="get") return {status:i<0?404:200,db:d};
+    if(k==="put"){
+      if(i<0) return {status:404,db:d};
+      d.games[i]={gameId:4,title:"Celeste",genre:"Platformer",price:14.99,releaseYear:2018,multiplayer:false};
+      return {status:200,db:d};
+    }
+    if(k==="del"){
+      if(i<0) return {status:404,db:d};
+      d.games.splice(i,1); return {status:204,db:d};
+    }
+    d.games.push({gameId:d.nextId,title:"Tetris Effect",genre:"Puzzle",price:29.99,releaseYear:2018,multiplayer:false}); d.nextId++;
+    return {status:201,db:d,made:d.nextId-1};
+  }
+  /* what the server holds, as one comparable string (nextId is a counter, not a game) */
+  function sig(db){ return JSON.stringify(db.games); }
+  function verdict(start,after1,now,count){
+    if(count<2) return "wait";
+    if(sig(after1)===sig(start)&&sig(now)===sig(start)) return "safe";
+    if(sig(now)===sig(after1)) return "idem";
+    return "nope";
+  }
+
+  /* ---------- the page ---------- */
+  var cur=0, start=null, db=null, after1=null, count=0, hist=[];
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function money(n){ return n.toFixed(2); }
+
+  function paintReqs(){
+    $("#reqs").innerHTML=REQS.map(function(r,i){ return '<button class="req'+(i===cur?" on":"")+'" data-i="'+i+'">'+r.m+" "+r.path+'</button>'; }).join("");
+    var r=REQS[cur];
+    $("#rline").innerHTML='<span class="mth">'+r.m+'</span>'+r.path;
+    var b=$("#rbody");
+    b.className="rbody"+(r.body?"":" none");
+    b.textContent=r.body?r.body:"no body";
+  }
+  function paintShelf(effect){
+    effect=effect||{};
+    var html=start.games.map(function(g0){
+      var i=at(db,g0.gameId);
+      if(i<0) return '<div class="gc gone'+(effect.touch?" knock":"")+(effect.fresh?" land":"")+'"><div class="id">id '+g0.gameId+'</div><div class="ti">'+g0.title+'</div><div class="pr">gone</div></div>';
+      var g=db.games[i], cls="gc", pr=money(g.price);
+      if(g.price!==g0.price){ cls+=" changed"; pr='<s>'+money(g0.price)+'</s><em>'+money(g.price)+'</em>'; }
+      if(g.gameId===4){ if(effect.read) cls+=" read"; if(effect.touch) cls+=" knock"; }
+      return '<div class="'+cls+'"><div class="id">id '+g.gameId+'</div><div class="ti">'+g.title+'</div><div class="pr">'+pr+'</div></div>';
+    });
+    db.games.forEach(function(g){
+      if(g.gameId>10) html.push('<div class="gc made'+(effect.made===g.gameId?" land":"")+'"><div class="id">id '+g.gameId+'</div><div class="ti">'+g.title+'</div><div class="pr">'+money(g.price)+'</div></div>');
+    });
+    $("#shelf").innerHTML=html.join("");
+  }
+  /* a small picture of the data: one box per id, and one line about game 4 */
+  function snapHtml(d){
+    if(!d) return '<p class="blank">nothing sent yet</p>';
+    var dots=d.games.map(function(g){
+      var c=g.gameId>10?"n":(g.gameId===4&&g.price!==19.99?"c":"");
+      return '<i class="'+c+'">'+g.gameId+'</i>';
+    }).join("");
+    var i=at(d,4), g4=i<0?"game 4: gone":"game 4: Celeste, "+money(d.games[i].price);
+    return '<div class="dots">'+dots+'</div><p>'+d.games.length+' games<br>'+g4+'</p>';
+  }
+  function paintCompare(){
+    $("#snap1").innerHTML=snapHtml(after1);
+    $("#snapN").innerHTML=snapHtml(count?db:null);
+    var v=verdict(start,after1,db,count), el=$("#verdict");
+    var V={
+      wait:["no verdict yet",count?"One send so far. Send again to compare.":"Send at least twice to compare."],
+      safe:["safe and idempotent","Nothing changed at all, not even after the first send."],
+      idem:["not safe, but idempotent","The first send changed the server. Now is the same as after one send."],
+      nope:["not safe, not idempotent","It changed again: now is not the same as after one send."]
+    };
+    el.className="verdict"+(v==="safe"?" safe":v==="idem"?" idem":v==="nope"?" nope":"");
+    $("#vv").textContent=V[v][0]; $("#vw").textContent=V[v][1];
+    return v;
+  }
+  function paintStatus(s){
+    var c=$("#stcode");
+    if(!s){ c.className="stcode"; c.textContent=String.fromCharCode(160); $("#hist").innerHTML=""; return; }
+    c.className="stcode s"+String(s).charAt(0); c.innerHTML=s+"<small>"+TEXT[s]+"</small>";
+    if(!reduce){ void c.offsetWidth; c.classList.add("pop"); }
+    $("#hist").innerHTML=hist.map(function(h,i){ return '<span class="s'+String(h).charAt(0)+'">'+(i+1)+": "+h+'</span>'; }).join("");
+  }
+
+  function sentence(k,res,v){
+    var n=count, s=res.status+" "+TEXT[res.status];
+    if(k==="get") return n===1?"<b class=\"g\">"+s+"</b>: Celeste sent back. The shelf did not move. Send it again."
+      :"<b class=\"g\">"+s+"</b> again, send "+n+". The shelf is exactly as it started: a GET only reads, so it is <b class=\"a\">safe</b>, and a safe method is always <b class=\"g\">idempotent</b> too.";
+    if(k==="put") return n===1?"<b class=\"g\">"+s+"</b>: Celeste now costs 14.99. Send the same new version again."
+      :"<b class=\"g\">"+s+"</b> again, send "+n+". The same values were written over the same values: Celeste still costs 14.99. PUT is not safe, since the first send changed the price, but it is <b class=\"g\">idempotent</b>.";
+    if(k==="del") return n===1?"<b class=\"g\">"+s+"</b>: Celeste is gone. Send it again."
+      :"<b class=\"w\">"+s+"</b> this time: there is no game 4 left. The answer changed, the data did not: nine games, as after one send. DELETE is not safe, since the first send removed the game, but it is <b class=\"g\">idempotent</b>.";
+    return n===1?"<b class=\"g\">"+s+"</b>: a new game, Tetris Effect, id "+res.made+". Send the same body again."
+      :"<b class=\"g\">"+s+"</b> again: another Tetris Effect, id "+res.made+". Now "+db.games.length+" games. Every POST makes one more: not safe and <b class=\"w\">not idempotent</b>. Careful resending a POST when the network fails halfway.";
+  }
+  function send(){
+    var k=REQS[cur].k, res=handle(db,k);
+    db=res.db; count++; hist.push(res.status);
+    if(count===1) after1=clone(db);
+    $("#count").textContent=count;
+    paintShelf({read:k==="get"&&res.status===200,touch:k!=="get"&&k!=="post",made:res.made});
+    paintStatus(res.status);
+    var v=paintCompare();
+    var tone=k==="post"&&count>1?"w":res.status>=400?"y":"g";
+    tell(sentence(k,res,v),tone);
+    say.insertAdjacentHTML("beforeend",'<span class="line">'+REQS[cur].m+" "+REQS[cur].path+", send "+count+": "+res.status+" "+TEXT[res.status]+'</span>');
+  }
+  function load(i){
+    cur=i; start=fresh(); db=fresh(); after1=null; count=0; hist=[];
+    $("#count").textContent="0";
+    paintReqs(); paintShelf(); paintStatus(null); paintCompare();
+    tell("The server holds ten games. Press <b class=\"a\">Send</b> for <b class=\"y\">"+REQS[i].m+" "+REQS[i].path+"</b>, then press it again. A client resends like this when the network fails halfway.");
+  }
+  $("#reqs").addEventListener("click",function(e){ var b=e.target.closest(".req"); if(b) load(+b.getAttribute("data-i")); });
+  $("#bSend").addEventListener("click",send);
+  $("#bReset").addEventListener("click",function(){ load(cur); });
+  load(0);
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"13-send-it-again"});</script>
+</body>
+</html>

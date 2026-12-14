@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Names, Three Jobs | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .pic{display:grid;grid-template-columns:44px minmax(0,640px) 44px;justify-content:center;gap:14px;align-items:stretch}
+  .side{position:relative;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:center;transition:border-color .3s,background .3s}
+  .side span{writing-mode:vertical-rl;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;color:var(--muted);white-space:nowrap;transition:color .3s}
+  .side.down span{transform:none} .side.up span{transform:rotate(180deg)}
+  .side::before{content:"";position:absolute;left:50%;width:0;height:0;border:7px solid transparent;margin-left:-7px}
+  .side.down::before{bottom:6px;border-top:9px solid rgba(255,255,255,.2)}
+  .side.up::before{top:6px;border-bottom:9px solid rgba(255,255,255,.2)}
+  .side.on{border-color:rgba(255,200,98,.55);background:rgba(255,200,98,.06)} .side.on span{color:var(--gold)}
+  .side.down.on::before{border-top-color:var(--gold)} .side.up.on::before{border-bottom-color:var(--gold)}
+  .stack{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .ly,.jpa,.hib,.cyl{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:10px 14px;min-width:0;transition:border-color .25s,background .25s,box-shadow .25s}
+  .ly.jh{padding:0;overflow:hidden;background:transparent;display:flex;flex-direction:column}
+  .jh .jpa{border:0;border-bottom:1px dashed rgba(255,255,255,.16);border-radius:14px 14px 0 0;padding:6px 14px;background:rgba(139,123,255,.08)}
+  .jh .hib{border:0;border-radius:0 0 14px 14px;padding:14px 14px 16px;background:rgba(110,160,255,.07)}
+  .ly.jh{border:1px solid var(--line)}
+  .nm{display:block;text-align:left;font-family:var(--disp);font-weight:700;font-size:.98rem;color:var(--ink);background:transparent;border:0;padding:0;cursor:pointer}
+  .nm:hover{color:var(--accent)}
+  .jpa .nm{font-size:.84rem;color:#c9b8ff}
+  .was{display:inline-block;margin-top:4px;font-family:var(--mono);font-size:.64rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
+  .on{border-color:rgba(255,200,98,.7)!important;box-shadow:0 0 0 1px rgba(255,200,98,.35) inset}
+  .jpa.on,.hib.on,.svc.on,.sd.on,.jdbc.on,.cyl.on{background:rgba(255,200,98,.08)}
+  .ly.jh:has(.on){border-color:rgba(255,200,98,.5)}
+  .pay{font-family:var(--mono);font-size:.74rem;color:#cfe0ff;overflow-wrap:anywhere}
+  .pay:not(:empty){margin-top:7px;padding:6px 9px;border-radius:9px;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,98,.35);animation:land .35s ease}
+  .pay .tok{color:var(--gold)}
+  .pay .rw{display:inline-block;width:18px;height:6px;border-radius:2px;background:rgba(110,160,255,.55);margin:0 3px 0 0;vertical-align:middle}
+  .pay .ob{display:inline-block;font-size:.62rem;padding:1px 6px;border-radius:999px;border:1px solid rgba(110,160,255,.45);margin:2px 3px 0 0;color:#cfe0ff}
+  @keyframes land{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .pair{display:none;margin-top:8px;font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+  .pair b{color:var(--gold);font-weight:500}
+  .pair span{display:block;font-size:.64rem;margin-top:2px}
+  .pair.show{display:block;animation:land .35s ease}
+  .cyl{position:relative;border-radius:14px 14px 40px 40px / 14px 14px 18px 18px;background:linear-gradient(180deg,rgba(70,217,138,.08),rgba(6,10,20,.6));padding-top:16px}
+  .cyl .top{position:absolute;left:10px;right:10px;top:5px;height:8px;border-radius:50%;border:1px solid rgba(255,255,255,.14)}
+  .cyl .sub{font-family:var(--mono);font-size:.66rem;color:var(--muted)}
+  .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+  .go{font-family:var(--mono);font-size:.84rem;padding:9px 14px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:var(--gold);transition:.15s}
+  .go:hover{border-color:var(--gold);background:rgba(255,200,98,.14)}
+  .nx{font-family:var(--body);font-weight:500;font-size:.84rem;padding:9px 18px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .nx:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+  .nx:disabled{opacity:.35;cursor:default}
+  .hop{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  @media (max-width:600px){.pic{grid-template-columns:26px minmax(0,1fr) 26px;gap:6px}.side span{font-size:.6rem}.ly,.jpa,.hib,.cyl{padding:9px 10px}.nm{font-size:.88rem}}
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#53-three-names-three-jobs">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-1 &middot; Three names, three jobs</p>
+  <h1>Three Names, Three Jobs</h1>
+  <p class="lede"><b>Send one findAll() down the stack and watch each layer do its job.</b></p>
+
+  <div class="stage">
+    <div class="pic">
+      <div class="side down" id="arDown"><span>a Java call becomes SQL</span></div>
+      <div class="stack" id="stack">
+        <div class="ly svc" data-l="svc"><button class="nm" data-l="svc">Your code: GameService</button><div class="pay" id="p-svc"></div></div>
+        <div class="ly sd" data-l="sd"><button class="nm" data-l="sd">Spring Data: writes the repository class for you</button><div class="pay" id="p-sd"></div></div>
+        <div class="ly jh">
+          <div class="jpa" data-l="jpa"><button class="nm" data-l="jpa">JPA: the rules</button><div class="pay" id="p-jpa"></div></div>
+          <div class="hib" data-l="hib"><button class="nm" data-l="hib">Hibernate: the engine</button><div class="pay" id="p-hib"></div>
+            <div class="pair" id="pair"><b>JPA</b> : <b>Hibernate</b> = <b>List</b> : <b>ArrayList</b><span>an interface, and the class that implements it</span></div></div>
+        </div>
+        <div class="ly jdbc" data-l="jdbc"><button class="nm" data-l="jdbc">JDBC: the same as before</button><span class="was">you wrote this by hand, now you no longer write it</span><div class="pay" id="p-jdbc"></div></div>
+        <div class="cyl" data-l="db"><div class="top"></div><button class="nm" data-l="db">MySQL</button><span class="sub">the games table</span><div class="pay" id="p-db"></div></div>
+      </div>
+      <div class="side up" id="arUp"><span>rows become objects</span></div>
+    </div>
+    <div class="ctl">
+      <button class="go" id="bGo">the service asks for every game: findAll()</button>
+      <button class="nx" id="bNext" disabled>Next</button>
+      <span class="hop" id="hop"></span>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Three names, three jobs.</b> JPA is the rules, Hibernate is the engine that follows them and writes the SQL, and Spring Data writes the repository class for you. Underneath, JDBC still carries the SQL to MySQL, as it did in your DAO; you no longer write it.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  var TITLES=["Stardew Valley","Hades","Minecraft","Celeste","Rocket League","Hollow Knight","Overcooked 2","Portal 2","Elden Ring","The Witcher 3"];
+  var SEL="select g1_0.game_id,g1_0.genre,g1_0.multiplayer,g1_0.price,g1_0.release_year,g1_0.title from games g1_0";
+  var JOB={
+    svc:"<b class=\"a\">GameService</b> is your code. It asks for games in plain Java and never sees SQL.",
+    sd:"<b class=\"a\">Spring Data</b> writes the class behind your repository interface, with findAll(), findById() and the other usual methods already in it.",
+    jpa:"<b class=\"a\">JPA</b> is only the rules: annotations such as @Entity that say how an object is stored in a table. On its own it does no work.",
+    hib:"<b class=\"a\">Hibernate</b> is the engine that follows the JPA rules: it writes the SQL, runs it through JDBC, and turns rows into objects.",
+    jdbc:"<b class=\"a\">JDBC</b> is the same JDBC as before: a connection, a statement, rows back. You no longer write it.",
+    db:"<b class=\"a\">MySQL</b> holds the games table, ten rows, and answers SQL. It knows nothing about Java."
+  };
+  function rows10(){ var h=""; for(var i=0;i<10;i++) h+='<span class="rw"></span>'; return h+" 10 rows"; }
+  function objs10(){ return TITLES.map(function(t){ return '<span class="ob">'+esc(t)+'</span>'; }).join(""); }
+  var STEPS=[
+    {l:"svc",d:"down",pay:'<span class="tok">gameRepository.findAll()</span>',
+      say:"<b class=\"y\">GameService</b> calls findAll() on its repository. That is all your code does."},
+    {l:"sd",d:"down",pay:'<span class="tok">findAll()</span> received by the class Spring wrote',
+      say:"<b class=\"y\">Spring Data</b>: the class it wrote for you receives the call and hands it to Hibernate."},
+    {l:"jpa",d:"down",pay:'<span class="tok">@Entity</span> Game '+String.fromCharCode(8594)+' table <span class="tok">games</span>, 6 columns: game_id, title, genre, price, release_year, multiplayer',pair:true,
+      say:"<b class=\"y\">Hibernate reads the JPA rules</b> on Game: it is an entity, stored in the table games, one column per field."},
+    {l:"hib",d:"down",pay:'<span class="tok">Hibernate:</span> '+esc(SEL),pair:true,
+      say:"<b class=\"y\">Hibernate writes the SQL</b> from those rules. Nobody typed this SELECT.",line:SEL},
+    {l:"jdbc",d:"down",pay:'the SELECT goes out over a <span class="tok">connection</span>',
+      say:"<b class=\"y\">JDBC</b> sends the SELECT to MySQL over a connection, exactly as your DAO did."},
+    {l:"db",d:"up",pay:rows10(),
+      say:"<b class=\"y\">MySQL</b> runs the SELECT and sends back 10 rows, through JDBC."},
+    {l:"hib",d:"up",pay:'10 rows '+String.fromCharCode(8594)+' 10 Game objects<br>'+objs10(),pair:true,
+      say:"<b class=\"y\">Hibernate turns each row into a Game object</b>: release_year into releaseYear, 1 into true. Ten rows, ten objects."},
+    {l:"sd",d:"up",pay:"",
+      say:"<b class=\"y\">Spring Data</b> puts the ten objects in a List and hands it back as the answer to findAll()."},
+    {l:"svc",d:"up",pay:"",
+      say:"<b class=\"g\">The service has its ten games</b>, as a List of Game objects. One line of Java, and three tools did the rest."}
+  ];
+  STEPS[7].pay='<span class="tok">'+esc("List<Game>")+'</span> of 10';
+  STEPS[8].pay='<span class="tok">'+esc("List<Game>")+'</span> of 10 games, ready to use';
+  var at=-1;
+  function light(l){ ["svc","sd","jpa","hib","jdbc","db"].forEach(function(k){ var el=document.querySelector('[data-l="'+k+'"]:not(button)'); el.classList.toggle("on",k===l); }); }
+  function clearPay(){ Array.prototype.forEach.call(document.querySelectorAll(".pay"),function(p){ p.innerHTML=""; }); }
+  function show(i){
+    var s=STEPS[i]; at=i; light(s.l); clearPay();
+    $("#p-"+s.l).innerHTML=s.pay;
+    $("#pair").classList.toggle("show",!!s.pair);
+    $("#arDown").classList.toggle("on",s.d==="down"); $("#arUp").classList.toggle("on",s.d==="up");
+    $("#bNext").disabled=i>=STEPS.length-1;
+    $("#hop").textContent="hop "+(i+1)+" of "+STEPS.length;
+    tell(s.say,i===STEPS.length-1?"g":"y",s.line||"");
+  }
+  $("#bGo").addEventListener("click",function(){ show(0); });
+  $("#bNext").addEventListener("click",function(){ if(at>=0&&at<STEPS.length-1) show(at+1); });
+  $("#stack").addEventListener("click",function(e){
+    var b=e.target.closest("button.nm"); if(!b) return;
+    var l=b.getAttribute("data-l");
+    if(at<0){ light(l); $("#pair").classList.toggle("show",l==="jpa"||l==="hib"); }
+    tell(JOB[l]+(at>=0?" Press <b class=\"a\">Next</b> to go on with the call.":""));
+  });
+  function reset(){ at=-1; light(""); clearPay(); $("#pair").classList.remove("show");
+    $("#arDown").classList.remove("on"); $("#arUp").classList.remove("on");
+    $("#bNext").disabled=true; $("#hop").textContent="";
+    tell("Five layers between your code and MySQL. Press the gold button to send findAll() down, or press a layer name to read its job."); }
+  $("#bReset").addEventListener("click",reset);
+  reset();
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"53-three-names-three-jobs"});</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Status? | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .rq{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px;min-width:0;transition:border-color .25s}
+  .rq.right{border-color:rgba(70,217,138,.6)}
+  .rq.wrong{border-color:rgba(255,106,106,.65)}
+  .addr{font-family:var(--mono);font-size:1.15rem;margin:0 0 4px}
+  .addr b{color:var(--accent);font-weight:500;margin-right:8px}
+  .note{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+  .ch{display:flex;flex-wrap:wrap;gap:6px}
+  .c{font-family:var(--mono);font-size:.8rem;padding:7px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .c:hover{border-color:var(--accent);color:var(--ink)}
+  .c.pick.ok{background:rgba(70,217,138,.16);border-color:var(--good);color:#fff}
+  .c.pick.no{background:rgba(255,106,106,.14);border-color:var(--warn);color:#fff}
+  .c.honest{border-color:var(--good);color:var(--good)}
+  .why{font-size:.86rem;line-height:1.5;margin:10px 0 0;color:var(--ink)}
+  .why .pickwhy{display:block;color:#ffc4c4;margin-bottom:6px}
+  .resp{margin-top:10px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);padding:9px 11px}
+  .resp .st{font-family:var(--disp);font-weight:700;font-size:1.2rem;margin:0 0 4px}
+  .resp .st.s2{color:var(--good)} .resp .st.s4{color:var(--warn)}
+  .resp pre{margin:0;font-family:var(--mono);font-size:.7rem;line-height:1.5;color:#cfe0ff;white-space:pre-wrap;overflow-wrap:anywhere}
+  .resp .who{font-family:var(--mono);font-size:.66rem;color:var(--muted);margin:6px 0 0}
+  .score{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin:0 0 12px}
+  .score b{color:var(--ink);font-weight:500}
+  .props{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3)}
+  .props .hd{margin:0}
+  .sw{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:1px solid var(--line);background:rgba(0,0,0,.25);border-radius:999px;padding:3px 10px 3px 4px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .sw .knob{position:relative;width:30px;height:16px;border-radius:999px;background:rgba(255,255,255,.12);transition:.2s}
+  .sw .knob::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw.on{border-color:rgba(70,217,138,.5);color:var(--good)}
+  .sw.on .knob{background:rgba(70,217,138,.35)}
+  .sw.on .knob::after{left:16px;background:var(--good)}
+  .prop{font-family:var(--mono);font-size:.8rem;color:#cfe0ff;overflow-wrap:anywhere;margin:0}
+  .prop.offp{color:var(--muted);text-decoration:line-through}
+  .resp pre .mk{color:var(--gold)}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#72-which-status">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-4 &middot; An honest 404</p>
+  <h1>Which Status?</h1>
+  <p class="lede"><b>Three requests for one game. Pick the honest answer, then switch the message line.</b></p>
+
+  <div class="stage">
+    <p class="score"><b id="nRight">0</b> of 3 honest &middot; the games table holds ids 1 to 10, and game 5 is Rocket League</p>
+    <div class="props"><span class="hd">application.properties</span>
+      <button class="sw on" id="swMsg" aria-pressed="true"><span class="knob"></span><span id="swMsgT">on</span></button>
+      <p class="prop" id="prop">spring.web.error.include-message=always</p></div>
+    <div class="grid" id="grid"></div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The status must tell the truth about the request.</b> A game that is there: 200 with the game. A number with no game behind it: 404, never 200 with nothing, which says "here it is" when nothing is. Something that cannot be an int at all, like abc: 400, and Spring answers it by itself before your method runs. The 404 is the controller's choice, thrown as a ResponseStatusException, because a status code is HTTP. Its message reaches the body only with include-message=always.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var CHOICES=[["200","200 OK"],["empty","200 with nothing"],["400","400 Bad Request"],["404","404 Not Found"]];
+  /* bodies as the game library answers them (the timestamp Spring adds is left out) */
+  var REQS=[
+    {p:"/games/5",note:"an id that exists",honest:"200",
+      body:'{"gameId":5,"title":"Rocket League","genre":"Sports","price":0.00,"releaseYear":2015,"multiplayer":true}',who:"your method returned the game",
+      why:"Game 5 is in the table. The request is right and the game is there: 200 with the game in the body.",
+      wrong:{empty:"There is a game to send. An empty body would hide it.","400":"Nothing is wrong with the request: 5 is a number and a real id.","404":"Game 5 is there, so it was found."}},
+    {p:"/games/9999",note:"an id that does not exist",honest:"404",
+      body:'{"status":404,"error":"Not Found",MSG"path":"/games/9999"}',msg:'"message":"No game with id 9999",',who:"your controller threw ResponseStatusException",
+      why:"9999 is a number that could be an id, but no game has it. 404 Not Found says exactly that.",
+      wrong:{"200":"There is no game 9999 to send.",empty:"This is the answer before the 404 was added: 200 says \"here is your game\" and the body is empty. The client is told a lie, and a front end would try to show a game that is not there.","400":"The request is well formed: 9999 is a whole number. It is just not in the table."}},
+    {p:"/games/abc",note:"an id that is not a number",honest:"400",
+      body:'{"status":400,"error":"Bad Request",MSG"path":"/games/abc"}',msg:'"message":"Method parameter \'id\': Failed to convert value of type \'java.lang.String\' to required type \'int\'; For input string: \\"abc\\"",',who:"Spring answered by itself: your method never ran",
+      why:"abc cannot become an int, so Spring cannot even call your method. It answers 400 by itself: the request is wrong.",
+      wrong:{"200":"There is no game abc, and your method never runs.",empty:"Your method never runs, so it cannot return an empty answer: Spring stops the request before it.","404":"404 means \"no game with this id\". abc is not an id at all: the request itself is wrong."}}
+  ];
+  /* one key per line, the values exactly as sent (0.00 stays 0.00) */
+  function pretty(t){ return t.replace(/^\{/,"{\n  ").replace(/,"/g,",\n  \"").replace(/\}$/,"\n}"); }
+  var picks={}, msgOn=true, cap=$("#cap"), say=$("#say");
+  function bodyOf(r){ var t=r.body.replace("MSG",r.msg&&msgOn?r.msg:""); var h=esc(pretty(t));
+    if(r.msg&&msgOn){ var m=esc(r.msg.replace(/,$/,"")); h=h.replace(m,'<span class="mk">'+m+'</span>'); } return h; }
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function paint(){
+    $("#grid").innerHTML=REQS.map(function(r,i){
+      var p=picks[i], done=p!==undefined, ok=done&&p===r.honest;
+      var h='<div class="rq'+(done?(ok?" right":" wrong"):"")+'" data-i="'+i+'"><p class="addr"><b>GET</b>'+esc(r.p)+'</p><p class="note">'+esc(r.note)+'</p><div class="ch">'
+        +CHOICES.map(function(c){ var k="c"; if(done&&c[0]===p) k+=" pick "+(ok?"ok":"no"); if(done&&!ok&&c[0]===r.honest) k+=" honest";
+          return '<button class="'+k+'" data-c="'+c[0]+'">'+c[1]+'</button>'; }).join("")+'</div>';
+      if(done){
+        h+='<p class="why">'+(ok?"":'<span class="pickwhy">'+esc(r.wrong[p])+'</span>')+esc(r.why)+'</p>';
+        var st=r.honest==="200"?"200 OK":r.honest==="404"?"404 Not Found":"400 Bad Request";
+        h+='<div class="resp"><p class="st s'+r.honest.charAt(0)+'">'+st+'</p><pre>'+bodyOf(r)+'</pre><p class="who">'+esc(r.who)+'</p></div>';
+      }
+      return h+'</div>';
+    }).join("");
+    var n=0; REQS.forEach(function(r,i){ if(picks[i]===r.honest) n++; }); $("#nRight").textContent=String(n);
+    return n;
+  }
+  $("#grid").addEventListener("click",function(e){
+    var b=e.target.closest(".c"); if(!b) return;
+    var i=+b.closest(".rq").getAttribute("data-i"), r=REQS[i], c=b.getAttribute("data-c");
+    picks[i]=c; var n=paint(), all=Object.keys(picks).length===REQS.length;
+    var label=CHOICES.filter(function(x){ return x[0]===c; })[0][1];
+    if(c===r.honest) tell("<b class=\"g\">Honest.</b> GET "+esc(r.p)+": "+esc(label)+"."+(all?" "+n+" of 3 honest.":""),"g");
+    else tell("<b class=\"w\">Not the honest answer.</b> GET "+esc(r.p)+" is not "+esc(label)+": the card says why. Pick again to change it."+(all?" "+n+" of 3 honest.":""),"w");
+  });
+  function paintSw(){ var b=$("#swMsg"); b.classList.toggle("on",msgOn); b.setAttribute("aria-pressed",String(msgOn)); $("#swMsgT").textContent=msgOn?"on":"off"; $("#prop").classList.toggle("offp",!msgOn); }
+  $("#swMsg").addEventListener("click",function(){ msgOn=!msgOn; paintSw(); paint();
+    var shown=picks[1]!==undefined||picks[2]!==undefined;
+    if(!msgOn) tell("Line off: Spring Boot leaves the message out by default, so the 404 and the 400 still come, but with no <b class=\"y\">\"message\"</b> in the body."+(shown?"":" Answer GET /games/9999 to see its body."),"y","server.error.include-message is the older name: Spring Boot 4 ignores it.");
+    else tell("Line on: your message, <b class=\"g\">No game with id 9999</b>, is back in the 404 body, and Spring's own message in the 400."+(shown?"":" Answer GET /games/9999 to see its body."),"g","spring.web.error.include-message=always"); });
+  $("#bReset").addEventListener("click",function(){ picks={}; msgOn=true; paintSw(); paint(); intro(); });
+  function intro(){ tell("Three requests reach the same controller method. For each one, which status tells the client the truth? <b class=\"a\">200 with nothing</b> is what the code answered before the 404 was added."); }
+  paint(); intro();
+
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"72-which-status"});</script>
+</body>
+</html>

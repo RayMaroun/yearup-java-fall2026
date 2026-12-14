@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Starts Up | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .pic{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+  .box{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px;min-width:0}
+  .pk{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:6px 0 4px}
+  .ind{margin-left:14px}
+  .cls{border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.035);padding:9px 11px;margin:4px 0;transition:border-color .25s,background .25s,opacity .25s}
+  .cls .nm{font-family:var(--mono);font-size:.86rem}
+  .cls .mk{font-family:var(--mono);font-size:.68rem;color:#c9a7ff;margin:0 0 3px;min-height:1em}
+  .cls .mk.none{color:var(--muted)}
+  .cls .needs{font-size:.76rem;color:var(--muted);margin:4px 0 0}
+  .cls .needs b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+  .cls.found{border-color:rgba(110,160,255,.6);background:rgba(110,160,255,.08)}
+  .cls.skipped{opacity:.45}
+  .cls.missing{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.08)}
+  .tick{float:right;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .cls.found .tick{color:var(--accent)}
+  .cls.missing .tick{color:var(--warn)}
+  .marks{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0}
+  .mkb{font-family:var(--mono);font-size:.7rem;padding:4px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .mkb:hover{border-color:var(--accent);color:var(--ink)}
+  .mkb.on{background:rgba(201,167,255,.16);border-color:#c9a7ff;color:#fff}
+  .mkb:disabled{cursor:default;opacity:.5}
+  .cont{min-height:260px;border:1px dashed rgba(110,160,255,.45);border-radius:14px;padding:10px;background:rgba(110,160,255,.03);display:flex;flex-direction:column;gap:8px}
+  .bean{border-radius:12px;border:1px solid rgba(70,217,138,.6);background:rgba(70,217,138,.08);padding:9px 11px;animation:drop .45s ease}
+  @keyframes drop{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+  .bean .nm{font-family:var(--mono);font-size:.86rem}
+  .bean .ord{float:right;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+  .bean .has{font-size:.78rem;color:var(--muted);margin:4px 0 0}
+  .bean .has b{font-family:var(--mono);font-weight:500;color:var(--good)}
+  .empty{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:auto;text-align:center}
+  .console{margin-top:10px;font-family:var(--mono);font-size:.74rem;line-height:1.55;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.4);padding:9px 11px;min-height:42px;color:var(--muted);overflow-wrap:anywhere}
+  .console .ok{color:var(--good)} .console .err{color:#ff9d9d}
+  .bar{display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .run{font-family:var(--mono);font-size:.86rem;padding:9px 18px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#fff}
+  .run:disabled,.step:disabled{opacity:.35;cursor:default}
+  .step{font-family:var(--mono);font-size:.86rem;padding:9px 16px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:#ffcb6b}
+  .phase{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-left:auto}
+  .phase b{color:var(--gold);font-weight:500}
+  .askb{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:10px;cursor:pointer;border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.07);color:#ffcb6b;width:100%}
+  .askb:hover{border-color:var(--gold)}
+  .askb:disabled{opacity:.35;cursor:default}
+  .bean .to{font-family:var(--mono);font-size:.7rem;color:var(--good);margin:4px 0 0;animation:drop .45s ease}
+  .count{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+  .count b{color:var(--good);font-weight:500}
+  @media (max-width:820px){.pic{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#51-spring-starts-up">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 2 &middot; Section 2-4 &middot; The container</p>
+  <h1>Spring Starts Up</h1>
+  <p class="lede"><b>Press Run and step through the startup: scan, create, connect.</b></p>
+
+  <div class="stage">
+    <div class="pic">
+      <div class="box">
+        <span class="hd">your classes, in the base package</span>
+        <p class="pk">com.pluralsight.gamelibrary</p>
+        <div class="ind">
+          <div class="cls" id="cApp"><span class="tick"></span><p class="mk">@SpringBootApplication</p><span class="nm">GameLibrary2Application</span></div>
+          <p class="pk">controllers</p>
+          <div class="ind"><div class="cls" id="cCtrl"><span class="tick"></span><p class="mk">@RestController</p><span class="nm">GameController</span><p class="needs">its constructor asks for: <b>GameService</b></p></div></div>
+          <p class="pk">models</p>
+          <div class="ind"><div class="cls" id="cGame"><span class="tick"></span><p class="mk none">no annotation</p><span class="nm">Game</span></div></div>
+          <p class="pk">service</p>
+          <div class="ind"><div class="cls" id="cSvc"><span class="tick"></span><p class="mk" id="svcMark"></p><span class="nm">GameService</span><p class="needs">its constructor asks for: nothing</p>
+            <div class="marks" id="marks"><button class="mkb" data-k="@Service">@Service</button><button class="mkb" data-k="@Component">@Component</button></div></div></div>
+        </div>
+      </div>
+      <div class="box">
+        <span class="hd">the container: the beans Spring created</span>
+        <div class="cont" id="cont"></div>
+        <div class="console" id="console"></div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="run" id="bRun">Run</button>
+      <button class="step" id="bNext" disabled>Next step</button>
+      <span class="phase" id="phase"></span>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>At startup the container scans the base package, creates one bean of each annotated class, and connects them: each bean goes to the constructor that asks for it.</b> The service is created before the controller, because the controller's constructor needs it. One bean of each class, shared by every class that asks: one GameService, one list, for everybody. @Service and @Component do the same for the container.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var ann="@Service", step=-1, failed=false, asks=0;
+  var cap=$("#cap"), say=$("#say");
+  var STEPS=["scan","read","service","controller","tomcat"];
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function annotated(){ return ann!==""; }
+  function paintMarks(){
+    $("#svcMark").textContent=ann||"no annotation"; $("#svcMark").className="mk"+(ann?"":" none");
+    var bs=document.querySelectorAll("#marks .mkb");
+    for(var i=0;i<bs.length;i++){ bs[i].classList.toggle("on",bs[i].getAttribute("data-k")===ann); bs[i].disabled=step>=0&&!failed&&step<STEPS.length-1; }
+  }
+  function setCls(id,cls,tick){ var el=$(id); el.className="cls"+(cls?" "+cls:""); el.querySelector(".tick").textContent=tick||""; }
+  function idle(){
+    step=-1; failed=false; asks=0;
+    ["#cApp","#cCtrl","#cGame","#cSvc"].forEach(function(id){ setCls(id,"",""); });
+    $("#cont").innerHTML='<p class="empty">empty: nothing is created before Run</p>';
+    $("#console").innerHTML=""; $("#phase").innerHTML="";
+    $("#bRun").disabled=false; $("#bNext").disabled=true; paintMarks();
+    tell("GameService carries <b class=\"a\">"+(ann||"no annotation")+"</b>. Press <b class=\"a\">Run</b>, then step through the startup. Which object will Spring create first?");
+  }
+  function phase(n){ $("#phase").innerHTML="step <b>"+(n+1)+"</b> of 5: "+["scan","read the constructors","create","create and connect","start the server"][n]; }
+  function run(){
+    idle(); step=-1; $("#bRun").disabled=true; $("#cont").innerHTML="";
+    $("#console").innerHTML="Spring is starting...";
+    next();
+  }
+  function next(){
+    step++; phase(step); paintMarks();
+    var s=STEPS[step];
+    if(s==="scan"){
+      setCls("#cApp","found","start here");
+      setCls("#cCtrl","found","found");
+      setCls("#cGame","skipped","skipped");
+      setCls("#cSvc","found","found");
+      tell("Spring scans <b class=\"y\">com.pluralsight.gamelibrary</b> and below. It finds two annotated classes: <b class=\"y\">GameController</b> and <b class=\"y\">GameService</b>. Game has no annotation, so no bean is made of it.","y");
+    } else if(s==="read"){
+      tell("Spring reads the constructors. GameController asks for a <b class=\"y\">GameService</b>, so the service must exist first. GameService asks for nothing.","y");
+    } else if(s==="service"){
+      $("#cont").innerHTML='<div class="bean" id="bSvc"><span class="ord">created 1st</span><span class="nm">GameService</span><p class="has">its constructor runs and fills the list of games</p></div>';
+      tell("The container creates <b class=\"g\">GameService</b> first, because GameController needs it. This object is a <b class=\"g\">bean</b>: the one GameService of the whole program.","g");
+    } else if(s==="controller"){
+      $("#cont").insertAdjacentHTML("beforeend",'<div class="bean"><span class="ord">created 2nd</span><span class="nm">GameController</span><p class="has">its constructor received: <b>the GameService bean</b></p></div>');
+      tell("Then it creates <b class=\"g\">GameController</b> and hands the GameService bean to its constructor. Nobody in your code wrote <b class=\"g\">new</b>: Spring called both constructors.","g");
+    } else if(s==="tomcat"){
+      $("#console").innerHTML='Tomcat started on port 8080 (http)<br><span class="ok">Started GameLibrary2Application</span>';
+      $("#cont").insertAdjacentHTML("beforeend",'<button class="askb" id="bAsk">Another constructor asks for a GameService</button><p class="count">GameService beans in the container: <b>1</b></p>');
+      tell("Tomcat starts on port 8080 and the program waits for requests. <b class=\"g\">Started.</b> "+(ann==="@Component"?"@Component works as well as @Service: @Service is a @Component whose name says its job.":"Now let another class ask for a GameService, or try @Component on the service and press Run again."),"g");
+      $("#bNext").disabled=true; $("#bRun").disabled=false; $("#bRun").textContent="Run again"; paintMarks(); return;
+    }
+    $("#bNext").disabled=false;
+  }
+  $("#cont").addEventListener("click",function(e){
+    if(!e.target.closest("#bAsk")) return;
+    if(asks>=3) return; asks++;
+    var held=$("#held"); if(!held){ $("#bSvc").insertAdjacentHTML("beforeend",'<p class="to" id="held"></p>'); held=$("#held"); }
+    held.textContent="held by GameController and "+asks+" other class"+(asks>1?"es":"")+": the same object";
+    if(asks>=3) $("#bAsk").disabled=true;
+    tell("No second GameService: the container hands over <b class=\"g\">the same bean</b>. Still <b class=\"g\">1</b> GameService in the container, one list shared by every class that asks.","g");
+  });
+  $("#bRun").addEventListener("click",run);
+  $("#bNext").addEventListener("click",next);
+  $("#marks").addEventListener("click",function(e){ var b=e.target.closest(".mkb"); if(!b||b.disabled) return; ann=b.getAttribute("data-k"); $("#bRun").textContent="Run"; idle(); });
+  $("#bReset").addEventListener("click",function(){ ann="@Service"; $("#bRun").textContent="Run"; idle(); });
+  idle();
+
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"51-spring-starts-up"});</script>
+</body>
+</html>

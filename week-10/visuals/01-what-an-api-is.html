@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An API: Client, Server and Database | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+
+  /* the picture: front end, back end, database */
+  .scene{display:grid;grid-template-columns:minmax(220px,270px) minmax(110px,1fr) minmax(170px,210px) minmax(110px,1fr) minmax(190px,240px);align-items:center}
+  .scene>*{min-width:0}
+  .part{position:relative;transition:border-color .3s,box-shadow .3s}
+  .part.lit{border-color:rgba(255,200,98,.65)!important;box-shadow:0 0 34px -12px rgba(255,200,98,.6)}
+  .plab{display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 8px;text-align:center}
+  .seg{display:flex;justify-content:center;gap:5px;margin:0 0 10px}
+  .opt{font-family:var(--mono);font-size:.74rem;padding:5px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .opt:hover{border-color:var(--accent);color:var(--accent)}
+  .opt.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+  .opt:disabled,.act:disabled,.try:disabled{opacity:.35;cursor:default}
+  .fe{border:2px solid rgba(255,255,255,.16);background:linear-gradient(180deg,#0d1530,#0a1022);padding:10px;min-height:330px;display:flex;flex-direction:column}
+  .fe.browser{border-radius:14px}
+  .fe.phone{border-radius:30px;padding:12px 12px 16px;max-width:230px;margin:0 auto;width:100%}
+  .chrome{display:flex;align-items:center;gap:5px;margin:-2px 0 10px}
+  .chrome i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .chrome span{flex:1;margin-left:6px;font-family:var(--mono);font-size:.66rem;color:var(--muted);background:rgba(0,0,0,.3);border-radius:6px;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .notch{width:60px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);margin:0 auto 10px}
+  .app{font-family:var(--disp);font-weight:700;font-size:.98rem;margin:0 2px 8px}
+  .acts{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+  .act{font-family:var(--mono);font-size:.76rem;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.4);background:rgba(110,160,255,.1);color:#fff;transition:.15s}
+  .act:hover{background:rgba(110,160,255,.22)}
+  .screen{flex:1;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.28);padding:8px;min-height:96px;font-size:.78rem}
+  .screen .empty{color:var(--muted);margin:0;line-height:1.4}
+  .screen ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+  .screen li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .screen b{font-family:var(--disp);display:block;font-size:.95rem}
+  .screen .ok{color:var(--good)}
+
+  .be{border-radius:18px;border:1px solid rgba(139,123,255,.45);background:linear-gradient(180deg,rgba(139,123,255,.12),rgba(110,160,255,.04));padding:16px 14px;text-align:center}
+  .be h3,.db h3{font-family:var(--disp);font-weight:700;font-size:1.02rem;margin:0 0 4px}
+  .be p{margin:0;font-size:.8rem;color:var(--muted)}
+  .noscreen{display:inline-block;margin:10px 0;font-family:var(--mono);font-size:.66rem;padding:3px 9px;border-radius:999px;border:1px dashed rgba(255,255,255,.2);color:var(--muted)}
+  .bestate{font-family:var(--mono);font-size:.72rem;color:var(--muted);min-height:2.6em;line-height:1.3}
+  .bestate.work{color:var(--gold)}
+
+  .db{position:relative;padding:26px 12px 12px;border:1px solid rgba(110,160,255,.45);background:rgba(110,160,255,.06);
+    border-radius:50% 50% 16px 16px / 22px 22px 16px 16px}
+  .db h3,.db .sub{text-align:center}
+  .db .sub{font-family:var(--mono);font-size:.66rem;color:var(--muted);margin:0 0 8px}
+  .trow{display:grid;grid-template-columns:24px 1fr;gap:6px;font-family:var(--mono);font-size:.66rem;padding:1px 6px;border-radius:5px;color:var(--muted);transition:background .3s,color .3s}
+  .trow span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trow.hit{background:rgba(255,200,98,.16);color:var(--ink)}
+  .trow.new{animation:grow .5s ease both}
+  @keyframes grow{from{opacity:0;transform:translateX(-8px);background:rgba(70,217,138,.3)}to{opacity:1;transform:none}}
+
+  .menu{margin:10px 0 8px;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.22);text-align:left}
+  .menu .mh{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+  .mrow{font-family:var(--mono);font-size:.7rem;color:var(--muted);padding:3px 6px;border-radius:6px;transition:background .3s,color .3s}
+  .mrow.hit{background:rgba(255,200,98,.16);color:var(--ink)}
+  .speak{font-family:var(--mono);font-size:.72rem;padding:6px 11px;border-radius:10px;cursor:pointer;margin-top:8px;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.06);color:var(--gold);transition:.15s}
+  .speak:hover{background:rgba(255,200,98,.16)}
+  .speak:disabled,.kind:disabled{opacity:.35;cursor:default}
+  .be.mute{border-color:rgba(255,106,106,.7)!important;box-shadow:0 0 30px -12px rgba(255,106,106,.7)}
+  .kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:10px 0 0}
+  .kind{font-family:var(--mono);font-size:.66rem;padding:4px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .kind:hover{border-color:var(--accent);color:var(--accent)}
+  .kind.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+  .role{display:block;text-align:center;font-family:var(--mono);font-size:.62rem;color:var(--muted);margin:-4px 0 8px}
+  .wire{position:relative;min-height:90px;align-self:stretch}
+  .wire .ln{position:absolute;left:6px;right:6px;top:50%;height:2px;background:var(--line);transition:background .3s}
+  .wire.lit .ln{background:rgba(255,200,98,.55)}
+  .wire .wl{position:absolute;left:0;right:0;text-align:center;font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .wire .wl.up{top:calc(50% - 22px)} .wire .wl.dn{top:calc(50% + 10px)}
+  .msg{position:absolute;top:50%;left:0;width:max-content;max-width:150px;padding:6px 9px;border-radius:10px;opacity:0;pointer-events:none;z-index:2;
+    border:1px solid rgba(255,200,98,.7);background:#2a2412;box-shadow:0 0 18px -4px rgba(255,200,98,.6);
+    transition:left .8s ease,top .8s ease,transform .8s ease,opacity .2s}
+  .msg.on{opacity:1}
+  .msg.ret{border-color:rgba(70,217,138,.7);background:#10281c;box-shadow:0 0 18px -4px rgba(70,217,138,.6)}
+  .msg b{display:block;font-family:var(--mono);font-weight:500;font-size:.72rem;color:var(--gold);overflow-wrap:anywhere}
+  .msg.ret b{color:var(--good)}
+  .msg i{display:block;font-style:normal;font-size:.68rem;color:var(--ink);line-height:1.3}
+
+  .direct{position:relative;margin:18px 0 0;padding:14px 10px 4px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .direct .dl{position:absolute;left:12%;right:10%;top:0;height:2px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 8px,transparent 8px 16px);transition:background .3s}
+  .direct .dl::before,.direct .dl::after{content:"";position:absolute;top:-12px;width:2px;height:12px;background:inherit}
+  .direct .dl::before{left:0} .direct .dl::after{right:0}
+  .direct.refused .dl{background:repeating-linear-gradient(90deg,var(--warn) 0 8px,transparent 8px 16px)}
+  .xx{position:absolute;left:50%;top:-15px;width:30px;height:30px;transform:translateX(-50%);opacity:0;transition:opacity .2s}
+  .xx::before,.xx::after{content:"";position:absolute;left:14px;top:-2px;width:3px;height:34px;border-radius:2px;background:var(--warn)}
+  .xx::before{transform:rotate(45deg)} .xx::after{transform:rotate(-45deg)}
+  .direct.refused .xx{opacity:1}
+  .try{font-family:var(--mono);font-size:.78rem;padding:8px 14px;border-radius:11px;cursor:pointer;margin-top:8px;
+    border:1px dashed rgba(255,106,106,.5);background:rgba(255,106,106,.05);color:#ffb0b0;transition:.15s}
+  .try:hover{border-color:var(--warn);background:rgba(255,106,106,.12)}
+  @media (max-width:900px){
+    .scene{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+    .fe{min-height:0}
+    .wire{min-height:120px}
+    .wire .ln{left:50%;right:auto;top:6px;bottom:6px;width:2px;height:auto}
+    .msg{left:50%;top:0}
+    .wire .wl{left:auto;right:auto;text-align:left;width:auto}
+    .wire .wl.up{top:10px;left:calc(50% + 10px)} .wire .wl.dn{top:auto;bottom:10px;left:calc(50% + 10px)}
+    .direct .dl{left:10%;right:10%}
+  }
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#01-what-an-api-is">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-1 &middot; How the web works</p>
+  <h1>An API: Client, Server and Database</h1>
+  <p class="lede"><b>Ask from the front end and follow the request. Then try to make the server speak first.</b></p>
+
+  <div class="stage">
+    <div class="scene">
+      <div>
+        <span class="plab">Front end</span>
+        <span class="role">the client: it asks</span>
+        <div class="seg" id="seg">
+          <button class="opt on" data-f="browser">browser</button>
+          <button class="opt" data-f="phone">phone</button>
+        </div>
+        <div class="fe part browser" id="fe">
+          <div class="chrome" id="chrome"><i></i><i></i><i></i><span>Game Library</span></div>
+          <div class="notch" id="notch" hidden></div>
+          <p class="app">Game Library</p>
+          <div class="acts" id="acts">
+            <button class="act" data-a="all">Show all games</button>
+            <button class="act" data-a="one">Show game 4</button>
+            <button class="act" data-a="add">Add a game</button>
+          </div>
+          <div class="screen" id="screen"></div>
+        </div>
+      </div>
+
+      <div class="wire" id="w1"><span class="wl up">request</span><span class="ln"></span><span class="wl dn">response</span><span class="msg"></span></div>
+
+      <div>
+        <span class="plab">Back end</span>
+        <span class="role">the server: it waits, then answers</span>
+        <div class="be part" id="be">
+          <h3>your program</h3>
+          <p>holds the rules, does the work</p>
+          <span class="noscreen">no screen</span>
+          <div class="menu" id="menu">
+            <span class="mh">its API: what you may ask</span>
+            <div class="mrow" data-a="all">all the games</div>
+            <div class="mrow" data-a="one">one game, by its number</div>
+            <div class="mrow" data-a="add">add a game</div>
+          </div>
+          <div class="bestate" id="bestate"></div>
+          <button class="speak" id="bSpeak">Speak first</button>
+        </div>
+      </div>
+
+      <div class="wire" id="w2"><span class="wl up">asks</span><span class="ln"></span><span class="wl dn">rows</span><span class="msg"></span></div>
+
+      <div>
+        <span class="plab">Where the games live</span>
+        <span class="role">only the back end touches it</span>
+        <div class="db part" id="db">
+          <h3 id="dbName">MySQL</h3>
+          <p class="sub" id="dbSub">games table</p>
+          <div id="rows"></div>
+        </div>
+        <div class="kinds" id="kinds">
+          <button class="kind on" data-k="mysql">MySQL table</button>
+          <button class="kind" data-k="list">list in memory</button>
+          <button class="kind" data-k="file">a file</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="direct" id="direct">
+      <span class="dl"><span class="xx"></span></span>
+      <button class="try" id="bTry">Connect the front end straight to the database</button>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>An API is the list of what you may ask a program.</b> The front end is the client: it always speaks first. The back end is the server: it waits, does the work, and is the only one that touches the data. Change what is inside, and the client never notices: the list of what it may ask stays the same.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var TRIP=reduce?60:800, PAUSE=reduce?0:350;
+
+  var START=[[1,"Stardew Valley"],[2,"Hades"],[3,"Minecraft"],[4,"Celeste"],[5,"Rocket League"],[6,"Hollow Knight"],
+    [7,"Overcooked 2"],[8,"Portal 2"],[9,"Elden Ring"],[10,"The Witcher 3"]];
+  var NEW_TITLE="Tetris Effect";
+  var STORES={mysql:{name:"MySQL",sub:"games table",the:"the MySQL table"},list:{name:"a list",sub:"in the program's memory",the:"the list in memory"},file:{name:"a file",sub:"games.txt",the:"the file"}};
+  var store="mysql", lastStore={};
+  var table, device="browser", busy=false, lastBy={};
+
+  /* what each action does at each hop, computed from the table */
+  function plan(a){
+    if(a==="all") return {req:"request",plain:"asks for all games",ask:"reads every row",
+      rowsBack:function(){ return table.length+" rows"; }, ans:function(){ return table.length+" games"; },
+      hits:function(){ return table.map(function(r){ return r[0]; }); }};
+    if(a==="one") return {req:"request",plain:"asks for game 4",ask:"reads row 4",
+      rowsBack:function(){ return "1 row"; }, ans:function(){ return "game 4: Celeste"; },
+      hits:function(){ return [4]; }};
+    return {req:"request",plain:"sends a new game: "+NEW_TITLE,ask:"saves a new row",
+      rowsBack:function(){ return "saved as row "+table[table.length-1][0]; }, ans:function(){ return NEW_TITLE+" saved as game "+table[table.length-1][0]; },
+      hits:function(){ return [table[table.length-1][0]]; }};
+  }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function drawRows(hits,fresh){
+    $("#rows").innerHTML=table.map(function(r){
+      return '<div class="trow'+(hits&&hits.indexOf(r[0])>=0?" hit":"")+(fresh===r[0]?" new":"")+'"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'; }).join("");
+  }
+  function drawScreen(a){
+    var s=$("#screen");
+    if(!a){ s.innerHTML='<p class="empty">The screen shows only what the back end sends back.</p>'; return; }
+    if(a==="all") s.innerHTML='<ul>'+table.map(function(r){ return '<li>'+r[1]+'</li>'; }).join("")+'</ul>';
+    else if(a==="one") s.innerHTML='<b>Celeste</b>Platformer, 2018<br>$19.99';
+    else s.innerHTML='<span class="ok">Saved.</span> '+NEW_TITLE+' is game '+table[table.length-1][0]+'.';
+  }
+  function setDevice(f){
+    device=f;
+    document.querySelectorAll("#seg .opt").forEach(function(o){ o.classList.toggle("on",o.getAttribute("data-f")===f); });
+    $("#fe").className="fe part "+f; $("#chrome").hidden=f!=="browser"; $("#notch").hidden=f!=="phone";
+  }
+  function setBusy(b){ busy=b; document.querySelectorAll(".act,.opt,.kind,#bTry,#bSpeak").forEach(function(x){ x.disabled=b; }); }
+  function setStore(k){
+    store=k; var S=STORES[k];
+    document.querySelectorAll(".kind").forEach(function(o){ o.classList.toggle("on",o.getAttribute("data-k")===k); });
+    $("#dbName").textContent=S.name; $("#dbSub").textContent=S.sub;
+  }
+  function menuHit(a){ document.querySelectorAll(".mrow").forEach(function(r){ r.classList.toggle("hit",r.getAttribute("data-a")===a); }); }
+  function lightOnly(id){ ["fe","be","db"].forEach(function(k){ $("#"+k).classList.toggle("lit",k===id); }); }
+  var narrow=matchMedia("(max-width:900px)");
+  function place(w,m,p){
+    if(narrow.matches){ m.style.left=""; m.style.top=(p*100)+"%"; m.style.transform="translate(-50%,"+(-p*100)+"%)"; }
+    else { m.style.top=""; m.style.left=(p*100)+"%"; m.style.transform="translate("+(-p*100)+"%,-50%)"; }
+  }
+  function travel(wid,from,to,head,sub,ret,done){
+    var w=$("#"+wid), m=w.querySelector(".msg");
+    document.querySelectorAll(".wire").forEach(function(x){ x.classList.remove("lit"); x.querySelector(".msg").classList.remove("on"); });
+    m.className="msg"+(ret?" ret":""); m.innerHTML="<b>"+head+"</b><i>"+sub+"</i>";
+    var t=m.style.transition; m.style.transition="none"; place(w,m,from); void m.offsetWidth; m.style.transition=t;
+    m.classList.add("on"); w.classList.add("lit");
+    requestAnimationFrame(function(){ place(w,m,to); });
+    setTimeout(done,TRIP);
+  }
+  function clearWires(){ document.querySelectorAll(".wire").forEach(function(x){ x.classList.remove("lit"); x.querySelector(".msg").className="msg"; }); }
+  function who(f){ return f==="browser"?"the browser":"the phone"; }
+
+  function run(a){
+    if(busy) return;
+    setBusy(true); $("#direct").classList.remove("refused"); $("#be").classList.remove("mute");
+    var P=plan(a), by=device, S=STORES[store]; menuHit(a);
+    lightOnly("fe"); drawRows(null); $("#bestate").className="bestate"; $("#bestate").textContent="";
+    tell("Hop 1 of 4: "+who(by)+" "+P.plain+". The request goes to the back end.","y");
+    travel("w1",0,1,P.req,P.plain,false,function(){
+      lightOnly("be"); $("#bestate").className="bestate work"; $("#bestate").textContent="working: "+P.ask;
+      setTimeout(function(){
+        tell("Hop 2 of 4: the back end finds the request on its list, then goes to "+S.the+". It "+P.ask+".","y");
+        travel("w2",0,1,"to "+S.name,P.ask,false,function(){
+          var fresh=null;
+          if(a==="add"){ fresh=table[table.length-1][0]+1; table.push([fresh,NEW_TITLE]); }
+          lightOnly("db"); drawRows(P.hits(),fresh);
+          setTimeout(function(){
+            tell("Hop 3 of 4: "+S.the+" answers the back end: "+P.rowsBack()+".","y");
+            travel("w2",1,0,"from "+S.name,P.rowsBack(),true,function(){
+              lightOnly("be"); $("#bestate").textContent="building the answer";
+              setTimeout(function(){
+                tell("Hop 4 of 4: the back end sends the response to "+who(by)+".","y");
+                travel("w1",1,0,"response",P.ans(),true,function(){
+                  lightOnly(null); clearWires(); $("#bestate").className="bestate"; $("#bestate").textContent="waiting for the next request";
+                  drawScreen(a); setBusy(false);
+                  var before=lastBy[a]; lastBy[a]=by; var sBefore=lastStore[a]; lastStore[a]=store;
+                  if(sBefore&&sBefore!==store) tell("The same answer as when the games sat in "+STORES[sBefore].the+". <b class=\"g\">The client never sees what is inside.</b> It only knows what it may ask.","g");
+                  else if(before&&before!==by) tell("Same four hops as from "+who(before)+": front end, back end, the games, and back. <b class=\"g\">The back end does not care who asks.</b>","g");
+                  else tell("Four hops: "+who(by)+" asked first, the back end answered, and <b class=\"g\">only the back end touched "+S.the+"</b>. The screen now shows "+P.ans()+".","g");
+                });
+              },PAUSE);
+            });
+          },PAUSE);
+        });
+      },PAUSE);
+    });
+  }
+  function tryDirect(){
+    if(busy) return;
+    lightOnly(null); clearWires(); drawRows(null);
+    $("#direct").classList.add("refused");
+    $("#be").classList.remove("mute"); menuHit(null);
+    tell("<b class=\"w\">Refused.</b> The front end never talks to the database. It asks the back end, and only the back end talks to the database.","w");
+  }
+  function speakFirst(){
+    if(busy) return;
+    lightOnly(null); clearWires(); drawRows(null); menuHit(null); $("#direct").classList.remove("refused");
+    $("#be").classList.add("mute"); $("#bestate").className="bestate"; $("#bestate").textContent="still waiting for a request";
+    tell("<b class=\"w\">Nothing leaves.</b> A server never starts a conversation. It waits for a request and answers it. The client always speaks first: press an action on the front end.","w");
+  }
+  function intro(){
+    table=START.map(function(r){ return r.slice(); }); lastBy={}; setBusy(false); setDevice("browser");
+    lightOnly(null); clearWires(); drawRows(null); drawScreen(null); $("#direct").classList.remove("refused");
+    lastStore={}; setStore("mysql"); menuHit(null); $("#be").classList.remove("mute");
+    $("#bestate").className="bestate"; $("#bestate").textContent="waiting for a request";
+    tell("Three programs: the front end the user clicks, the back end with no screen, and the place where the games live. Press an action on the front end.");
+  }
+  $("#acts").addEventListener("click",function(e){ var b=e.target.closest(".act"); if(b) run(b.getAttribute("data-a")); });
+  $("#seg").addEventListener("click",function(e){ var b=e.target.closest(".opt"); if(!b||busy) return;
+    var f=b.getAttribute("data-f"); if(f===device) return; setDevice(f); drawScreen(null); lightOnly(null); clearWires(); drawRows(null);
+    tell("The front end is now "+who(f)+". Different screen, same buttons. Press an action and watch the path.","y"); });
+  $("#bTry").addEventListener("click",tryDirect);
+  $("#bSpeak").addEventListener("click",speakFirst);
+  $("#kinds").addEventListener("click",function(e){ var b=e.target.closest(".kind"); if(!b||busy) return;
+    var k=b.getAttribute("data-k"); if(k===store) return; setStore(k); lightOnly(null); clearWires(); drawRows(null); $("#be").classList.remove("mute");
+    tell("The games now live in "+STORES[k].the+". Nothing changed on the front end. Press the same action again and compare the answer.","y"); });
+  $("#bReset").addEventListener("click",function(){ if(!busy) intro(); });
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"01-what-an-api-is"});</script>
+</body>
+</html>

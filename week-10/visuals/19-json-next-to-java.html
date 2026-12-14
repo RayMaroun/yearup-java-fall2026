@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Next to Java | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+
+  .modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+  .mode{font-family:var(--mono);font-size:.8rem;padding:7px 13px;border-radius:999px;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--muted);transition:.15s}
+  .mode:hover{border-color:var(--accent);color:var(--accent)}
+  .mode.on{background:rgba(110,160,255,.16);border-color:var(--accent);color:#fff}
+
+  .split{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+  .pane{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:16px;min-width:0;position:relative;z-index:1}
+  #wire{position:absolute;left:0;top:0;pointer-events:none;z-index:2;overflow:visible}
+  #wire path{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-dasharray:6 5;filter:drop-shadow(0 0 4px rgba(255,200,98,.6))}
+  #wire circle{fill:var(--gold)}
+
+  pre.txt{margin:0;font-family:var(--mono);font-size:.95rem;line-height:1.75;color:#c9d5f0;white-space:pre;overflow-x:auto}
+  .k{color:#9fbaff}
+  .v{cursor:pointer;border-radius:6px;padding:1px 4px;border:1px solid rgba(255,255,255,.12);transition:.15s}
+  .v:hover{border-color:var(--accent)}
+  .v.s{color:#a6e3bf} .v.n{color:#ffcf8a} .v.b{color:#c9a7ff} .v.z{color:#ff9db0}
+  .v.br{color:var(--gold);font-weight:500}
+  .v.lit{background:rgba(255,200,98,.18);border-color:var(--gold);color:#fff}
+
+  .list{border-radius:16px;border:1.5px solid rgba(139,123,255,.55);background:rgba(139,123,255,.06);padding:10px;display:flex;flex-direction:column;gap:12px;cursor:pointer;transition:.2s}
+  .list.lit{border-color:var(--gold);background:rgba(255,200,98,.08);box-shadow:0 0 26px -8px rgba(255,200,98,.6)}
+  .card{border-radius:14px;border:1.5px solid rgba(110,160,255,.45);background:rgba(110,160,255,.05);overflow:hidden;transition:.2s}
+  .card.lit{border-color:var(--gold);box-shadow:0 0 26px -8px rgba(255,200,98,.6)}
+  .ch{display:flex;justify-content:space-between;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;
+    font-family:var(--disp);font-weight:700;font-size:1.05rem}
+  .ch i,.lh i{font-style:normal;font-family:var(--mono);font-weight:400;font-size:.66rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .lh{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--disp);font-weight:700;font-size:1.05rem;padding:2px 4px}
+  .sub{margin:6px 10px 10px 22px;border-radius:12px;border:1.5px dashed rgba(139,123,255,.7);background:rgba(139,123,255,.07);overflow:hidden;transition:.2s}
+  .sub.lit{border-color:var(--gold);border-style:solid;box-shadow:0 0 22px -8px rgba(255,200,98,.6)}
+  .ch2{display:flex;justify-content:space-between;align-items:baseline;padding:7px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-family:var(--disp);font-weight:700;font-size:.95rem}
+  .ch2 i{font-style:normal;font-family:var(--mono);font-weight:400;font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+  .row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 12px;cursor:pointer;
+    font-family:var(--mono);font-size:.8rem;border-top:1px solid rgba(255,255,255,.04);transition:.2s}
+  .row:first-of-type{border-top:0}
+  .row:hover{background:rgba(110,160,255,.06)}
+  .row .ty{color:var(--gold);font-size:.74rem}
+  .row .fv{text-align:right;color:var(--ink);overflow-wrap:anywhere}
+  .row .fv.nul{color:#ff9db0;font-style:italic}
+  .row.lit{background:rgba(255,200,98,.14)}
+  .row.lit .fv{color:#fff}
+
+  .kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
+  .kind{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.74rem;padding:7px 10px;border-radius:10px;
+    border:1px solid var(--line);color:var(--muted);transition:.25s}
+  .kind b{font-weight:500;color:var(--ink);text-align:right}
+  .kind.lit{border-color:var(--gold);background:rgba(255,200,98,.12);color:var(--ink)}
+  .kind.lit b{color:var(--gold)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:820px){.split{grid-template-columns:1fr;gap:40px}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.caption{flex-direction:column}.stage{padding:14px}.pane{padding:12px}pre.txt{font-size:.84rem}
+    .kinds{grid-template-columns:1fr}.row{font-size:.74rem;padding:6px 8px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#19-json-next-to-java">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-3 &middot; JSON</p>
+  <h1>JSON Next to Java</h1>
+  <p class="lede"><b>Press a value in the JSON and see where it lands in Java. Then give the game a studio.</b></p>
+
+  <div class="stage" id="st">
+    <div class="modes" id="modes">
+      <button class="mode on" data-m="one">One game</button>
+      <button class="mode" data-m="nest">A game with its studio</button>
+      <button class="mode" data-m="list">A list of games</button>
+    </div>
+    <div class="split" id="split">
+      <svg id="wire" aria-hidden="true"></svg>
+      <div class="pane">
+        <span class="hd">JSON: the text</span>
+        <pre class="txt" id="txt"></pre>
+      </div>
+      <div class="pane">
+        <span class="hd">Java: the object it becomes</span>
+        <div id="obj"></div>
+      </div>
+    </div>
+    <div class="kinds" id="kinds"></div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Each JSON value lands in a field of the same name, with a Java type that fits its kind.</b> Text goes to a String, a number to an int or a BigDecimal, true or false to a boolean, an array to a List. A value that is itself an object becomes an object inside the object: the Game holds a Studio. From Module 2 on this conversion is done for you, both ways.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38), ARROW=String.fromCharCode(8594);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;"); }
+
+  /* the Game card: field name, Java type label */
+  var FIELDS=[["gameId","int"],["title","String"],["genre","String"],["price","BigDecimal"],["releaseYear","int"],["multiplayer","boolean"]];
+  var TYPE={}; FIELDS.forEach(function(f){ TYPE[f[0]]=f[1]; });
+  var KINDS=[["text","Text","String"],["number","Number","int or BigDecimal"],["bool","True or false","boolean"],
+             ["null","null","null"],["object","Object { }","an object of your class"],["array","Array [ ]","a List"]];
+  function game(id,title,genre,price,year,multi){ return {gameId:id,title:title,genre:genre,price:price,releaseYear:year,multiplayer:multi}; }
+  var CELESTE=game(4,"Celeste","Platformer",19.99,2018,false);
+  var HOLLOW=game(6,"Hollow Knight","Platformer",14.99,2017,false);
+  var CEL_NULL=game(4,"Celeste",null,19.99,2018,false);
+  var STUDIO=[["name","Maddy Makes Games"],["country","Canada"]];
+  var MODES={one:{list:false,games:[CELESTE]},nest:{list:false,games:[CELESTE],studio:true},list:{list:true,games:[CELESTE,HOLLOW]}};
+
+  function kindOf(v){ return v===null?"null":typeof v==="string"?"text":typeof v==="number"?"number":"bool"; }
+  /* the JSON text, every value pressable */
+  function jsonHtml(m){
+    var ind=m.list?"    ":"  ", out="";
+    function one(g,gi,lead){
+      var s=lead+'<span class="v br" tabindex="0" data-g="'+gi+'" data-k="{">{</span>\n';
+      FIELDS.forEach(function(f,i){
+        var v=g[f[0]], k=kindOf(v), c={text:"s",number:"n",bool:"b","null":"z"}[k];
+        s+=lead+ind.slice(0,2)+'<span class="k">"'+f[0]+'"</span>: <span class="v '+c+'" tabindex="0" data-g="'+gi+'" data-k="'+f[0]+'">'+esc(JSON.stringify(v))+'</span>'+(i<FIELDS.length-1||m.studio?",":"")+"\n";
+      });
+      if(m.studio){
+        s+=lead+'  <span class="k">"studio"</span>: <span class="v br" tabindex="0" data-g="'+gi+'" data-k="studio{">{</span>\n';
+        STUDIO.forEach(function(f,i){
+          s+=lead+'    <span class="k">"'+f[0]+'"</span>: <span class="v s" tabindex="0" data-g="'+gi+'" data-k="studio.'+f[0]+'">'+esc(JSON.stringify(f[1]))+'</span>'+(i<STUDIO.length-1?",":"")+"\n";
+        });
+        s+=lead+'  <span class="v br" tabindex="0" data-g="'+gi+'" data-k="studio{">}</span>\n';
+      }
+      return s+lead+'<span class="v br" tabindex="0" data-g="'+gi+'" data-k="{">}</span>';
+    }
+    if(!m.list) return one(m.games[0],0,"");
+    out='<span class="v br" tabindex="0" data-k="[">[</span>\n';
+    m.games.forEach(function(g,gi){ out+=one(g,gi,"  ")+(gi<m.games.length-1?",":"")+"\n"; });
+    return out+'<span class="v br" tabindex="0" data-k="[">]</span>';
+  }
+  function shown(v,t){
+    if(v===null) return '<span class="fv nul">null</span>';
+    return '<span class="fv">'+esc(t==="BigDecimal"?v.toFixed(2):String(v))+'</span>';
+  }
+  function cardHtml(g,gi){
+    var nested=MODES[mode]&&MODES[mode].studio;
+    return '<div class="card" data-g="'+gi+'"><div class="ch" data-g="'+gi+'" data-k="{">Game<i>one object</i></div>'
+      +FIELDS.map(function(f){ return '<div class="row" data-g="'+gi+'" data-k="'+f[0]+'"><span>'+f[0]+'</span><span class="ty">'+f[1]+'</span>'+shown(g[f[0]],f[1])+'</div>'; }).join("")
+      +(nested?'<div class="row" data-g="'+gi+'" data-k="studio{"><span>studio</span><span class="ty">Studio</span><span class="fv">the object below</span></div>'
+        +'<div class="sub" data-g="'+gi+'" data-k="studio{"><div class="ch2" data-g="'+gi+'" data-k="studio{">Studio<i>an object inside the Game</i></div>'
+        +STUDIO.map(function(f){ return '<div class="row" data-g="'+gi+'" data-k="studio.'+f[0]+'"><span>'+f[0]+'</span><span class="ty">String</span><span class="fv">'+esc(f[1])+'</span></div>'; }).join("")+'</div>':"")
+      +'</div>';
+  }
+  function objHtml(m){
+    if(!m.list) return cardHtml(m.games[0],0);
+    return '<div class="list" data-k="["><div class="lh">a List of Game<i>'+m.games.length+' items</i></div>'
+      +m.games.map(cardHtml).join("")+'</div>';
+  }
+
+  /* the answer to a press: which kind, which target, what to say */
+  function mapping(m,gi,key){
+    if(key==="[") return {kind:"array",tone:"y",say:"<b class=\"y\">[ ]</b> is an array. It becomes <b class=\"y\">a List of Game</b>: "+m.games.length+" Game objects, in the same order."};
+    var g=m.games[gi];
+    if(key==="studio{") return {kind:"object",tone:"y",say:"The value of <b class=\"y\">studio</b> is itself an object: <b class=\"y\">{ }</b> inside { }. It becomes a <b class=\"y\">Studio</b> object, and the field studio of the Game holds it. This is nesting."};
+    if(key.indexOf("studio.")===0){ var sf=key.slice(7), sv=sf==="name"?STUDIO[0][1]:STUDIO[1][1]; return {kind:"text",tone:"y",say:"<b class=\"y\">"+esc(JSON.stringify(sv))+"</b> sits inside the studio object, so it lands in <b class=\"y\">"+sf+"</b>, a String field of the <b class=\"y\">Studio</b>, not of the Game."}; }
+    if(key==="{") return {kind:"object",tone:"y",say:"<b class=\"y\">{ }</b> is one object. It becomes one <b class=\"y\">Game</b>"+(m.list?" ("+esc(g.title)+")":"")+": each key fills the field with the same name."};
+    var v=g[key], k=kindOf(v), t=TYPE[key], j=esc(JSON.stringify(v));
+    if(k==="null") return {kind:"null",tone:"y",say:"<b class=\"y\">null</b> means no value. The field <b class=\"y\">"+key+"</b> is a "+t+", and it holds <b class=\"y\">null</b>: there is no genre."};
+    if(k==="text") return {kind:"text",tone:"y",say:"<b class=\"y\">"+j+"</b> is Text, in double quotes. It lands in <b class=\"y\">"+key+"</b>, a <b class=\"y\">String</b>. The quotes belong to the JSON; the String holds "+esc(v)+"."};
+    if(k==="bool") return {kind:"bool",tone:"y",say:"<b class=\"y\">"+j+"</b> is True or false, with no quotes. It lands in <b class=\"y\">"+key+"</b>, a <b class=\"y\">boolean</b>."};
+    if(t==="BigDecimal") return {kind:"number",tone:"y",say:"<b class=\"y\">"+j+"</b> is a Number. It lands in <b class=\"y\">"+key+"</b>, a <b class=\"y\">BigDecimal</b>: money keeps its exact cents."};
+    return {kind:"number",tone:"y",say:"<b class=\"y\">"+j+"</b> is a Number with no cents. It lands in <b class=\"y\">"+key+"</b>, an <b class=\"y\">int</b>."};
+  }
+
+  var cap=$("#cap"), say=$("#say"), mode="one", sel=null;
+  function speak(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function same(el,gi,key){ return el.getAttribute("data-k")===key&&(key==="["||el.getAttribute("data-g")===String(gi)); }
+  function target(gi,key){
+    if(key==="[") return $("#obj .list");
+    if(key==="{") return $('#obj .card[data-g="'+gi+'"]');
+    if(key==="studio{") return $('#obj .sub[data-g="'+gi+'"]');
+    return $('#obj .row[data-g="'+gi+'"][data-k="'+key+'"]');
+  }
+  function source(gi,key){
+    var all=document.querySelectorAll("#txt .v");
+    for(var i=0;i<all.length;i++) if(same(all[i],gi,key)) return all[i];
+    return null;
+  }
+  function wire(){
+    var svg=$("#wire"), split=$("#split");
+    svg.setAttribute("width",split.offsetWidth); svg.setAttribute("height",split.offsetHeight);
+    svg.innerHTML="";
+    if(!sel) return;
+    var a=source(sel.g,sel.k), b=target(sel.g,sel.k); if(!a||!b) return;
+    var s=split.getBoundingClientRect(), ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    var x1,y1,x2,y2,d, side=rb.left>=ra.right;
+    if(side){
+      x1=ra.right-s.left+2; y1=ra.top+ra.height/2-s.top; x2=rb.left-s.left-2; y2=(sel.k==="{"||sel.k==="["||sel.k==="studio{"?rb.top+20:rb.top+rb.height/2)-s.top;
+      var mx=(x1+x2)/2; d="M"+x1+","+y1+" C"+mx+","+y1+" "+mx+","+y2+" "+x2+","+y2;
+    } else {
+      x1=ra.left+ra.width/2-s.left; y1=ra.bottom-s.top+2; x2=rb.left-s.left+28; y2=rb.top-s.top+(sel.k==="{"||sel.k==="["||sel.k==="studio{"?14:rb.height/2);
+      var gx=6, gy=y1+4;
+      d="M"+x1+","+y1+" L"+x1+","+gy+" L"+gx+","+gy+" L"+gx+","+y2+" L"+(x2-24)+","+y2;
+    }
+    svg.innerHTML='<path d="'+d+'"/><circle cx="'+x1+'" cy="'+y1+'" r="3.5"/><circle cx="'+(side?x2:x2-24)+'" cy="'+y2+'" r="3.5"/>';
+  }
+  function press(gi,key){
+    var m=MODES[mode]; sel={g:gi,k:key};
+    var all=document.querySelectorAll("#txt .lit, #obj .lit");
+    for(var i=0;i<all.length;i++) all[i].classList.remove("lit");
+    var src=document.querySelectorAll("#txt .v");
+    for(var j=0;j<src.length;j++) if(same(src[j],gi,key)) src[j].classList.add("lit");
+    var t=target(gi,key); if(t) t.classList.add("lit");
+    var r=mapping(m,gi,key);
+    var ks=document.querySelectorAll(".kind");
+    for(var q=0;q<ks.length;q++) ks[q].classList.toggle("lit",ks[q].getAttribute("data-kind")===r.kind);
+    speak(r.say,r.tone);
+    wire();
+  }
+  function show(md){
+    mode=md; sel=null; var m=MODES[md];
+    var bs=document.querySelectorAll(".mode");
+    for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",bs[i].getAttribute("data-m")===md);
+    $("#txt").innerHTML=jsonHtml(m);
+    $("#obj").innerHTML=objHtml(m);
+    var ks=document.querySelectorAll(".kind"); for(var q=0;q<ks.length;q++) ks[q].classList.remove("lit");
+    if(md==="nest") speak("Celeste now carries its studio: a value that is itself an object. On the right, the Game holds a <b class=\"a\">Studio</b> object. Press the inner brace, then a value inside it.");
+    else if(md==="list") speak("The answer is now an array of two objects, so it becomes <b class=\"a\">a List of Game</b> holding two Game objects. Press a value.");
+    else speak("Celeste as JSON text, and the Game object it becomes. Press any value, or a brace.");
+    wire();
+  }
+  $("#kinds").innerHTML=KINDS.map(function(k){ return '<div class="kind" data-kind="'+k[0]+'"><span>'+k[1]+'</span><b>'+ARROW+' '+k[2]+'</b></div>'; }).join("");
+  function fromEl(el){ if(!el) return; var k=el.getAttribute("data-k"); press(k==="["?0:+el.getAttribute("data-g"),k); }
+  $("#txt").addEventListener("click",function(e){ fromEl(e.target.closest(".v")); });
+  $("#txt").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ var v=e.target.closest(".v"); if(v){ e.preventDefault(); fromEl(v); } } });
+  $("#obj").addEventListener("click",function(e){
+    var el=e.target.closest(".row, .ch, .ch2"); if(!el){ el=e.target.closest(".list"); }
+    fromEl(el);
+  });
+  $("#modes").addEventListener("click",function(e){ var b=e.target.closest(".mode"); if(b) show(b.getAttribute("data-m")); });
+  $("#bReset").addEventListener("click",function(){ show("one"); });
+  addEventListener("resize",wire);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(wire);
+  show("one");
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"19-json-next-to-java"});</script>
+</body>
+</html>

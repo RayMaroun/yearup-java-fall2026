@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ddl-auto: Who Makes the Tables | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  /* ---- page picture ---- */
+  .prop{font-family:var(--mono);font-size:.9rem;color:#bcd0ff;margin:0 0 8px}
+  .vals{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .vals button{font-family:var(--mono);font-size:.9rem;padding:9px 16px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .vals button:hover{border-color:var(--accent);color:var(--ink)}
+  .vals button.on{border-color:rgba(110,160,255,.7);background:rgba(110,160,255,.16);color:#fff}
+  .cls{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:12px 14px;margin:0 0 10px}
+  .cls .k,.k2{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .k2{margin:0 0 6px}
+  .cls .n{font-family:var(--disp);font-weight:700;font-size:1.1rem;margin:0 0 8px}
+  .flds{display:flex;gap:8px;flex-wrap:wrap}
+  .flds span{font-family:var(--mono);font-size:.8rem;padding:6px 10px;border-radius:9px;border:1px solid var(--line);color:#e6ecfa}
+  .flds span i{font-style:normal;color:var(--accent);margin-right:6px}
+  .flds span.new{border-color:rgba(255,200,98,.75);background:rgba(255,200,98,.1)}
+  .flds span.new em{font-style:normal;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-left:10px}
+  .note{font-size:.92rem;color:var(--muted);margin:0 0 14px}
+  .note b{color:var(--gold);font-family:var(--mono);font-weight:500}
+  .tbl{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.5);overflow:hidden;transition:border-color .3s}
+  .tbl.gone{border-style:dashed;padding:34px 16px;text-align:center;font-family:var(--mono);font-size:.86rem;color:var(--warn)}
+  .tbl .th{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.86rem}
+  .tbl .th b{font-family:var(--disp);font-size:1.25rem;margin-right:6px}
+  .tbl .th .cnt.zero b{color:var(--warn)}
+  .tbl table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem}
+  .tbl th{text-align:left;color:var(--accent);font-weight:500;padding:6px 10px;border-bottom:1px solid var(--line)}
+  .tbl td{padding:5px 10px;border-bottom:1px solid rgba(255,255,255,.05);color:#c9d4ee}
+  .tbl th.new,.tbl td.new{color:var(--good);background:rgba(70,217,138,.07)}
+  .tbl td.nul{color:var(--muted);font-style:italic}
+  .tbl .empty{padding:22px 14px;font-family:var(--mono);font-size:.82rem;color:var(--warn);text-align:center}
+  .scroll{overflow-x:auto}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+  .acts button{font-family:var(--body);font-weight:500;font-size:.92rem;padding:10px 16px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.12);color:#fff;transition:.15s}
+  .acts button:hover:not(:disabled){background:rgba(110,160,255,.22)}
+  .acts button:disabled{opacity:.35;cursor:default}
+  .chip{font-family:var(--mono);font-size:.78rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  .chip.up{border-color:rgba(70,217,138,.6);color:var(--good)} .chip.down{border-color:rgba(255,106,106,.6);color:var(--warn)}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#57-ddl-auto">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-1 &middot; ddl-auto</p>
+  <h1>ddl-auto: Who Makes the Tables</h1>
+  <p class="lede"><b>Pick a value, restart the app, and watch what happens to the table and its rows.</b></p>
+
+  <div class="stage">
+    <p class="prop">spring.jpa.hibernate.ddl-auto=</p>
+    <div class="vals" id="vals"></div>
+    <div class="cls">
+      <p class="k">the class, in Java</p>
+      <p class="n">Game</p>
+      <div class="flds">
+        <span><i>int</i> gameId</span><span><i>String</i> title</span><span><i>String</i> genre</span><span><i>BigDecimal</i> price</span><span><i>int</i> releaseYear</span>
+        <span class="new"><i>boolean</i> multiplayer<em>new field</em></span>
+      </div>
+    </div>
+    <p class="note">The class has a new field. The table below does not have that column yet. This is where every value starts.</p>
+    <p class="k2">the table, in MySQL</p>
+    <div id="tbl"></div>
+    <div class="acts">
+      <button id="bStart" disabled>Restart the app</button>
+      <button id="bStop" hidden>Stop the app</button>
+      <span class="chip" id="chip">not started</span>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>ddl-auto tells Hibernate what to do with your tables each time the app starts.</b> You use update: it creates what is missing and adds columns, and it keeps your rows. Never use create or create-drop on data that matters: one restart and every row is gone.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+
+  var VALUES=["none","validate","update","create","create-drop"];
+  var GAMES=[[1,"Stardew Valley","Simulation","14.99",2016],[2,"Hades","Action","24.99",2020],[3,"Minecraft","Sandbox","29.99",2011],
+    [4,"Celeste","Platformer","19.99",2018],[5,"Rocket League","Sports","0.00",2015],[6,"Hollow Knight","Platformer","14.99",2017],
+    [7,"Overcooked 2","Party","24.99",2018],[8,"Portal 2","Puzzle","9.99",2011],[9,"Elden Ring","Action","59.99",2022],[10,"The Witcher 3","RPG","39.99",2015]];
+  /* the table: exists, has the new column, holds rows. Every value starts from the same situation. */
+  var value=null, table, app, ran;
+  function fresh(){ table={exists:true,col:false,rows:true}; app="off"; ran=false; }
+  function paint(){
+    $("#vals").innerHTML=VALUES.map(function(v){ return '<button data-v="'+v+'"'+(v===value?' class="on"':"")+'>'+v+'</button>'; }).join("");
+    var h;
+    if(!table.exists) h='<div class="tbl gone">the table games does not exist any more</div>';
+    else {
+      var n=table.rows?GAMES.length:0;
+      h='<div class="tbl"><div class="th"><span>games</span><span class="cnt'+(n?"":" zero")+'"><b>'+n+'</b>rows</span></div><div class="scroll"><table><tr><th>game_id</th><th>title</th><th>genre</th><th>price</th><th>release_year</th>'
+        +(table.col?'<th class="new">multiplayer</th>':"")+'</tr>'
+        +(table.rows?GAMES.map(function(g){ return '<tr><td>'+g[0]+'</td><td>'+esc(g[1])+'</td><td>'+g[2]+'</td><td>'+g[3]+'</td><td>'+g[4]+'</td>'+(table.col?'<td class="new nul">NULL</td>':"")+'</tr>'; }).join(""):"")
+        +'</table></div>'+(table.rows?"":'<div class="empty">no rows: the table is empty</div>')+'</div>';
+    }
+    $("#tbl").innerHTML=h;
+    $("#bStart").disabled=!value||ran;
+    var stop=$("#bStop"); stop.hidden=!(value==="create-drop"&&ran&&app==="on");
+    var chip=$("#chip");
+    chip.className="chip"+(app==="on"?" up":app==="failed"?" down":"");
+    chip.textContent=app==="on"?"the app is running":app==="failed"?"the app did not start":app==="stopped"?"the app is stopped":"not started";
+  }
+  function intro(){ tell("Pick one of the five values, then press <b class=\"a\">Restart the app</b>."); }
+  function pick(v){ value=v; fresh(); paint(); tell("ddl-auto is <b class=\"a\">"+v+"</b>. Press <b class=\"a\">Restart the app</b>."); }
+  function start(){
+    if(!value||ran) return;
+    ran=true; app="on";
+    if(value==="none"){
+      paint(); tell("<b class=\"y\">none: Hibernate touched nothing.</b> The app starts, the ten rows stay, and the column multiplayer is still missing. Nobody was told that the table does not match the class.","y");
+    } else if(value==="validate"){
+      app="failed"; paint(); tell("<b class=\"w\">validate: Hibernate only checks.</b> It compared the table with the class, found no column multiplayer, and stopped the app. It changed nothing: the ten rows are still there.","w");
+    } else if(value==="update"){
+      table.col=true; paint(); tell("<b class=\"g\">update: Hibernate adds what is missing.</b> The column multiplayer is there now, and the ten rows stay. The new column is empty in each of them.","g");
+    } else if(value==="create"){
+      table.col=true; table.rows=false; paint(); tell("<b class=\"w\">create: Hibernate drops the table and creates it again.</b> The new table matches the class, with the column multiplayer, and every row is gone. It does this at every start.","w");
+    } else {
+      table.col=true; table.rows=false; paint(); tell("<b class=\"w\">create-drop: the same as create at the start.</b> The table is new and empty. Now press <b class=\"a\">Stop the app</b>.","w");
+    }
+  }
+  function stop(){
+    if(value!=="create-drop"||app!=="on") return;
+    app="stopped"; table.exists=false; paint();
+    tell("<b class=\"w\">create-drop also drops the table when the app stops.</b> The table games is gone, until the next start creates it again, empty.","w");
+  }
+  $("#vals").addEventListener("click",function(e){ var b=e.target.closest("button"); if(b) pick(b.getAttribute("data-v")); });
+  $("#bStart").addEventListener("click",start);
+  $("#bStop").addEventListener("click",stop);
+  $("#bReset").addEventListener("click",function(){ value=null; fresh(); paint(); intro(); });
+  fresh(); paint(); intro();
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"57-ddl-auto"});</script>
+</body>
+</html>

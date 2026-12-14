@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Object to JSON | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  /* ---- page picture ---- */
+  .pic{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+  .box{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:16px;min-width:0}
+  .obj{border-radius:14px;border:1px solid rgba(110,160,255,.4);background:rgba(110,160,255,.05);padding:10px 12px}
+  .oname{font-family:var(--disp);font-weight:700;font-size:1.05rem;margin:0 0 8px}
+  .oname small{font-family:var(--mono);font-weight:400;font-size:.7rem;color:var(--muted);margin-left:8px}
+  .frow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+  .frow:first-of-type{border-top:0}
+  .fl{font-family:var(--mono);font-size:.8rem;min-width:0;overflow-wrap:anywhere}
+  .fl .fn{color:var(--muted)} .fl .fv{color:var(--ink)}
+  .fl .ty{display:inline-block;margin-left:6px;font-size:.62rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .gt{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.78rem;padding:6px 10px;border-radius:10px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.45);background:rgba(255,200,98,.07);color:var(--gold);transition:.2s;white-space:nowrap}
+  .gt .sw{width:26px;height:15px;border-radius:999px;background:#d9a13c;position:relative;flex-shrink:0;transition:.2s}
+  .gt .sw::after{content:"";position:absolute;top:2px;left:13px;width:11px;height:11px;border-radius:50%;background:#fff;transition:.2s}
+  .gt.off{color:var(--muted);border-color:var(--line);background:transparent;text-decoration:line-through;text-decoration-color:rgba(255,106,106,.7)}
+  .gt.off .sw{background:rgba(255,255,255,.12)} .gt.off .sw::after{left:2px;background:#9fb0d0}
+  .gt.ren{border-color:rgba(201,167,255,.6);color:#d9c4ff;background:rgba(201,167,255,.08)}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .act{font-family:var(--mono);font-size:.8rem;padding:8px 12px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:.15s}
+  .act:hover{border-color:var(--accent);color:var(--accent)}
+  .act.warn:hover{border-color:var(--warn);color:var(--warn)}
+  .st{font-family:var(--disp);font-weight:700;font-size:1.4rem;margin:0 0 4px;color:var(--good)}
+  .rq{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:0 0 10px}
+  .json{font-family:var(--mono);font-size:.86rem;line-height:1.7;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;min-height:120px}
+  .json .k{color:#9cc2ff} .json .s{color:#ffd28a} .json .n{color:#7cf0b0} .json .b{color:#d9c4ff}
+  .json .ln{display:block;padding-left:16px;border-radius:6px;transition:background .3s}
+  .json .ln.new{background:rgba(255,200,98,.14)}
+  .json .ln.rn{background:rgba(201,167,255,.16)}
+  .json .empty{color:var(--muted)}
+  .more{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:8px 0 0}
+  .big{font-size:1.3rem;color:#cfe0ff;letter-spacing:.02em}
+  .json .ln,.json .br{cursor:pointer}
+  .json .ln:hover{background:rgba(110,160,255,.1)}
+  .json .br{display:inline-block;padding:0 4px;border-radius:5px;color:var(--gold)}
+  .json .br:hover,.json .br.lit{background:rgba(255,200,98,.18)}
+  .json .ln.lit{background:rgba(255,200,98,.2)}
+  .frow.lit{background:rgba(255,200,98,.1);border-radius:8px}
+  .frow.lit .fn,.frow.lit .fv{color:#fff}
+  .kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+  .kind{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:.72rem;padding:7px 10px;border-radius:10px;border:1px solid var(--line);color:var(--muted);transition:.25s;min-width:0}
+  .kind b{font-weight:500;color:var(--ink);text-align:right}
+  .kind.lit{border-color:var(--gold);background:rgba(255,200,98,.12);color:var(--ink)}
+  .kind.lit b{color:var(--gold)}
+  @media (max-width:860px){.pic{grid-template-columns:1fr}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.frow{grid-template-columns:1fr}.gt{justify-self:start}.kinds{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#39-from-object-to-json">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 2 &middot; Section 2-2 &middot; Serialization</p>
+  <h1>From Object to JSON</h1>
+  <p class="lede"><b>Switch the getters of a game on and off, then press a line of the JSON it gives.</b></p>
+
+  <div class="stage">
+    <div class="pic">
+      <div class="box">
+        <span class="hd">one Game object in memory: fields, and the getters you switch</span>
+        <div class="obj" id="obj"></div>
+        <div class="acts">
+          <button class="act" id="bRen">Rename getReleaseYear() to getYear()</button>
+          <button class="act warn" id="bNone">Remove every getter</button>
+        </div>
+      </div>
+      <div class="box">
+        <span class="hd">what Jackson sends back</span>
+        <p class="st" id="st">200 OK</p>
+        <p class="rq">GET /games &middot; the first of the five games</p>
+        <div class="json" id="json"></div>
+        <p class="more" id="more"></p>
+      </div>
+    </div>
+    <div class="kinds" id="kinds"></div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Jackson builds the JSON from the getters, not from the fields.</b> getTitle() gives the key "title", isMultiplayer() gives "multiplayer", and the Java type picks the JSON type: text in quotes, a number, true or false. A List becomes an array. A class without getters gives empty objects with a 200 and no error: when you see {}, look for the getters.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+
+  /* field order of Game; key = name from the getter (get/is dropped, first letter small) */
+  var F=[
+    {f:"gameId",g:"getGameId()",k:"gameId",v:"1",t:"int",j:"n",jt:"a number"},
+    {f:"title",g:"getTitle()",k:"title",v:"\"Stardew Valley\"",t:"String",j:"s",jt:"text, in quotes"},
+    {f:"genre",g:"getGenre()",k:"genre",v:"\"Simulation\"",t:"String",j:"s",jt:"text, in quotes"},
+    {f:"price",g:"getPrice()",k:"price",v:"14.99",t:"BigDecimal",j:"n",jt:"a number"},
+    {f:"releaseYear",g:"getReleaseYear()",k:"releaseYear",v:"2016",t:"int",j:"n",jt:"a number"},
+    {f:"multiplayer",g:"isMultiplayer()",k:"multiplayer",v:"true",t:"boolean",j:"b",jt:"true or false"}
+  ];
+  var KINDS=[["String","text in quotes"],["int, BigDecimal","a number"],["boolean","true or false"],["List of Game","an array"]];
+  var KIDX={String:0,int:1,BigDecimal:1,"boolean":2};
+  var on, renamed, none, flash=null, pick=null;
+  function init(){ on=F.map(function(){return true;}); renamed=false; none=false; flash=null; pick=null; }
+  var ARR=String.fromCharCode(8594);
+  function paintKinds(){
+    var lit=pick===null?-1:pick==="list"?3:KIDX[F[pick].t];
+    $("#kinds").innerHTML=KINDS.map(function(k,i){ return '<div class="kind'+(i===lit?" lit":"")+'"><span>'+esc(k[0])+'</span><b>'+ARR+" "+esc(k[1])+'</b></div>'; }).join("");
+  }
+  function getterName(i){ return (i===4&&renamed)?"getYear()":F[i].g; }
+  function keyName(i){ return (i===4&&renamed)?"year":F[i].k; }
+  function paint(){
+    paintKinds();
+    $("#obj").innerHTML='<p class="oname">Game<small>an object, one of five in the list</small></p>'+F.map(function(x,i){
+      return '<div class="frow'+(pick===i?" lit":"")+'"><div class="fl"><span class="fn">'+x.f+' = </span><span class="fv">'+esc(x.v)+'</span><span class="ty">'+x.t+'</span></div>'
+        +'<button class="gt'+(on[i]?"":" off")+(i===4&&renamed&&on[i]?" ren":"")+'" data-i="'+i+'" aria-pressed="'+on[i]+'"><span class="sw"></span>'+getterName(i)+'</button></div>';
+    }).join("");
+    var order=[]; for(var i=0;i<F.length;i++) if(on[i]&&!(i===4&&renamed)) order.push(i);
+    if(on[4]&&renamed) order.push(4); /* a getter with no field of its name comes after the fields (seen in a real run) */
+    if(!order.length){
+      $("#json").innerHTML='<span class="big">[{},{},{},{},{}]</span>';
+      $("#more").textContent="the whole answer to GET /games: five objects, all empty";
+      $(".rq").textContent="GET /games";
+      return;
+    }
+    $(".rq").textContent="GET /games · the first of the five games";
+    $("#json").innerHTML='<span class="br'+(pick==="list"?" lit":"")+'" data-i="list" role="button" tabindex="0">[</span> {'+order.map(function(i,n){
+      var x=F[i], cls="ln"+(pick===i?" lit":flash===i?(i===4&&renamed?" rn":" new"):"");
+      return '<span class="'+cls+'" data-i="'+i+'" role="button" tabindex="0"><span class="k">"'+keyName(i)+'"</span>: <span class="'+x.j+'">'+esc(x.v)+'</span>'+(n<order.length-1?",":"")+'</span>';
+    }).join("")+'}, ... <span class="br'+(pick==="list"?" lit":"")+'" data-i="list" role="button" tabindex="0">]</span>';
+    $("#more").textContent="the other four games leave the same way, inside one JSON array: press a line, or a bracket";
+  }
+  function readBack(k){
+    pick=k; flash=null; paint();
+    if(k==="list") return tell("<b class=\"y\">[ ]</b> is the List of Game that getAll() returns: a List leaves as <b class=\"y\">an array</b>, the five games in the same order.","y");
+    var x=F[k], g=getterName(k), key=keyName(k);
+    tell("<b class=\"y\">\""+key+"\": "+esc(x.v)+"</b> came from <b class=\"y\">"+g+"</b>, which reads the field "+x.f+". "+(x.t==="int"?"An ":"A ")+x.t+" leaves as "+x.jt+".","y");
+  }
+  function tog(i){
+    on[i]=!on[i]; flash=on[i]?i:null; none=false; pick=null; paint();
+    var x=F[i], g=getterName(i), k=keyName(i);
+    if(!on.some(function(v){return v;})) return emptyAll();
+    if(on[i]){
+      var how=i===5?"the getter of a boolean starts with <b class=\"y\">is</b>, and ":"";
+      tell("<b class=\"y\">"+g+"</b> is back, so the key <b class=\"y\">\""+k+"\"</b> is back: "+how+"the name drops get or is and starts small. "+x.t+" becomes "+x.jt+".","y");
+    } else tell("No <b class=\"w\">"+g+"</b>, no <b class=\"w\">\""+k+"\"</b> key. The field "+x.f+" is still in the object: Jackson reads the getters, not the fields.","w");
+  }
+  function emptyAll(){
+    tell("<b class=\"w\">[{},{},{},{},{}]</b> with <b class=\"g\">200 OK</b> and no error anywhere. Five games, and Jackson found nothing to read in any of them. When you see {}, look for the getters.","w");
+  }
+  function intro(){ tell("Every getter is on: six getters, six keys. <b class=\"a\">getTitle()</b> gives \"title\", <b class=\"a\">isMultiplayer()</b> gives \"multiplayer\". Switch a getter off, or press a line of the JSON."); }
+  $("#obj").addEventListener("click",function(e){ var b=e.target.closest(".gt"); if(b) tog(+b.getAttribute("data-i")); });
+  function jsonPress(e){ var l=e.target.closest("[data-i]"); if(!l) return; var v=l.getAttribute("data-i"); readBack(v==="list"?"list":+v); }
+  $("#json").addEventListener("click",jsonPress);
+  $("#json").addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); jsonPress(e); } });
+  $("#bRen").addEventListener("click",function(){
+    renamed=!renamed; on[4]=true; flash=4; pick=null; paint();
+    $("#bRen").textContent=renamed?"Rename getYear() back to getReleaseYear()":"Rename getReleaseYear() to getYear()";
+    if(renamed) tell("The field is still <b class=\"a\">releaseYear</b>, but the key is now <b class=\"y\">\"year\"</b>: the name comes from the getter. A client that reads \"releaseYear\" finds nothing.","y");
+    else tell("Back to <b class=\"g\">getReleaseYear()</b>, back to the key <b class=\"g\">\"releaseYear\"</b>.","g");
+  });
+  $("#bNone").addEventListener("click",function(){ on=F.map(function(){return false;}); flash=null; pick=null; paint(); emptyAll(); });
+  $("#bReset").addEventListener("click",function(){ init(); $("#bRen").textContent="Rename getReleaseYear() to getYear()"; paint(); intro(); });
+  init(); paint(); intro();
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"39-from-object-to-json"});</script>
+</body>
+</html>

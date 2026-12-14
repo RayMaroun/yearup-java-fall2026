@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ports on Your Laptop | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;margin-bottom:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the scene: one laptop, the internet beside it */
+  .scene{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch}
+  .laptop{position:relative;border-radius:18px;border:1px solid rgba(110,160,255,.35);padding:16px;
+    background:linear-gradient(180deg,rgba(110,160,255,.07),rgba(6,10,20,.55))}
+  .lhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+  .lname{font-family:var(--disp);font-weight:700;font-size:1.15rem;margin-right:6px}
+  .chip{font-family:var(--mono);font-size:.82rem;padding:4px 11px;border-radius:999px;border:1px solid rgba(110,160,255,.5);
+    background:rgba(110,160,255,.12);color:#dbe6ff}
+  .eq{font-family:var(--mono);color:var(--muted)}
+
+  .browser{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 10px;border-radius:14px;border:1px solid var(--line);
+    background:rgba(6,10,20,.65);margin:0 0 18px}
+  .bl{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+  .url{font-family:var(--mono);font-size:1rem;color:var(--ink)}
+  .pp{font-family:var(--mono);font-size:1rem;padding:3px 10px;border-radius:8px;cursor:pointer;border:1px solid var(--line);
+    background:transparent;color:var(--muted);transition:.15s}
+  .pp:hover{border-color:var(--accent);color:var(--accent)}
+  .pp.on{border-color:var(--gold);background:rgba(255,200,98,.12);color:var(--gold)}
+  .send{font-family:var(--mono);font-size:.86rem;padding:8px 18px;border-radius:11px;cursor:pointer;margin-left:auto;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .send:hover{background:rgba(110,160,255,.28)}
+
+  .ports{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px}
+  .slot{position:relative;min-height:86px;border-radius:12px;border:1px dashed rgba(255,255,255,.16);padding:8px 10px;
+    background:rgba(0,0,0,.2);transition:border-color .25s,background .25s,box-shadow .25s}
+  .slot .pn{display:block;font-family:var(--disp);font-weight:700;font-size:1.35rem;color:rgba(132,150,182,.75);font-variant-numeric:tabular-nums}
+  .slot .who{display:block;margin-top:4px;font-size:.8rem;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+  .slot.taken{border-style:solid;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.09)}
+  .slot.taken .pn{color:var(--ink)} .slot.taken .who{color:var(--good)}
+  .slot.clash{border-style:solid;border-color:rgba(255,106,106,.8);box-shadow:0 0 26px -8px rgba(255,106,106,.8)}
+  .slot.hit{border-color:var(--gold);box-shadow:0 0 26px -8px rgba(255,200,98,.8)}
+  .slot.refused{border-style:solid;border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.08)}
+
+  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .prog{display:flex;flex-direction:column;gap:8px;border-radius:14px;border:1px solid var(--line);padding:12px;background:var(--surface);transition:.25s}
+  .prog .pt{font-family:var(--disp);font-weight:500;font-size:.98rem}
+  .prog .pw{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+  .prog.run{border-color:rgba(70,217,138,.5);opacity:.75}
+  .prog.bad{border-color:rgba(255,106,106,.75);background:rgba(255,106,106,.07)}
+  .go{align-self:flex-start;font-family:var(--mono);font-size:.8rem;padding:6px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.14);color:#fff;transition:.15s}
+  .go:hover{background:rgba(110,160,255,.28)}
+  .go.stop{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:var(--gold)}
+
+  .net{border-radius:18px;border:1px dashed rgba(255,255,255,.14);padding:16px;display:flex;flex-direction:column;justify-content:center;
+    text-align:center;background:rgba(0,0,0,.15)}
+  .net .cnt{font-family:var(--disp);font-weight:700;font-size:2.2rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:4px 0}
+  .net .small{font-size:.8rem;color:var(--muted);line-height:1.4;margin:0}
+  .loops{font-family:var(--disp);font-weight:700;font-size:1.2rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  .fly{position:absolute;z-index:3;pointer-events:none;font-family:var(--mono);font-size:.74rem;padding:5px 10px;border-radius:999px;
+    background:rgba(70,217,138,.2);border:1px solid var(--good);color:#fff;white-space:nowrap;
+    transition:left .55s ease,top .55s ease,opacity .3s}
+  .fly.bad{background:rgba(255,106,106,.22);border-color:var(--warn)}
+  .packet{position:absolute;z-index:3;width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold);
+    opacity:0;pointer-events:none;transition:left .5s ease,top .5s ease,opacity .2s}
+  .packet.on{opacity:1}
+  .packet.back{background:var(--good);box-shadow:0 0 16px var(--good)}
+  .packet.dead{background:var(--warn);box-shadow:0 0 16px var(--warn)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.scene{grid-template-columns:1fr}.net{flex-direction:row;align-items:center;gap:14px;text-align:left;justify-content:flex-start}}
+  @media (max-width:600px){.caption{flex-direction:column}.ports{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf{grid-template-columns:1fr}
+    .stage{padding:14px}.laptop{padding:12px}.send{margin-left:0}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#05-ports-on-your-laptop">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-1 &middot; How the web works</p>
+  <h1>Ports on Your Laptop</h1>
+  <p class="lede"><b>Start programs on one laptop, then send a request to a port and see who answers.</b></p>
+
+  <div class="stage">
+    <div class="scene">
+      <div class="laptop" id="laptop">
+        <div class="lhead"><span class="lname">Your laptop</span><span class="chip">localhost</span><span class="eq">=</span><span class="chip">127.0.0.1</span></div>
+        <div class="browser">
+          <span class="bl">browser</span>
+          <span class="url">http://localhost:</span>
+          <button class="pp on" data-p="8080" aria-pressed="true">8080</button>
+          <button class="pp" data-p="9090" aria-pressed="false">9090</button>
+          <span class="url">/games</span>
+          <button class="send" id="bSend">Send</button>
+        </div>
+        <span class="hd">ports on this machine</span>
+        <div class="ports" id="ports"></div>
+        <span class="hd">programs you can start</span>
+        <div class="shelf" id="shelf"></div>
+        <span class="packet" id="packet"></span>
+      </div>
+      <div class="net" id="net">
+        <span class="hd">the internet</span>
+        <div><div class="cnt" id="outCnt">0</div><p class="small">requests that left the laptop</p></div>
+        <div><div class="loops" id="inCnt">0</div><p class="small">requests that looped back inside</p></div>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>One port, one program.</b> A program claims a port and listens on it, and a second program cannot take the same port until the first stops. <code>localhost</code> (<code>127.0.0.1</code>) means this same machine, so while you build, the client and the server both live on your laptop.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* the machine: five port numbers and three programs */
+  var PORTS=[80,443,3306,8080,9090];
+  var PROGS=[
+    {id:"mysql",name:"MySQL",port:3306,verb:"claims"},
+    {id:"api1",name:"your game API",port:8080,verb:"claims"},
+    {id:"api2",name:"a second copy of your game API",port:8080,verb:"wants"}
+  ];
+  var running={};
+  function prog(id){ for(var i=0;i<PROGS.length;i++) if(PROGS[i].id===id) return PROGS[i]; return null; }
+  function owner(port){ for(var i=0;i<PROGS.length;i++) if(running[PROGS[i].id]&&PROGS[i].port===port) return PROGS[i]; return null; }
+  function start(id){
+    var p=prog(id);
+    if(running[id]) return {kind:"already",prog:p};
+    var o=owner(p.port);
+    if(o) return {kind:"clash",prog:p,owner:o};
+    running[id]=true; return {kind:"ok",prog:p};
+  }
+  function stop(id){ running[id]=false; return {kind:"stopped",prog:prog(id)}; }
+  function sendTo(port){ var o=owner(port); return o?{kind:"answer",prog:o,port:port}:{kind:"refused",port:port}; }
+
+  var cap=$("#cap"), say=$("#say"), laptop=$("#laptop"), packet=$("#packet");
+  var chosen=8080, outCount=0, inCount=0, token=0;
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+line+'</span>':""); }
+
+  function paint(){
+    $("#ports").innerHTML=PORTS.map(function(n){
+      var o=owner(n);
+      return '<div class="slot'+(o?" taken":"")+'" data-port="'+n+'"><span class="pn">'+n+'</span><span class="who">'+(o?o.name:"free")+'</span></div>';
+    }).join("");
+    $("#shelf").innerHTML=PROGS.map(function(p){
+      var on=!!running[p.id];
+      return '<div class="prog'+(on?" run":"")+'" data-id="'+p.id+'"><span class="pt">'+p.name+'</span>'
+        +'<span class="pw">'+(on?"listening on "+p.port:p.verb+" port "+p.port)+'</span>'
+        +'<button class="go'+(on?" stop":"")+'" data-id="'+p.id+'">'+(on?"Stop":"Start")+'</button></div>';
+    }).join("");
+    $("#outCnt").textContent=outCount; $("#inCnt").textContent=inCount;
+  }
+  function slotEl(port){ return document.querySelector('.slot[data-port="'+port+'"]'); }
+  function rel(el){ var a=el.getBoundingClientRect(), b=laptop.getBoundingClientRect(); return {x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}; }
+
+  /* a program card flies from the shelf into its port slot */
+  function fly(p,ok,done){
+    var card=document.querySelector('.prog[data-id="'+p.id+'"]'), slot=slotEl(p.port);
+    if(reduce||!card||!slot){ done(); return; }
+    var c=rel(card), s=rel(slot), g=document.createElement("span");
+    g.className="fly"+(ok?"":" bad"); g.textContent=p.name;
+    g.style.left=(c.x+10)+"px"; g.style.top=(c.y+10)+"px"; laptop.appendChild(g);
+    g.getBoundingClientRect();
+    g.style.left=Math.max(0,s.x+4)+"px"; g.style.top=(s.y+s.h/2-12)+"px";
+    setTimeout(function(){ if(ok){ g.remove(); done(); } else { g.style.opacity="0"; done(); setTimeout(function(){ g.remove(); },400); } },560);
+  }
+
+  function press(id){
+    token++;
+    packet.className="packet";
+    if(running[id]){
+      var r0=stop(id); paint();
+      tell("<b class=\"y\">"+r0.prog.name+"</b> stopped. Port <b class=\"y\">"+r0.prog.port+"</b> is free again: any program may claim it now.","y");
+      return;
+    }
+    var p=prog(id), clash=owner(p.port);
+    if(clash){
+      fly(p,false,function(){
+        paint();
+        var s=slotEl(p.port); if(s) s.classList.add("clash");
+        var c=document.querySelector('.prog[data-id="'+id+'"]'); if(c) c.classList.add("bad");
+        tell("<b class=\"w\">"+p.name+"</b> could not start: <b class=\"w\">"+clash.name+"</b> already listens on port "+p.port+". Stop it first.","w",
+          "Web server failed to start. Port "+p.port+" was already in use.");
+      });
+      return;
+    }
+    start(id);
+    fly(p,true,function(){
+      paint();
+      var s=slotEl(p.port); if(s) s.classList.add("hit");
+      tell("<b class=\"g\">"+p.name+"</b> claimed port <b class=\"g\">"+p.port+"</b> and listens there. Requests for that port now reach it.","g");
+    });
+  }
+
+  function send(){
+    var my=++token, r=sendTo(chosen);
+    inCount++; paint();
+    var b=$("#bSend"), s=slotEl(chosen);
+    function finish(){
+      if(my!==token) return;
+      s=slotEl(chosen);
+      if(r.kind==="answer"){
+        if(s) s.classList.add("hit");
+        tell("The request looped back inside the laptop: <b class=\"y\">localhost</b> is this same machine. Port <b class=\"g\">"+chosen+"</b> reached <b class=\"g\">"+r.prog.name+"</b>, and it answers with the list of games. Nothing went out to the internet.","g");
+      } else {
+        if(s) s.classList.add("refused");
+        tell("The request stayed inside the laptop and reached port <b class=\"w\">"+chosen+"</b>, but no program listens there. The laptop refuses at once.","w","ERR_CONNECTION_REFUSED");
+      }
+    }
+    if(reduce||!s){ packet.className="packet"; finish(); return; }
+    var a=rel(b), t=rel(s);
+    packet.className="packet on";
+    packet.style.transition="none";
+    packet.style.left=(a.x+a.w/2-8)+"px"; packet.style.top=(a.y+a.h/2-8)+"px";
+    packet.getBoundingClientRect(); packet.style.transition="";
+    packet.style.left=(t.x+t.w/2-8)+"px"; packet.style.top=(t.y+t.h/2-8)+"px";
+    setTimeout(function(){
+      if(my!==token) return;
+      if(r.kind==="answer"){
+        packet.className="packet on back";
+        packet.style.left=(a.x+a.w/2-8)+"px"; packet.style.top=(a.y+a.h/2-8)+"px";
+        setTimeout(function(){ if(my===token) packet.className="packet"; },560);
+      } else packet.className="packet on dead";
+      finish();
+    },520);
+  }
+
+  function intro(){
+    token++; running={}; outCount=0; inCount=0; chosen=8080; pickPort(8080,true);
+    packet.className="packet"; paint();
+    tell("One laptop, five port numbers, nothing running yet. Press <b class=\"a\">Start</b> on a program, then <b class=\"a\">Send</b> a request to a port.");
+  }
+  function pickPort(n,quiet){
+    chosen=n;
+    var bs=document.querySelectorAll(".pp");
+    for(var i=0;i<bs.length;i++){ var on=+bs[i].getAttribute("data-p")===n; bs[i].classList.toggle("on",on); bs[i].setAttribute("aria-pressed",on?"true":"false"); }
+    if(!quiet){ token++; packet.className="packet"; paint(); tell("The address now ends in port <b class=\"y\">"+n+"</b>. Press <b class=\"a\">Send</b>.","y"); }
+  }
+
+  $("#shelf").addEventListener("click",function(e){ var b=e.target.closest(".go"); if(b) press(b.getAttribute("data-id")); });
+  document.querySelectorAll(".pp").forEach(function(b){ b.addEventListener("click",function(){ pickPort(+b.getAttribute("data-p")); }); });
+  $("#bSend").addEventListener("click",send);
+  $("#bReset").addEventListener("click",intro);
+
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"05-ports-on-your-laptop"});</script>
+</body>
+</html>

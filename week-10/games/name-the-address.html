@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Name the Address | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{position:relative;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:22px;min-height:420px}
+  .hud{display:flex;gap:16px;justify-content:flex-end;font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:-6px 0 6px}
+  .hud b{color:var(--ink);font-weight:500}
+  .wish{font-family:var(--disp);font-weight:700;font-size:clamp(1.4rem,3.4vw,2.1rem);text-align:center;margin:6px 0 22px;letter-spacing:-.01em}
+  .wish small{display:block;font-family:var(--mono);font-weight:400;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .req{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 18px;align-items:start;max-width:820px;margin:0 auto}
+  .meths{display:flex;flex-direction:column;gap:6px}
+  .m{font-family:var(--mono);font-size:.86rem;padding:9px 16px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;text-align:left;min-width:110px}
+  .m:hover{border-color:var(--accent);color:var(--ink)}
+  .m.on{background:rgba(110,160,255,.2);border-color:var(--accent);color:#fff}
+  .m.right{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.14);color:#fff}
+  .m.wrong{border-color:rgba(255,106,106,.75);background:rgba(255,106,106,.12);color:#fff}
+  .opts{display:flex;flex-direction:column;gap:6px}
+  .opt{display:block;width:100%;text-align:left;font-family:var(--mono);font-size:1rem;padding:10px 14px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.on{background:rgba(110,160,255,.16);border-color:var(--accent)}
+  .opt .why{display:block;font-family:var(--body);font-size:.84rem;line-height:1.45;color:var(--muted);margin-top:4px}
+  .opt.right{border-color:rgba(70,217,138,.7);background:rgba(70,217,138,.1)}
+  .opt.right .why{color:#bff0d3}
+  .opt.wrong{border-color:rgba(255,106,106,.45);background:rgba(255,106,106,.05)}
+  .opt.wrong.on{border-color:rgba(255,106,106,.85);background:rgba(255,106,106,.12)}
+  .opt.wrong .why{color:#ffc4c4}
+  .opt:disabled,.m:disabled{cursor:default}
+  .acts{display:flex;justify-content:center;gap:10px;margin-top:18px}
+  .btn{font-family:var(--mono);font-size:.9rem;padding:10px 24px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.94);border-radius:18px}
+  .end h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0}
+  .end .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .end .big.good{color:var(--good)}
+  .end p{margin:0;color:var(--muted);text-align:center;max-width:50ch}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:640px){.stage{padding:14px}.board{padding:16px 14px}.req{grid-template-columns:1fr}.meths{flex-direction:row;flex-wrap:wrap}.m{min-width:0}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#name-the-address">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 1 &middot; Section 1-4 &middot; Game</p>
+  <h1>Name the Address</h1>
+  <p class="lede"><b>A wish in plain words. Pick the method and the address that say it.</b> Eight rounds.</p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="hud"><span>round <b id="hRound">1 / 8</b></span><span>score <b id="hScore">0</b></span></div>
+      <p class="wish" id="wish"></p>
+      <div class="req">
+        <div><span class="hd">method</span><div class="meths" id="meths"></div></div>
+        <div><span class="hd">address</span><div class="opts" id="opts"></div></div>
+      </div>
+      <div class="acts"><button class="btn" id="bGo" disabled>Check</button></div>
+      <div class="end" id="end" hidden>
+        <h2>All eight wishes</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <button class="btn" id="bAgain">Play again</button>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The address names the thing, the method says what to do with it.</b> Plural nouns (<code>/games</code>), the id in the path (<code>/games/7</code>), filters in the query string (<code>/games?genre=RPG</code>), and a resource inside another when it belongs to it (<code>/games/7/reviews</code>). No verbs in the address.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var METHODS=["GET","POST","PUT","DELETE"];
+  var DOES={GET:"reads",POST:"creates a new one",PUT:"replaces one with new details",DELETE:"removes one"};
+  var ROUNDS=[
+    {wish:"All the games",m:"GET",a:"/games",why:"The collection, in the plural. GET reads it.",
+      wrong:[["/getGames","A verb in the address. The method already says get; the address only names the thing."],
+             ["/game","Singular. A collection is named in the plural: games."],
+             ["/games/all","An extra word. /games already means all the games."]]},
+    {wish:"Game number 7",m:"GET",a:"/games/7",why:"The collection, then the id of one item in the path.",
+      wrong:[["/game/7","Singular. It is item 7 of the games collection: /games, then the id."],
+             ["/games?id=7","The id belongs in the path. The query string is for filters that narrow a list."],
+             ["/getGame/7","A verb in the address, and singular."]]},
+    {wish:"The games of the RPG genre",m:"GET",a:"/games?genre=RPG",why:"Still the games collection, narrowed by a filter after the ?.",
+      wrong:[["/games/rpg","After /games/ comes an id. RPG is not an id, it is a filter, and filters go in the query string."],
+             ["/games/genre/RPG","This makes genre look like a resource inside games. A filter goes after the ?."],
+             ["/rpgGames","A new address for every filter would never end. One collection, narrowed with the query string."]]},
+    {wish:"Delete game 7",m:"DELETE",a:"/games/7",why:"The same address as reading game 7. Only the method changes.",
+      wrong:[["/games/delete/7","A verb in the address. The DELETE method already says it."],
+             ["/deleteGame?id=7","A verb, a singular name, and the id in the query string: three rules broken."],
+             ["/games/7/delete","A verb at the end. The address names game 7; the method says what happens to it."]]},
+    {wish:"The reviews of game 7",m:"GET",a:"/games/7/reviews",why:"Reviews belong to a game, so they sit inside it: the game first, then its reviews.",
+      wrong:[["/games/reviews/7","This reads as review 7 of a reviews collection. The game's id comes right after /games."],
+             ["/games/7/getReviews","A verb in the address. GET already says read."],
+             ["/gameReviews/7","A new collection glued together. Reviews belong to one game, so they go inside it."]]},
+    {wish:"Add a new game",m:"POST",a:"/games",why:"POST to the collection. The server gives the new game its id.",
+      wrong:[["/games/new","A word for an action. POST to the collection already means add one."],
+             ["/addGame","A verb, and singular."],
+             ["/games/5","The new game has no id yet: the server picks it. Send it to the collection."]]},
+    {wish:"Replace game 3 with new details",m:"PUT",a:"/games/3",why:"Name the one game by its id. PUT replaces it with the body.",
+      wrong:[["/games/update/3","A verb in the address. PUT already says replace."],
+             ["/updateGame?id=3","A verb, a singular name, and the id in the query string."],
+             ["/games","That is the whole collection. Name the one game to replace."]]},
+    {wish:"The games under 20 dollars",m:"GET",a:"/games?maxPrice=20",why:"A price limit is a filter on the collection, so it goes after the ?.",
+      wrong:[["/games/cheap","A made-up word where an id would go. A price limit is a filter: query string."],
+             ["/games/maxPrice/20","A filter written as a path. Filters go after the ?."],
+             ["/getCheapGames","A verb, and a new address for one filter."]]}
+  ];
+
+  var round=0, score=0, pickM=null, pickA=null, opts=[], checked=false, cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function show(){
+    var r=ROUNDS[round]; pickM=null; pickA=null; checked=false;
+    opts=shuffle([[r.a,r.why,true]].concat(r.wrong.map(function(x){ return [x[0],x[1],false]; })));
+    $("#wish").innerHTML="<small>the wish</small>"+esc(r.wish);
+    $("#meths").innerHTML=METHODS.map(function(m){ return '<button class="m" data-m="'+m+'">'+m+'</button>'; }).join("");
+    $("#opts").innerHTML=opts.map(function(o,i){ return '<button class="opt" data-i="'+i+'">'+esc(o[0])+'<span class="why"></span></button>'; }).join("");
+    $("#hRound").textContent=(round+1)+" / "+ROUNDS.length;
+    $("#hScore").textContent=String(score);
+    $("#bGo").textContent="Check"; $("#bGo").disabled=true;
+    tell("Pick a method and an address, then press <b class=\"a\">Check</b>.");
+  }
+  function sync(){
+    var ms=document.querySelectorAll("#meths .m"); for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-m")===pickM);
+    var os=document.querySelectorAll("#opts .opt"); for(var k=0;k<os.length;k++) os[k].classList.toggle("on",k===pickA);
+    $("#bGo").disabled=!(pickM&&pickA!==null);
+  }
+  function check(){
+    var r=ROUNDS[round]; checked=true;
+    var mOk=pickM===r.m, aOk=opts[pickA][2];
+    var ms=document.querySelectorAll("#meths .m");
+    for(var i=0;i<ms.length;i++){ var m=ms[i].getAttribute("data-m"); ms[i].disabled=true;
+      if(m===r.m) ms[i].classList.add("right"); else if(m===pickM) ms[i].classList.add("wrong"); }
+    var os=document.querySelectorAll("#opts .opt");
+    for(var k=0;k<os.length;k++){ os[k].disabled=true; os[k].classList.add(opts[k][2]?"right":"wrong"); os[k].querySelector(".why").textContent=opts[k][1]; }
+    var parts=[];
+    if(!mOk) parts.push(pickM+" "+DOES[pickM]+"; this wish needs "+r.m+", which "+DOES[r.m]+".");
+    if(!aOk) parts.push("The address you picked: "+opts[pickA][1]);
+    if(mOk&&aOk){ score++; $("#hScore").textContent=String(score); tell("<b class=\"g\">Right: "+esc(r.m+" "+r.a)+".</b> "+esc(r.why)+" Each wrong address now says what is wrong with it.","g"); }
+    else tell("<b class=\"w\">Not quite.</b> "+esc(parts.join(" "))+" The right request is <b class=\"g\">"+esc(r.m+" "+r.a)+"</b>.","w");
+    $("#bGo").textContent=round<ROUNDS.length-1?"Next wish":"See the score"; $("#bGo").disabled=false;
+  }
+  function next(){
+    round++;
+    if(round>=ROUNDS.length){ finish(); return; }
+    show();
+  }
+  function finish(){
+    $("#end").hidden=false;
+    $("#endScore").textContent=score+" / "+ROUNDS.length;
+    $("#endScore").className="big"+(score===ROUNDS.length?" good":"");
+    $("#endMsg").textContent=score===ROUNDS.length?"Every request named the REST way.":"Play again: the addresses are shuffled each time.";
+    tell("<b class=\"a\">"+score+" of "+ROUNDS.length+".</b> Press <b class=\"a\">Play again</b> for a new shuffle.",score===ROUNDS.length?"g":"y");
+  }
+  function start(){ round=0; score=0; $("#end").hidden=true; show(); }
+
+  $("#meths").addEventListener("click",function(e){ var b=e.target.closest(".m"); if(!b||checked) return; pickM=b.getAttribute("data-m"); sync(); });
+  $("#opts").addEventListener("click",function(e){ var b=e.target.closest(".opt"); if(!b||checked) return; pickA=+b.getAttribute("data-i"); sync(); });
+  $("#bGo").addEventListener("click",function(){ if(checked) next(); else if(pickM&&pickA!==null) check(); });
+  $("#bAgain").addEventListener("click",start);
+  $("#bReset").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"||e.target.tagName==="BUTTON"||!$("#end").hidden) return;
+    e.preventDefault(); if(checked) next(); else if(pickM&&pickA!==null) check();
+  });
+  start();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"games",current:"name-the-address"});</script>
+</body>
+</html>

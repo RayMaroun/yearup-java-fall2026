@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Request, Three Layers | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:8px 10px;margin:0 0 16px}
+  .verb{font-family:var(--mono);font-size:.86rem;color:var(--accent);font-weight:500}
+  .path{font-family:var(--mono);font-size:1rem;color:var(--ink)}
+  .bar input{width:5.4em;font-family:var(--mono);font-size:1rem;color:var(--ink);background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:8px;padding:5px 8px;outline:0}
+  .bar input:focus{border-color:var(--accent)}
+  .send{font-family:var(--body);font-weight:500;font-size:.86rem;padding:7px 16px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.5);background:rgba(110,160,255,.14);color:#dbe6ff;transition:.15s}
+  .send:hover:not(:disabled){background:rgba(110,160,255,.24)}
+  .send:disabled{opacity:.35;cursor:default}
+  .chips{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+  .chip{font-family:var(--mono);font-size:.78rem;padding:4px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .bar .sp{flex:1}
+  .hop{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+
+  .map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:auto auto auto;column-gap:10px;row-gap:4px}
+  .node{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:12px;min-width:0;transition:border-color .25s,background .25s,box-shadow .25s}
+  .node .nn{font-family:var(--disp);font-weight:700;font-size:1rem;margin:0 0 4px}
+  .node .jb{font-size:.78rem;color:var(--muted);line-height:1.4;margin:0}
+  .node.client{border-style:dashed}
+  .node.db{border-radius:50% / 16px;text-align:center;padding:20px 12px 16px}
+  .node.lit{border-color:var(--gold);background:rgba(255,200,98,.08);box-shadow:0 0 0 3px rgba(255,200,98,.12)}
+  .node.lit .jb{color:var(--ink)}
+  .node.door{border-color:var(--warn);background:rgba(255,106,106,.08);box-shadow:inset 4px 0 0 var(--warn)}
+  .ar{position:relative;min-width:0;padding:2px 0}
+  .ar .lb{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:center;line-height:1.35;overflow-wrap:anywhere;min-height:1.35em;transition:color .25s}
+  .ar .lb small{display:block;font-size:.66rem;color:var(--muted)}
+  .ar .ln{position:relative;height:2px;background:rgba(255,255,255,.14);margin:7px 14px}
+  .ar.fw .ln::after,.ar.bk .ln::after{content:"";position:absolute;top:-4px;border:5px solid transparent}
+  .ar.fw .ln::after{right:-6px;border-left:7px solid rgba(255,255,255,.3);border-right:0}
+  .ar.bk .ln::after{left:-6px;border-right:7px solid rgba(255,255,255,.3);border-left:0}
+  .ar .tok{position:absolute;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px rgba(255,200,98,.7);opacity:0}
+  .ar.past .ln{background:rgba(110,160,255,.55)}
+  .ar.past .lb{color:#cfe0ff}
+  .ar.on .ln{background:var(--gold)}
+  .ar.on .lb{color:var(--gold)}
+  .ar.on .tok{opacity:1}
+  .ar.fw.on .tok{left:calc(100% - 14px);animation:goR .6s ease}
+  .ar.bk.on .tok{left:0;animation:goL .6s ease}
+  @keyframes goR{from{left:0}to{left:calc(100% - 14px)}}
+  @keyframes goL{from{left:calc(100% - 14px)}to{left:0}}
+  .ar.stop .ln{background:var(--warn)}
+  .ar.stop .lb{color:#ffb0b0}
+  .ar.stop .tok{opacity:1;background:var(--warn);box-shadow:0 0 12px rgba(255,106,106,.7);left:calc(50% - 18px);animation:goStop .6s ease}
+  @keyframes goStop{from{left:0}to{left:calc(50% - 18px)}}
+  .ar.fail .ln{background:var(--warn)} .ar.fail .lb{color:#ffb0b0}
+  .ar.fail .tok{opacity:1;background:var(--warn);left:0;animation:goFail .6s ease}
+  @keyframes goFail{from{left:calc(50% - 14px)}to{left:0}}
+  #n0{grid-column:1/3;grid-row:2} #n1{grid-column:3/5;grid-row:2} #n2{grid-column:5/7;grid-row:2} #n3{grid-column:7/9;grid-row:2} #n4{grid-column:9/11;grid-row:2}
+  #f0{grid-column:2/4;grid-row:1} #f1{grid-column:4/6;grid-row:1} #f2{grid-column:6/8;grid-row:1} #f3{grid-column:8/10;grid-row:1}
+  #b0{grid-column:2/4;grid-row:3} #b1{grid-column:4/6;grid-row:3} #b2{grid-column:6/8;grid-row:3} #b3{grid-column:8/10;grid-row:3}
+  .fw{display:flex;flex-direction:column;justify-content:flex-end}
+  .bk{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+
+  .resp{margin-top:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:12px 14px;animation:land .35s ease}
+  @keyframes land{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  .resp .st{font-family:var(--disp);font-weight:700;font-size:1.3rem;margin:0 0 6px}
+  .resp .st.s2{color:var(--good)} .resp .st.s4{color:var(--warn)}
+  .resp pre{margin:0;font-family:var(--mono);font-size:.74rem;line-height:1.5;color:#cfe0ff;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  @media (max-width:760px){
+    .map{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:6px;column-gap:10px}
+    #n0{grid-column:1/3;grid-row:1} #n1{grid-column:1/3;grid-row:3} #n2{grid-column:1/3;grid-row:5} #n3{grid-column:1/3;grid-row:7} #n4{grid-column:1/3;grid-row:9}
+    #f0{grid-column:1;grid-row:2} #f1{grid-column:1;grid-row:4} #f2{grid-column:1;grid-row:6} #f3{grid-column:1;grid-row:8}
+    #b0{grid-column:2;grid-row:2} #b1{grid-column:2;grid-row:4} #b2{grid-column:2;grid-row:6} #b3{grid-column:2;grid-row:8}
+    .fw,.bk{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+    .ar .lb{text-align:left;flex:1}
+    .ar .ln{order:-1;width:2px;height:40px;margin:2px 4px 2px 10px;flex-shrink:0}
+    .ar.fw .ln::after{right:auto;top:auto;left:-4px;bottom:-6px;border:5px solid transparent;border-top:7px solid rgba(255,255,255,.3);border-bottom:0}
+    .ar.bk .ln::after{left:-4px;top:-6px;border:5px solid transparent;border-bottom:7px solid rgba(255,255,255,.3);border-top:0}
+    .ar .tok{left:-6px!important;top:auto}
+    .ar.fw.on .tok,.ar.stop .tok{top:calc(100% - 14px);animation:goD .6s ease}
+    .ar.bk.on .tok,.ar.fail .tok{top:0;animation:goU .6s ease}
+    @keyframes goD{from{top:0}to{top:calc(100% - 14px)}}
+    @keyframes goU{from{top:calc(100% - 14px)}to{top:0}}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#74-one-request-three-layers">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 3 &middot; Section 3-4 &middot; All three layers</p>
+  <h1>One Request, Three Layers</h1>
+  <p class="lede"><b>Send one request and follow it, one hop per press, there and back.</b></p>
+
+  <div class="stage">
+    <div class="bar">
+      <span class="verb">GET</span><span class="path">/games/</span><input id="id" value="5" maxlength="11" aria-label="game id">
+      <button class="send" id="bSend">Send</button>
+      <span class="chips">try <button class="chip" data-id="5">5</button><button class="chip" data-id="9999">9999</button><button class="chip" data-id="abc">abc</button></span>
+      <span class="sp"></span>
+      <span class="hop" id="hop"></span>
+      <button class="send" id="bNext" disabled>Next</button>
+    </div>
+    <div class="map" id="map">
+      <div class="node client" id="n0"><p class="nn">Insomnia</p><p class="jb">the client: sends the request, reads the answer</p></div>
+      <div class="node" id="n1"><p class="nn">Controller</p><p class="jb">decides the HTTP answer: 200, 404</p></div>
+      <div class="node" id="n2"><p class="nn">Service</p><p class="jb">the work: found or not found</p></div>
+      <div class="node" id="n3"><p class="nn">Repository</p><p class="jb">an interface; Spring writes the class</p></div>
+      <div class="node db" id="n4"><p class="nn">MySQL</p><p class="jb">the games table</p></div>
+      <div class="ar fw" id="f0"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar fw" id="f1"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar fw" id="f2"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar fw" id="f3"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar bk" id="b0"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar bk" id="b1"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar bk" id="b2"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+      <div class="ar bk" id="b3"><div class="lb"></div><div class="ln"><span class="tok"></span></div></div>
+    </div>
+    <div class="resp" id="resp" hidden><span class="hd">Insomnia receives</span><p class="st" id="rst"></p><pre id="rbody"></pre></div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>Each layer has one job, and one request passes through all of them.</b> The controller receives the request and decides the status, the service asks for the game and opens the Optional, the repository runs the SELECT, and the answer travels back the same way.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38), Q=String.fromCharCode(34);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html;
+    if(line) say.insertAdjacentHTML("beforeend",'<span class="line">'+esc(line)+'</span>'); }
+
+  var GAMES={1:["Stardew Valley","Simulation","14.99",2016,true],2:["Hades","Action","24.99",2020,false],3:["Minecraft","Sandbox","29.99",2011,true],
+    4:["Celeste","Platformer","19.99",2018,false],5:["Rocket League","Sports","0.00",2015,true],6:["Hollow Knight","Platformer","14.99",2017,false],
+    7:["Overcooked 2","Party","24.99",2018,true],8:["Portal 2","Puzzle","9.99",2011,true],9:["Elden Ring","Action","59.99",2022,true],
+    10:["The Witcher 3","RPG","39.99",2015,false]};
+  /* the labels of the map before any request */
+  var GEN={f0:"GET /games/5",f1:"getById(5)",f2:"findById(5)",f3:"SELECT ... WHERE game_id = ?",b3:"row",b2:"Optional<Game>",b1:"Game or null",b0:"200 + JSON, or 404"};
+  var ARS=["f0","f1","f2","f3","b0","b1","b2","b3"], NODES=["n0","n1","n2","n3","n4"];
+  var steps=[], at=-1, inp=$("#id"), bNext=$("#bNext");
+
+  function gameJson(id){ var g=GAMES[id];
+    return '{"gameId":'+id+',"title":"'+g[0]+'","genre":"'+g[1]+'","price":'+g[2]+',"releaseYear":'+g[3]+',"multiplayer":'+g[4]+'}'; }
+  function lab(id,html){ $("#"+id+" .lb").innerHTML=html; }
+  function clearMap(){
+    ARS.forEach(function(a){ var el=$("#"+a); el.classList.remove("on","past","stop","fail"); lab(a,esc(GEN[a])); });
+    NODES.forEach(function(n){ $("#"+n).classList.remove("lit","door"); });
+    $("#resp").hidden=true; $("#hop").textContent="";
+  }
+  function restart(el){ /* replay the token animation */ el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); }
+  function light(n){ NODES.forEach(function(x){ $("#"+x).classList.toggle("lit",x===n); }); }
+  function respond(st,cls,body){ $("#resp").hidden=false; var s=$("#rst"); s.textContent=st; s.className="st "+cls; $("#rbody").textContent=body; }
+
+  function build(raw){
+    var id=parseInt(raw,10), g=GAMES[id], path="/games/"+raw;
+    var S=[];
+    S.push({a:"f0",n:"n1",l:esc("GET "+path),t:"The <b class=\"y\">controller</b> receives GET "+esc(path)+". Its one job: decide the HTTP answer. First it asks the service.",line:"GET "+path});
+    S.push({a:"f1",n:"n2",l:esc("getById("+id+")"),t:"The <b class=\"y\">service</b> does the work: it asks the repository for game "+id+", and will say found or not found.",line:"getById("+id+")"});
+    S.push({a:"f2",n:"n3",l:esc("findById("+id+")"),t:"The <b class=\"y\">repository</b> is an interface; Spring wrote the class behind it. It turns findById("+id+") into SQL.",line:"findById("+id+")"});
+    S.push({a:"f3",n:"n4",l:esc("SELECT ... WHERE game_id = ?")+"<small>? = "+id+"</small>",t:"<b class=\"y\">MySQL</b> looks in the games table for game_id "+id+". "+(g?"One row matches.":"No row matches."),line:"Hibernate: select ... from games g1_0 where g1_0.game_id=?"});
+    S.push({a:"b3",n:"n3",l:g?esc("row: "+id+", "+g[0]):"no row",t:g?"The row comes back to the <b class=\"y\">repository</b>, and Hibernate turns it into a Game.":"Nothing comes back to the <b class=\"y\">repository</b>. No error: the answer is simply empty."});
+    S.push({a:"b2",n:"n2",l:g?esc("Optional<Game>: "+g[0]):esc("an empty Optional<Game>"),t:g?"The repository hands the <b class=\"y\">service</b> a box holding "+esc(g[0])+". The service opens it with orElse(null).":"The repository hands the <b class=\"y\">service</b> an empty box. The service opens it with orElse(null).",line:"findById("+id+").orElse(null)"});
+    S.push({a:"b1",n:"n1",l:g?esc("Game: "+g[0]):"null",t:g?"The service says \"found\" and gives the <b class=\"y\">controller</b> the Game. A game means 200.":"The service says \"not found\": it gives the <b class=\"y\">controller</b> null. The controller throws ResponseStatusException with 404.",line:g?null:"throw ResponseStatusException(HttpStatus.NOT_FOUND, ...)"});
+    if(g) S.push({a:"b0",n:"n0",l:"200 + JSON",t:"<b class=\"g\">200 OK</b> with game "+id+" as JSON. One request went through every layer and back, and each layer did its one job.",tone:"g",resp:["200 OK","s2",gameJson(id)]});
+    else S.push({a:"b0",n:"n0",l:"404 Not Found",t:"<b class=\"g\">404 Not Found</b> with its body: the controller told the truth. Each layer did its one job, and no layer did another's.",tone:"g",
+      resp:["404 Not Found","s4",'{"timestamp":"...","status":404,"error":"Not Found","message":"No game with id '+id+'","path":"'+path+'"}']});
+    return S;
+  }
+  function show(k){
+    var s=steps[k];
+    for(var i=0;i<k;i++){ var p=$("#"+steps[i].a); p.classList.remove("on"); p.classList.add("past"); }
+    lab(s.a,s.l); restart($("#"+s.a)); light(s.n);
+    if(s.resp) respond(s.resp[0],s.resp[1],s.resp[2]);
+    $("#hop").textContent="hop "+(k+1)+" of "+steps.length;
+    bNext.disabled=k>=steps.length-1;
+    tell(s.t,s.tone||"y",s.line);
+  }
+  function send(){
+    clearMap(); steps=[]; at=-1; bNext.disabled=true;
+    var raw=inp.value.trim();
+    if(!/^[0-9A-Za-z.]+$/.test(raw)){ tell("Type an id after /games/, such as 5, 9999 or abc.","w"); return; }
+    var isInt=/^[0-9]+$/.test(raw) && parseInt(raw,10)<=2147483647;
+    if(!isInt){
+      /* Spring cannot turn the text into an int: 400 before the method runs */
+      lab("f0",esc("GET /games/"+raw)); $("#f0").classList.add("stop"); $("#n1").classList.add("door");
+      lab("b0","400 Bad Request"); $("#b0").classList.add("fail");
+      respond("400 Bad Request","s4",'{"timestamp":"...","status":400,"error":"Bad Request","message":"Method parameter \'id\': Failed to convert value of type \'java.lang.String\' to required type \'int\'; For input string: \\"'+raw+'\\"","path":"/games/'+raw+'"}');
+      $("#hop").textContent="stopped at the door";
+      tell("Spring answers <b class=\"w\">400 Bad Request</b> at the controller's door: "+esc(Q+raw+Q)+" cannot become an int, so the method never runs. The request never enters the layers.","w","Failed to convert value of type 'java.lang.String' to required type 'int'");
+      return;
+    }
+    steps=build(raw); at=0; show(0);
+  }
+  function next(){ if(at<0||at>=steps.length-1) return; at++; show(at); }
+  $("#bSend").addEventListener("click",send);
+  bNext.addEventListener("click",next);
+  inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+  inp.addEventListener("input",function(){ if(at>=0||!$("#resp").hidden){ clearMap(); steps=[]; at=-1; bNext.disabled=true; intro(); } });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"),function(c){ c.addEventListener("click",function(){ inp.value=c.getAttribute("data-id"); send(); }); });
+  function intro(){ tell("Four boxes, one request. Press <b class=\"a\">Send</b>, then <b class=\"a\">Next</b> for each hop: the arrow fills with the real values and the layer it reaches lights up."); }
+  $("#bReset").addEventListener("click",function(){ inp.value="5"; clearMap(); steps=[]; at=-1; bNext.disabled=true; intro(); });
+  clearMap(); intro();
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"74-one-request-three-layers"});</script>
+</body>
+</html>

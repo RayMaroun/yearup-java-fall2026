@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New, or Handed Over? | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.78rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  /* ---- page picture ---- */
+  .modes{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 16px}
+  .modes button{font-family:var(--mono);font-size:.84rem;padding:10px 16px;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:.15s}
+  .modes button+button{border-left:1px solid var(--line)}
+  .modes button.on{background:rgba(110,160,255,.16);color:#fff}
+  .scene{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:14px 16px;min-width:0;transition:opacity .3s,border-color .3s}
+  .card.off{opacity:.32}
+  .card .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+  .card .n{font-family:var(--disp);font-weight:700;font-size:1.12rem;margin:0 0 10px}
+  .card .how{font-family:var(--mono);font-size:.78rem;color:#bcd0ff;border:1px dashed var(--line);border-radius:9px;padding:7px 10px;margin:0 0 8px;overflow-wrap:anywhere}
+  .card .how.lit{border-style:solid;border-color:rgba(110,160,255,.6);color:#fff}
+  .card .sees{font-size:.92rem;color:var(--muted);margin:0}
+  .card .sees b{font-family:var(--mono);color:var(--ink)}
+  .card .sees.g b{color:var(--good)} .card .sees.w b{color:var(--warn)}
+  .svc{border-radius:14px;border:1px solid rgba(255,200,98,.55);background:rgba(255,200,98,.07);padding:12px 16px;min-width:0;animation:pop .35s}
+  .svc.shared{grid-column:1 / span 2;border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.07)}
+  .svc .k{font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:0 0 4px}
+  .svc.shared .k{color:var(--good)}
+  .svc .n{font-family:var(--disp);font-weight:700;font-size:1rem;margin:0 0 8px}
+  .svc .rows{display:grid;grid-template-columns:1fr auto;gap:3px 18px;font-family:var(--mono);font-size:.8rem;color:#c9d4ee}
+  .svc.shared .rows{max-width:420px}
+  .svc .rows .hit{color:#fff;font-weight:500}
+  .svc .rows .hit.chg{color:var(--good)}
+  .ghost{border-radius:14px;border:1px dashed var(--line);padding:12px 16px;font-family:var(--mono);font-size:.76rem;color:var(--muted);display:flex;align-items:center;justify-content:center;min-height:64px;text-align:center}
+  .ghost.wide{grid-column:1 / span 2}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .acts button{font-family:var(--body);font-weight:500;font-size:.92rem;padding:10px 16px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.12);color:#fff;transition:.15s}
+  .acts button:hover:not(:disabled){background:rgba(110,160,255,.22)}
+  .acts button:disabled{opacity:.35;cursor:default}
+  @keyframes pop{from{transform:translateY(-8px)}to{transform:none}}
+  @media (max-width:640px){.scene{grid-template-columns:1fr}.svc.shared,.ghost.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#46-new-or-handed-over">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 2 &middot; Section 2-4 &middot; Dependency injection</p>
+  <h1>New, or Handed Over?</h1>
+  <p class="lede"><b>Two classes need the games. Start the program both ways, change one price, and see who notices.</b></p>
+
+  <div class="stage">
+    <span class="hd">how a class gets its GameService</span>
+    <div class="modes" id="modes">
+      <button data-m="new">each class writes new</button>
+      <button data-m="di">Spring hands it over</button>
+    </div>
+    <div class="scene" id="scene"></div>
+    <div class="acts">
+      <button id="bStep">Start the program</button>
+      <button id="bPrice" disabled>Change the price of Hades through GameController</button>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A class that writes new gets its own object. A class that receives the object can share it.</b> Two classes that each create a GameService hold two different lists, and a change made through one is never seen by the other. When Spring creates one GameService and hands it to every class that asks, there is one list for everybody. Receiving an object from outside, instead of creating it, is dependency injection.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+
+  var GAMES=[["Stardew Valley","14.99"],["Hades","24.99"],["Minecraft","29.99"],["Celeste","19.99"],["Rocket League","0.00"]];
+  var NEWPRICE="19.99";
+  /* step: how far the startup went. new: 0 nothing, 1 GameController and object 1, 2 ReviewController and object 2.
+     di: 0 nothing, 1 the one GameService, 2 GameController received it, 3 ReviewController received it. */
+  var mode="new", step=0, changed=false;
+  function last(){ return mode==="new"?2:3; }
+  function price(which){ /* which: 1 or 2, the object a controller holds */
+    if(!changed) return "24.99";
+    if(mode==="di") return NEWPRICE;
+    return which===1?NEWPRICE:"24.99";
+  }
+  function rows(which){
+    return '<div class="rows">'+GAMES.map(function(g){
+      var hades=g[0]==="Hades", p=hades?price(which):g[1];
+      var c=hades?' class="hit'+(changed&&p===NEWPRICE?" chg":"")+'"':"";
+      return '<span'+c+'>'+esc(g[0])+'</span><span'+c+'>'+p+'</span>';
+    }).join("")+'</div>';
+  }
+  function ctrl(name,job,which){
+    var made=mode==="new"?step>=which:step>=which+1;
+    var how=mode==="new"?"writes: new GameService()":(made?"its constructor received: the GameService":"its constructor asks for: a GameService");
+    var sees="";
+    if(made){
+      var p=price(which), tone=changed?(p===NEWPRICE?" g":" w"):"";
+      sees='<p class="sees'+tone+'">Hades costs <b>'+p+'</b></p>';
+    } else sees='<p class="sees">not created yet</p>';
+    return '<div class="card'+(made?"":" off")+'"><p class="k">a controller</p><p class="n">'+name+'</p>'
+      +'<p class="how'+(made?" lit":"")+'">'+how+'</p><p class="k" style="margin-top:8px">'+job+'</p>'+sees+'</div>';
+  }
+  function paint(){
+    var h=ctrl("GameController","answers GET /games",1)+ctrl("ReviewController","needs the games for its reviews",2);
+    if(mode==="new"){
+      h+=step>=1?'<div class="svc"><p class="k">object 1, created by GameController</p><p class="n">GameService</p>'+rows(1)+'</div>':'<div class="ghost">no GameService yet</div>';
+      h+=step>=2?'<div class="svc"><p class="k">object 2, created by ReviewController</p><p class="n">GameService</p>'+rows(2)+'</div>':'<div class="ghost">no GameService yet</div>';
+    } else {
+      h+=step>=1?'<div class="svc shared"><p class="k">the only one, created by Spring'+(step>=3?", handed to both controllers":step===2?", handed to GameController":"")+'</p><p class="n">GameService</p>'+rows(1)+'</div>':'<div class="ghost wide">no GameService yet</div>';
+    }
+    $("#scene").innerHTML=h;
+    var bs=document.querySelectorAll("#modes button");
+    for(var i=0;i<bs.length;i++) bs[i].className=bs[i].getAttribute("data-m")===mode?"on":"";
+    var b=$("#bStep");
+    b.disabled=step>=last();
+    b.textContent=step===0?"Start the program":(step>=last()?"The program is running":"Next");
+    $("#bPrice").disabled=step<last()||changed;
+  }
+  function explain(){
+    if(changed){
+      if(mode==="new") tell("<b class=\"w\">Only object 1 changed.</b> GameController answers 19.99, ReviewController still answers 24.99. Each class created its own GameService, so there are two lists. Now try the other way.","w");
+      else tell("<b class=\"g\">Both see 19.99.</b> There is one GameService and one list, for every class that asked. Receiving an object from outside, instead of creating it, is <b class=\"g\">dependency injection</b>.","g");
+      return;
+    }
+    if(mode==="new"){
+      if(step===0) tell("Each controller has the line <b class=\"y\">new GameService()</b> in its own code. Press <b class=\"a\">Start the program</b>.","y");
+      else if(step===1) tell("GameController is created. Its code runs <b class=\"y\">new GameService()</b>: that is object 1, with its own list.","y");
+      else tell("ReviewController is created. Its code runs <b class=\"y\">new GameService()</b> too: object 2, a second list. Now change a price.","y");
+    } else {
+      if(step===0) tell("No controller writes new. Each one asks for a GameService in its constructor. Press <b class=\"a\">Start the program</b>.");
+      else if(step===1) tell("<b class=\"g\">Spring creates one GameService</b>, before any controller, because both will ask for it.","g");
+      else if(step===2) tell("Spring creates GameController and passes <b class=\"g\">that GameService</b> into its constructor.","g");
+      else tell("Spring creates ReviewController and passes it <b class=\"g\">the same GameService</b>. One object, two classes. Now change a price.","g");
+    }
+  }
+  function go(){ paint(); explain(); }
+  $("#modes").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    mode=b.getAttribute("data-m"); step=0; changed=false; go();
+  });
+  $("#bStep").addEventListener("click",function(){ if(step<last()){ step++; go(); } });
+  $("#bPrice").addEventListener("click",function(){ if(step>=last()&&!changed){ changed=true; go(); } });
+  $("#bReset").addEventListener("click",function(){ mode="new"; step=0; changed=false; go(); });
+  go();
+
+  /* ambient canvas */
+  var cv=document.getElementById("amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  var reduceAmb=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduceAmb){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"46-new-or-handed-over"});</script>
+</body>
+</html>
