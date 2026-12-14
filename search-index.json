@@ -3532,6 +3532,46 @@
   {
     "week": 10,
     "weekLabel": "Week 10",
+    "section": "Visuals",
+    "title": "JSON Becomes a Game",
+    "desc": "Choose GET or POST on /games, then watch Spring turn the JSON body into a Game, one setter per key.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/visuals/76-json-becomes-a-game.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-1 · A request that carries data, @RequestBody JSON Becomes a Game Choose the verb, change the keys, press Send, and watch Spring build the Game. the body Insomnia sends GET POST /games Content-Type: application/json add \"rating\": 9 restore the body application.properties spring.jackson.deserialization.fail-on-null-for-primitives=false Send GameController: one address, two methods GameController /games @GetMapping getAll() @PostMapping create(@RequestBody Game game) the parameter of create: @RequestBody Game game the answer in Insomnia Reset The one idea The verb picks the method; a POST body becomes a Game. GET /games and POST /games share an address and reach two methods. For the POST, Spring calls new Game(), then one setter per key. A key must match a field name letter for letter, a key with no setter is ignored, a missing key leaves the default."
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
+    "section": "Visuals",
+    "title": "Save: Insert or Update?",
+    "desc": "Give a Game an id and press save to see INSERT or UPDATE, then slip an id into a POST and switch setGameId(0) off.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/visuals/78-save-insert-or-update.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-1 · The id set to 0, save inserts or updates Save: Insert or Update? Give the game an id and press save. Then slip an id into a POST. Watch the table. a Game object, about to be saved Game gameId 0 4 42 title Tetris Effect genre Puzzle price 39.99 releaseYear 2018 multiplayer false save(game) create(game) in the service: the id set to 0, then save POST /games gameId in the body none 3 setGameId(0) press to take the line out Send the POST the games table in MySQL game_id title genre price release_year multiplayer No statement yet. show-sql prints each one here. Reset The one idea save looks at the id first. An id of 0 means a new game: save runs an INSERT and MySQL picks the id. The id of a row that exists means that row: save runs an UPDATE and overwrites it. A client may send an id anyway, so create sets it to 0 before it saves: a POST can only add."
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
+    "section": "Visuals",
+    "title": "Load, Copy, Save",
+    "desc": "Run PUT /games/4 one step per press, then leave a copy line out or send only the price and see what gets saved.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/visuals/81-load-copy-save.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-2 · The update pattern, PUT replaces everything Load, Copy, Save Send a PUT for game 4, one step per press. Then leave something out. the request PUT /games/ 4 9999 the id in the path: @PathVariable int id the body: @RequestBody Game game add \"gameId\": 7 to the body send only \"price\" update(id, game), one step per press 1 Load findById(4) 2 Copy five setters, every field but the id 3 Save save(existing) inside update (press an arrow to leave that copy line out) the games table in MySQL game_id title genre price release_year multiplayer Reset The one idea update loads, copies every field, saves. The id comes from the path, the new values from the body. Save sees the id of an existing row and runs an UPDATE on it. A copy line left out keeps the old value with no error. A key left out of the body arrives as null, 0 or false and is saved: PUT replaces everything."
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
+    "section": "Visuals",
+    "title": "Another Origin",
+    "desc": "Three callers ask one API for the games. Press GET on each, then flip the switch.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/visuals/86-another-origin.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-2 · Another origin, and @CrossOrigin Another Origin Three callers ask one API for the games. Press GET on each, then flip the switch. The API Spring Boot, GameController http:// localhost :8080 origin = protocol + host + port @CrossOrigin on GameController off: no permission for other origins Reset The one idea An origin is protocol, host and port. A browser lets a page read an answer from another origin only when the server allows it. The API answers 200 either way; without permission the browser hides the answer from the page. @CrossOrigin adds Access-Control-Allow-Origin: * to the answer. Insomnia is not a browser, so it never applies the rule."
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
     "section": "Exercises",
     "title": "Exercise 1: Follow a Request",
     "desc": "A real tool first, then eight requests of your own. Every answer goes in one text file.",
@@ -3612,6 +3652,16 @@
   {
     "week": 10,
     "weekLabel": "Week 10",
+    "section": "Exercises",
+    "title": "The Other Three Rows",
+    "desc": "Create, replace and remove sneakers, each with the status your design promised.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/exercises/the-other-three-rows.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-2 · Exercise 7 The Other Three Rows Create, replace and remove sneakers, each with the status your design promised. Pick a request and follow it through your layers What you are building Your Sneaker Drops API can only read. You make it create, replace and remove sneakers, each with the status of your design from Module 1. No search and no rules on the data yet: those come in Module 5. Before you start. Create a new project sneaker-drops-5 with the wizard (Artifact sneaker-drops, with Spring Web, Spring Data JPA and MySQL Driver); the steps are on New Project, Old Code . Copy your packages and the lines of application.properties from sneaker-drops-4, or from the solution your instructor shared if you did not finish Exercise 6. Add the fail-on-null-for-primitives line from section 4-1, and put @CrossOrigin on SneakerController as in the demo. Run the app: GET /sneakers and GET /sneakers/1 answer as at the end of Exercise 6. Do these in order 0 of 15 done Clear ticks A request and its answer Insomnia, Body menu on JSON POST http://localhost:8080/sneakers {\"brand\": \"Lacoste\", \"model\": \"Campus 00s\", \"price\": 110.00, \"releaseYear\": 2024, \"limitedEdition\": false} 201 Created {\"sneakerId\": 13, \"brand\": \"Lacoste\", \"model\": \"Campus 00s\", \"price\": 110.00, \"releaseYear\": 2024, \"limitedEdition\": false} DELETE http://localhost:8080/sneakers/9999 404 Not Found {\"status\": 404, \"error\": \"Not Found\", \"message\": \"No sneaker with id 9999\", \"path\": \"/"
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
     "section": "Games",
     "title": "Take an Address Apart",
     "desc": "Five addresses: write the protocol, host, port, path and query string of each. Every part is checked.",
@@ -3668,5 +3718,15 @@
     "group": "Module 3 · Data with JPA",
     "url": "week-10/games/first-line-first-cause.html",
     "text": "← Weeks 10 and 11 index Module 3 · Data with JPA · Game First Line, First Cause A line from the console or the answer. Pick what caused it. Ten rounds. round 0 / 10 score 0 What caused it? Next round Enter First Line, First Cause Each round shows what appeared in the startup console, the IntelliJ build or an Insomnia answer. Pick the cause. Keys 1 to 4 pick, Enter or Space goes on. Start All ten rounds Play again Reset The one idea Read the first line that names the cause. The later lines usually only say that something failed: Application run failed and the Dialect error come after the real reason, such as Unknown database or Access denied."
+  },
+  {
+    "week": 10,
+    "weekLabel": "Week 10",
+    "section": "Games",
+    "title": "Pick the Status",
+    "desc": "A request to the game library and what is going on. Which status comes back? Twelve rounds.",
+    "group": "Module 4 · Changing data",
+    "url": "week-10/games/pick-the-status.html",
+    "text": "← Weeks 10 and 11 index Module 4 · Section 4-2 · Game Pick the Status A request to the game library and what is going on. Which status comes back? Twelve rounds. Game which status? score 0 time 0.0s the answer's status Pick the Status Each round sends one request to the game library. Read what is going on, then pick the status the API answers with. Keys 1 to 8 answer. Start Round over Play again round 0 / 12 Press Start or Enter. Restart Enter or Space skips the wait after an answer. Did it work? 200 read, 201 made, 204 nothing to send back. Did the client ask for something wrong? 400, 404, 405, 415. A 500 means the code crashed. The one idea The status says what happened, before anyone reads the body. Success picks among 200, 201 and 204. A request that cannot be served is the client's mistake: 404 for a missing id, 400 for a body that cannot be read, 405 for a method the address does not take, 415 for a body that is not JSON. Spring answers 400, 405 and 415 itself, before your method runs."
   }
 ]

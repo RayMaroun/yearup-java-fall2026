@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Save: Insert or Update? | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);gap:18px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+  .zone.obj{border-color:rgba(110,160,255,.35)}
+  .zone.put{border-color:rgba(255,200,98,.3)}
+
+  /* the object card */
+  .card{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);overflow:hidden}
+  .card .ct{font-family:var(--disp);font-weight:500;font-size:.95rem;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(110,160,255,.08)}
+  .row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.82rem}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted);font-size:.74rem}
+  .row .v{color:var(--ink);overflow-wrap:anywhere}
+  .row.idrow{background:rgba(255,200,98,.06)}
+  .idbox{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .idbox input{width:70px;font-family:var(--mono);font-size:.95rem;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,98,.5);border-radius:9px;padding:5px 8px;outline:0}
+  .idbox input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,98,.25)}
+  .chip{font-family:var(--mono);font-size:.74rem;padding:4px 10px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .old{color:var(--muted);text-decoration:line-through;margin-right:6px}
+  td .old{display:block;margin:0;font-size:.7rem}
+  .new{color:var(--gold)}
+  .go{margin-top:10px;width:100%;font-family:var(--mono);font-size:.88rem;padding:10px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:#ffcb6b;transition:.15s}
+  .go:hover{border-color:var(--gold);background:rgba(255,200,98,.16)}
+  .go:disabled{opacity:.35;cursor:default}
+
+  /* PUT card */
+  .req{font-family:var(--mono);font-size:.84rem;margin:0 0 8px;color:#fff}
+  .req b{font-weight:500;color:var(--gold);margin-right:6px}
+  pre.json{margin:0 0 10px;font-family:var(--mono);font-size:.76rem;line-height:1.55;color:#cfe0ff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:8px 10px;white-space:pre-wrap}
+  pre.json input{width:66px;font-family:var(--mono);font-size:.76rem;color:#fff;background:rgba(255,200,98,.08);border:1px solid rgba(255,200,98,.45);border-radius:6px;padding:1px 5px;outline:0}
+  pre.json input:focus{border-color:var(--gold)}
+  .copies{display:flex;flex-wrap:wrap;gap:6px}
+  .cp{font-family:var(--mono);font-size:.74rem;padding:5px 10px;border-radius:999px;cursor:pointer;border:1px solid rgba(70,217,138,.5);background:rgba(70,217,138,.08);color:#bff3d6;transition:.15s}
+  .cp::before{content:"\2713  "}
+  .cp.off{border-style:dashed;border-color:rgba(255,106,106,.55);background:transparent;color:#ff9d9d;text-decoration:line-through}
+  .cp.off::before{content:"\2715  "}
+  .k2{font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-right:4px}
+  .zone.put .idbox,.zone.put .copies{align-items:center;margin-bottom:8px}
+
+  /* the table and the statement */
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-weight:500;font-size:.64rem;letter-spacing:.08em;color:var(--muted);padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap;transition:background .3s;vertical-align:bottom}
+  .tscroll{overflow-x:auto}
+  tr.made td{background:rgba(70,217,138,.13);animation:land .45s ease}
+  tr.changed td{background:rgba(255,200,98,.1)}
+  tr.changed td:first-child,tr.made td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  tr.made td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+  tr.look td{background:rgba(110,160,255,.12)}
+  td.kept{outline:1px dashed var(--warn);outline-offset:-3px;color:#ffb0b0}
+  @keyframes land{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .sql{margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);min-height:74px}
+  .sql .q{font-family:var(--mono);font-size:clamp(.86rem,1.5vw,1rem);line-height:1.6;color:#bcd0ff;overflow-wrap:anywhere;font-variant-ligatures:none}
+  .sql .q.pre{font-size:.76rem;color:var(--muted);margin-bottom:4px}
+  .sql .q.err{color:#ffb0b0}
+  .sql .kw{color:#c7a8ff}
+  .sql .str{color:var(--gold)}
+  .sql .none{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+  .verdict{display:inline-block;font-family:var(--disp);font-weight:700;font-size:1.3rem;margin:0 0 6px;color:var(--muted)}
+  .verdict.ins{color:var(--good)} .verdict.upd{color:var(--gold)} .verdict.err{color:var(--warn)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.board{grid-template-columns:1fr}}
+  @media (max-width:600px){.caption{flex-direction:column}.row{grid-template-columns:92px minmax(0,1fr)}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#78-save-insert-or-update">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 4 &middot; Section 4-1 &middot; The id set to 0, save inserts or updates</p>
+  <h1>Save: Insert or Update?</h1>
+  <p class="lede"><b>Give the game an id and press save. Then slip an id into a POST. Watch the table.</b></p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="col">
+        <div class="zone obj">
+          <span class="hd">a Game object, about to be saved</span>
+          <div class="card">
+            <div class="ct">Game</div>
+            <div class="row idrow"><span class="k">gameId</span>
+              <span class="idbox"><input id="gid" value="0" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="gameId">
+                <button class="chip" data-id="0">0</button><button class="chip" data-id="4">4</button><button class="chip" data-id="42">42</button></span></div>
+            <div class="row"><span class="k">title</span><span class="v">Tetris Effect</span></div>
+            <div class="row"><span class="k">genre</span><span class="v">Puzzle</span></div>
+            <div class="row"><span class="k">price</span><span class="v">39.99</span></div>
+            <div class="row"><span class="k">releaseYear</span><span class="v">2018</span></div>
+            <div class="row"><span class="k">multiplayer</span><span class="v">false</span></div>
+          </div>
+          <button class="go" id="bSave">save(game)</button>
+        </div>
+
+        <div class="zone put">
+          <span class="hd">create(game) in the service: the id set to 0, then save</span>
+          <p class="req"><b>POST</b>/games</p>
+          <pre class="json" id="postBody"></pre>
+          <div class="idbox"><span class="k2">gameId in the body</span><button class="chip" data-pid="none">none</button><button class="chip" data-pid="3">3</button></div>
+          <div class="copies"><button class="cp" id="swZero" aria-pressed="true">setGameId(0)</button><span class="k2">press to take the line out</span></div>
+          <button class="go" id="bPost">Send the POST</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="zone">
+          <span class="hd">the games table in MySQL</span>
+          <div class="tscroll">
+            <table>
+              <thead><tr><th>game_id</th><th>title</th><th>genre</th><th>price</th><th>release_year</th><th>multiplayer</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="sql" id="sql"><span class="none">No statement yet. show-sql prints each one here.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>save looks at the id first.</b> An id of 0 means a new game: save runs an INSERT and MySQL picks the id. The id of a row that exists means that row: save runs an UPDATE and overwrites it. A client may send an id anyway, so create sets it to 0 before it saves: a POST can only add.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var START=[
+    {gameId:1,title:"Stardew Valley",genre:"Simulation",price:"14.99",releaseYear:2016,multiplayer:true},
+    {gameId:2,title:"Hades",genre:"Action",price:"24.99",releaseYear:2020,multiplayer:false},
+    {gameId:3,title:"Minecraft",genre:"Sandbox",price:"29.99",releaseYear:2011,multiplayer:true},
+    {gameId:4,title:"Celeste",genre:"Platformer",price:"19.99",releaseYear:2018,multiplayer:false},
+    {gameId:5,title:"Rocket League",genre:"Sports",price:"0.00",releaseYear:2015,multiplayer:true},
+    {gameId:6,title:"Hollow Knight",genre:"Platformer",price:"14.99",releaseYear:2017,multiplayer:false},
+    {gameId:7,title:"Overcooked 2",genre:"Party",price:"24.99",releaseYear:2018,multiplayer:true},
+    {gameId:8,title:"Portal 2",genre:"Puzzle",price:"9.99",releaseYear:2011,multiplayer:true},
+    {gameId:9,title:"Elden Ring",genre:"Action",price:"59.99",releaseYear:2022,multiplayer:true},
+    {gameId:10,title:"The Witcher 3",genre:"RPG",price:"39.99",releaseYear:2015,multiplayer:false}
+  ];
+  var OBJ={title:"Tetris Effect",genre:"Puzzle",price:"39.99",releaseYear:2018,multiplayer:false};
+  var FIELDS=["title","genre","price","releaseYear","multiplayer"];
+  var COLS={title:"title",genre:"genre",price:"price",releaseYear:"release_year",multiplayer:"multiplayer"};
+  var SETTERS={title:"setTitle",genre:"setGenre",price:"setPrice",releaseYear:"setReleaseYear",multiplayer:"setMultiplayer"};
+
+  var games=[], nextId=11, postId="none", zeroOn=true;
+
+  /* ---------- the model: what save does, computed ---------- */
+  function find(id){ for(var i=0;i<games.length;i++) if(games[i].gameId===id) return i; return -1; }
+  function copyRow(g){ return {gameId:g.gameId,title:g.title,genre:g.genre,price:g.price,releaseYear:g.releaseYear,multiplayer:g.multiplayer}; }
+  function sameValues(a,b){ return FIELDS.every(function(f){ return String(a[f])===String(b[f]); }); }
+  /* save(obj): {kind:"insert"|"update"|"same"|"missing", id, old} */
+  function save(obj){
+    if(obj.gameId===0){
+      var g=copyRow(obj); g.gameId=nextId++; games.push(g);
+      return {kind:"insert",id:g.gameId};
+    }
+    var at=find(obj.gameId);
+    if(at<0) return {kind:"missing",id:obj.gameId};
+    var old=copyRow(games[at]);
+    if(sameValues(old,obj)) return {kind:"same",id:obj.gameId,old:old};
+    games[at]=copyRow(obj);
+    return {kind:"update",id:obj.gameId,old:old};
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function val(f,v){ return f==="multiplayer"?(v?"true":"false"):esc(v); }
+  function paintRows(effect){
+    effect=effect||{};
+    $("#rows").innerHTML=games.map(function(g){
+      var cls="";
+      if(effect.made===g.gameId) cls="made";
+      if(effect.look===g.gameId) cls="look";
+      var cells=FIELDS.map(function(f){
+        var v=val(f,g[f]), extra="";
+        if(effect.changed===g.gameId){
+          var o=effect.old;
+          if(String(o[f])!==String(g[f])) v='<span class="old">'+val(f,o[f])+'</span><span class="new">'+v+'</span>';
+          if(effect.kept&&effect.kept.indexOf(f)>=0) extra=' class="kept"';
+        }
+        return "<td"+extra+">"+v+"</td>";
+      });
+      if(effect.changed===g.gameId) cls="changed";
+      return '<tr class="'+cls+'"><td>'+g.gameId+'</td>'+cells.join("")+'</tr>';
+    }).join("");
+  }
+  /* what show-sql prints: Hibernate's own statements, with ? where the values go */
+  var H='<span class="kw">Hibernate:</span> ';
+  function insertSql(g){
+    return H+'insert into games (genre,multiplayer,price,release_year,title) values (?,?,?,?,?)';
+  }
+  function selectSql(id){ return H+'select g1_0.game_id,g1_0.genre,g1_0.multiplayer,g1_0.price,g1_0.release_year,g1_0.title from games g1_0 where g1_0.game_id=?'; }
+  function updateSql(g){
+    return H+'update games set genre=?,multiplayer=?,price=?,release_year=?,title=? where game_id=?';
+  }
+  function paintSql(verdict,cls,lines){
+    $("#sql").innerHTML='<span class="verdict '+cls+'">'+verdict+'</span>'+lines.map(function(l){ return '<div class="q'+(l.c?" "+l.c:"")+'">'+l.h+'</div>'; }).join("");
+  }
+  function paintPost(){
+    $("#postBody").innerHTML="{\n"+(postId!=="none"?'  <span class="new">"gameId": '+postId+',</span>\n':"")+'  "title": "Tetris Effect",\n  "genre": "Puzzle",\n  "price": 39.99,\n  "releaseYear": 2018,\n  "multiplayer": false\n}';
+    var cs=document.querySelectorAll("[data-pid]"); for(var i=0;i<cs.length;i++) cs[i].classList.toggle("on",cs[i].getAttribute("data-pid")===postId);
+    var z=$("#swZero"); z.classList.toggle("off",!zeroOn); z.setAttribute("aria-pressed",zeroOn?"true":"false");
+  }
+  function markChips(){
+    var v=$("#gid").value.trim(), cs=document.querySelectorAll("[data-id]");
+    for(var i=0;i<cs.length;i++) cs[i].classList.toggle("on",cs[i].getAttribute("data-id")===v);
+  }
+
+  /* ---------- actions ---------- */
+  function readId(){
+    var t=$("#gid").value.trim();
+    if(!/^-?\d+$/.test(t)) return null;
+    return parseInt(t,10);
+  }
+  function doSave(){
+    var id=readId();
+    if(id===null){
+      tell("<b class=\"w\">gameId is an int</b>: it holds a whole number, such as 0 or 4. Type a number and press save again.","w");
+      return;
+    }
+    var obj={gameId:id,title:OBJ.title,genre:OBJ.genre,price:OBJ.price,releaseYear:OBJ.releaseYear,multiplayer:OBJ.multiplayer};
+    var r=save(obj);
+    if(r.kind==="insert"){
+      paintRows({made:r.id});
+      paintSql("INSERT","ins",[{h:insertSql(obj)}]);
+      $("#gid").value=String(r.id); markChips();
+      tell("The id was <b class=\"g\">0</b>, so save ran an <b class=\"g\">INSERT</b>. MySQL picked the next id, "+r.id+", and save handed it back: the object now says gameId "+r.id+".","g","save(game)   gameId 0  ->  INSERT, new row "+r.id);
+    } else if(r.kind==="update"){
+      paintRows({changed:r.id,old:r.old});
+      paintSql("UPDATE","upd",[{h:selectSql(r.id),c:"pre"},{h:updateSql(games[find(r.id)])}]);
+      tell("Row "+r.id+" exists, so save ran an <b class=\"y\">UPDATE</b>: <b class=\"w\">"+esc(r.old.title)+" is gone</b>, overwritten by Tetris Effect. A POST that carried this id would destroy a game: try it below.","w","save(game)   gameId "+r.id+"  ->  UPDATE row "+r.id);
+    } else if(r.kind==="same"){
+      paintRows({look:r.id});
+      paintSql("nothing to change","upd",[{h:selectSql(r.id)}]);
+      tell("Row "+r.id+" exists, so save treats this as an update. It read the row first and found every value already the same, so no UPDATE was needed. Still no new row.","y","save(game)   gameId "+r.id+"  ->  row "+r.id+" already holds these values");
+    } else {
+      paintRows();
+      paintSql("500 error","err",[{h:selectSql(r.id),c:"pre"},{h:"Row was already updated or deleted by another transaction",c:"err"}]);
+      tell("No row has id "+esc(r.id)+". save looked for it, found nothing, and <b class=\"w\">saved nothing</b>. The API would answer 500: a bug, never a choice. Only 0 means new.","w","save(game)   gameId "+r.id+"  ->  no such row, nothing saved");
+    }
+  }
+  function doPost(){
+    var arrived=postId==="none"?0:parseInt(postId,10);
+    var obj={gameId:zeroOn?0:arrived,title:OBJ.title,genre:OBJ.genre,price:OBJ.price,releaseYear:OBJ.releaseYear,multiplayer:OBJ.multiplayer};
+    var r=save(obj), line;
+    if(r.kind==="insert"){
+      paintRows({made:r.id}); paintSql("INSERT","ins",[{h:insertSql(obj)}]);
+      line="POST /games  ->  201, gameId "+r.id;
+      if(zeroOn&&arrived) tell("The body said gameId "+arrived+", but create set it to <b class=\"g\">0</b> first, so save ran an <b class=\"g\">INSERT</b>: row "+r.id+". "+esc(games[find(arrived)].title)+" is untouched.","g",line);
+      else if(zeroOn) tell("No gameId came in, and create set it to 0 anyway: save ran an <b class=\"g\">INSERT</b>, and MySQL chose row "+r.id+".","g",line);
+      else tell("No key, so the id arrived as 0 and save still inserted row "+r.id+". Without setGameId(0) that holds only while the client sends no id: try 3.","y",line);
+    } else if(r.kind==="update"){
+      paintRows({changed:r.id,old:r.old}); paintSql("UPDATE","upd",[{h:selectSql(r.id),c:"pre"},{h:updateSql(obj)}]);
+      tell("Without setGameId(0), save got id "+r.id+", a row that exists, and ran an UPDATE: <b class=\"w\">"+esc(r.old.title)+" is gone</b>, and the answer still says 201. A POST destroyed a game.","w","POST /games  ->  201, gameId "+r.id+"  (an UPDATE)");
+    } else {
+      paintRows({look:r.id}); paintSql("nothing to change","upd",[{h:selectSql(r.id)}]);
+      tell("Row "+r.id+" already holds Tetris Effect, so save had nothing to change, and still no new row: this POST added nothing. Reset brings the ten games back.","y","POST /games  ->  201, gameId "+r.id);
+    }
+  }
+
+  function intro(){
+    games=START.map(copyRow); nextId=11; postId="none"; zeroOn=true;
+    $("#gid").value="0"; markChips();
+    paintRows(); paintPost();
+    $("#sql").innerHTML='<span class="none">No statement yet. show-sql prints each one here.</span>';
+    tell("Ten games in the table, and one Game object with gameId <b class=\"y\">0</b>. Press <b class=\"y\">save(game)</b>, then try it again with id 4 and with id 42.");
+  }
+
+  $("#board").addEventListener("click",function(e){
+    var c=e.target.closest(".chip");
+    if(c&&c.hasAttribute("data-pid")){ postId=c.getAttribute("data-pid"); paintPost();
+      tell(postId==="none"?"The POST body has no gameId again. Press <b class=\"y\">Send the POST</b>.":"The POST body now carries <b class=\"y\">\"gameId\": "+postId+"</b>. Press <b class=\"y\">Send the POST</b>.",postId==="none"?"":"y"); return; }
+    if(c){ $("#gid").value=c.getAttribute("data-id"); markChips(); return; }
+    if(e.target.closest("#swZero")){ zeroOn=!zeroOn; paintPost();
+      tell(zeroOn?"<b class=\"g\">setGameId(0)</b> is back in create.":"<b class=\"w\">setGameId(0)</b> is taken out: create saves the game with the id it came with. Send the POST with gameId 3.",zeroOn?"g":"y"); }
+  });
+  $("#gid").addEventListener("input",markChips);
+  $("#gid").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); doSave(); } });
+  $("#bSave").addEventListener("click",doSave);
+  $("#bPost").addEventListener("click",doPost);
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"78-save-insert-or-update"});</script>
+</body>
+</html>

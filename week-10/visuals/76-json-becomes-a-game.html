@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSON Becomes a Game | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+  .zone.req{border-color:rgba(110,160,255,.35)}
+  .zone.obj{border-color:rgba(255,200,98,.3)}
+
+  /* the JSON body, key by key */
+  .rl{font-family:var(--mono);font-size:.84rem;margin:0 0 8px;color:#fff}
+  .rl b{font-weight:500;color:var(--gold);margin-right:6px}
+  .json{font-family:var(--mono);font-size:.8rem;line-height:1.5;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:8px 6px}
+  .brace{color:#cfe0ff;padding:0 6px}
+  .kv{display:flex;align-items:center;gap:6px;padding:3px 6px 3px 20px;border-radius:8px;transition:background .25s,opacity .25s;min-width:0}
+  .kv .txt{flex:1;min-width:0;overflow-wrap:anywhere;color:#cfe0ff}
+  .kv .key{color:#8fd0ff}
+  .kv .key.odd{color:#ffcb6b}
+  .kv .note{display:block;font-family:var(--body);font-size:.7rem;color:var(--muted)}
+  .kv.lit{background:rgba(255,200,98,.14)}
+  .kv.skip{opacity:.5}
+  .kv.skip .txt{text-decoration:line-through}
+  .kv.skip .note{color:#ffb0b0;text-decoration:none}
+  .x{font-family:var(--mono);font-size:.68rem;padding:2px 8px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .x:hover{border-color:var(--warn);color:#ffb0b0}
+  .x.rn:hover{border-color:var(--gold);color:var(--gold)}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-family:var(--mono);font-size:.74rem;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip:disabled{opacity:.35;cursor:default}
+
+  .verb{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-family:var(--mono);font-size:.84rem;color:#fff}
+  .vb{font-family:var(--mono);font-size:.78rem;padding:4px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .vb:hover{border-color:var(--accent);color:var(--ink)}
+  .vb.on{background:rgba(255,200,98,.14);border-color:var(--gold);color:var(--gold)}
+  .vb:disabled{opacity:.35;cursor:default}
+  .hdr{font-family:var(--mono);font-size:.74rem;color:var(--good);margin:0 0 8px;overflow-wrap:anywhere}
+  .hdr i{font-style:normal;color:var(--muted)}
+  .nobody{font-family:var(--mono);font-size:.8rem;color:var(--muted);padding:10px;border:1px dashed var(--line);border-radius:11px}
+  /* the controller: two methods on /games */
+  .ctl{border-radius:14px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
+  .ctl .ch{font-family:var(--disp);font-weight:500;font-size:.88rem;padding:6px 12px;border-bottom:1px solid var(--line);background:rgba(255,200,98,.06)}
+  .ctl .ch span{font-family:var(--mono);font-weight:400;font-size:.68rem;color:#c9a7ff;margin-left:8px}
+  .meth{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.76rem;transition:background .3s,box-shadow .3s}
+  .meth:last-child{border-bottom:0}
+  .meth .an{color:#c9a7ff}
+  .meth .nm{color:var(--gold)}
+  .meth.lit{background:rgba(255,200,98,.12);box-shadow:inset 3px 0 0 var(--gold)}
+
+  /* application.properties switch */
+  .props{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px dashed var(--line);background:rgba(0,0,0,.2)}
+  .sw{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:transparent;border:0;padding:0;cursor:pointer;color:var(--ink)}
+  .knob{flex-shrink:0;width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s;margin-top:1px}
+  .knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cfd8ea;transition:left .2s}
+  .sw.on .knob{background:rgba(70,217,138,.55)}
+  .sw.on .knob::after{left:19px;background:#fff}
+  .sw .pl{font-family:var(--mono);font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;line-height:1.45}
+  .sw.on .pl{color:#bff3d6}
+  .sw .pl i{display:block;font-style:normal;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .go{margin-top:12px;width:100%;font-family:var(--mono);font-size:.88rem;padding:10px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .go:hover{background:rgba(110,160,255,.28)}
+  .go:disabled{opacity:.35;cursor:default}
+
+  /* the Game object */
+  .card{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);overflow:hidden;transition:opacity .3s,border-color .3s}
+  .card.empty{opacity:.35}
+  .card.born{animation:born .4s ease}
+  .card.fail{border-color:rgba(255,106,106,.6)}
+  @keyframes born{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .card .ct{display:flex;justify-content:space-between;gap:8px;font-family:var(--disp);font-weight:500;font-size:.95rem;padding:8px 12px;border-bottom:1px solid var(--line);background:rgba(110,160,255,.08)}
+  .card .ct span{font-family:var(--mono);font-weight:400;font-size:.72rem;color:#bcd0ff}
+  .row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.82rem;transition:background .3s}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--muted);font-size:.74rem}
+  .row .v{color:var(--muted);overflow-wrap:anywhere}
+  .row .call{display:block;font-size:.68rem;color:var(--gold)}
+  .row.set .v{color:#fff}
+  .row.set{background:rgba(255,200,98,.1)}
+  .row.kept{box-shadow:inset 0 0 0 1px rgba(255,200,98,.55)}
+  .row.kept .call{color:var(--muted)}
+  .row.bad{background:rgba(255,106,106,.12)}
+  .row.bad .call{color:#ffb0b0}
+
+  .ans{border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);padding:10px 12px;min-height:64px}
+  .ans .st{font-family:var(--disp);font-weight:700;font-size:1.2rem;color:var(--muted);margin:0 0 6px}
+  .ans .st.ok{color:var(--good)} .ans .st.bad{color:var(--warn)}
+  .ans pre{margin:0;font-family:var(--mono);font-size:.74rem;line-height:1.5;color:#cfe0ff;white-space:pre-wrap;overflow-wrap:anywhere}
+  .ans pre.err{color:#ffb0b0}
+  .ans .none{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.board{grid-template-columns:1fr}}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}.row{grid-template-columns:86px minmax(0,1fr)}.kv{padding-left:10px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#76-json-becomes-a-game">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 4 &middot; Section 4-1 &middot; A request that carries data, @RequestBody</p>
+  <h1>JSON Becomes a Game</h1>
+  <p class="lede"><b>Choose the verb, change the keys, press Send, and watch Spring build the Game.</b></p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="col">
+        <div class="zone req">
+          <span class="hd">the body Insomnia sends</span>
+          <div class="verb" id="verb"><button class="vb" data-v="GET">GET</button><button class="vb on" data-v="POST">POST</button><span>/games</span></div>
+          <p class="hdr" id="hdr"><i>Content-Type:</i> application/json</p>
+          <div class="json" id="json"></div>
+          <div class="tools">
+            <button class="chip" id="bAdd">add "rating": 9</button>
+            <button class="chip" id="bRestore">restore the body</button>
+          </div>
+          <div class="props">
+            <button class="sw on" id="sw" aria-pressed="true"><span class="knob"></span><span class="pl"><i>application.properties</i>spring.jackson.deserialization.fail-on-null-for-primitives=false</span></button>
+          </div>
+          <button class="go" id="bSend">Send</button>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="zone obj">
+          <span class="hd">GameController: one address, two methods</span>
+          <div class="ctl"><div class="ch">GameController<span>/games</span></div>
+            <div class="meth" id="mGet"><span class="an">@GetMapping</span><span class="nm">getAll()</span></div>
+            <div class="meth" id="mPost"><span class="an">@PostMapping</span><span class="nm">create(@RequestBody Game game)</span></div></div>
+          <span class="hd">the parameter of create: @RequestBody Game game</span>
+          <div class="card empty" id="card"></div>
+        </div>
+        <div class="zone">
+          <span class="hd">the answer in Insomnia</span>
+          <div class="ans" id="ans"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The verb picks the method; a POST body becomes a Game.</b> GET /games and POST /games share an address and reach two methods. For the POST, Spring calls new Game(), then one setter per key. A key must match a field name letter for letter, a key with no setter is ignored, a missing key leaves the default.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var STEP=reduce?0:520;
+
+  var FIELDS=["gameId","title","genre","price","releaseYear","multiplayer"];
+  var DEFAULTS={gameId:"0",title:"null",genre:"null",price:"null",releaseYear:"0",multiplayer:"false"};
+  var SETTER={gameId:"setGameId",title:"setTitle",genre:"setGenre",price:"setPrice",releaseYear:"setReleaseYear",multiplayer:"setMultiplayer"};
+  var START=[{key:"title",val:'"Tetris Effect"'},{key:"genre",val:'"Puzzle"'},{key:"price",val:"39.99"},{key:"releaseYear",val:"2018"},{key:"multiplayer",val:"false"}];
+  var ERR400="JSON parse error: Cannot map `null` into type `int` (set `DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES` to 'false' to allow)";
+
+  var keys=[], propOn=true, nextId=11, timers=[], busy=false, verb="POST";
+
+  /* ---------- the model: deserialize the body into a Game ---------- */
+  function hasSetter(k){ return Object.prototype.hasOwnProperty.call(SETTER,k); }
+  /* returns {ok, steps:[{i,key,field|null,val}], obj, missing:[fields], ignored:[keys]} or {ok:false,error} */
+  function deserialize(body,allowNullPrimitives){
+    var present={};
+    body.forEach(function(p){ if(hasSetter(p.key)) present[p.key]=true; });
+    var missingPrim=["gameId","releaseYear","multiplayer"].filter(function(f){ return !present[f]; });
+    if(!allowNullPrimitives&&missingPrim.length) return {ok:false,error:ERR400,missingPrim:missingPrim};
+    var obj={}; FIELDS.forEach(function(f){ obj[f]=DEFAULTS[f]; });
+    var steps=[], ignored=[];
+    body.forEach(function(p,i){
+      if(hasSetter(p.key)){ obj[p.key]=p.val.replace(/^"|"$/g,""); steps.push({i:i,key:p.key,field:p.key,val:p.val}); }
+      else { ignored.push(p.key); steps.push({i:i,key:p.key,field:null,val:p.val}); }
+    });
+    var missing=FIELDS.filter(function(f){ return !present[f]; });
+    return {ok:true,obj:obj,steps:steps,missing:missing,ignored:ignored};
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function paintVerb(){
+    var bs=document.querySelectorAll(".vb"); for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on",bs[i].getAttribute("data-v")===verb);
+    $("#hdr").hidden=verb!=="POST"; $("#mGet").classList.remove("lit"); $("#mPost").classList.remove("lit");
+    var post=verb==="POST"; $("#bAdd").hidden=!post; $("#bRestore").hidden=!post; $("#sw").disabled=!post;
+  }
+  function paintJson(){
+    if(verb==="GET"){ $("#json").innerHTML='<div class="nobody">(no body: a GET has none)</div>'; return; }
+    var h='<div class="brace">{</div>';
+    keys.forEach(function(p,i){
+      var known=hasSetter(p.key);
+      h+='<div class="kv" id="kv'+i+'"><span class="txt"><span class="key'+(known?"":" odd")+'">"'+esc(p.key)+'"</span>: '+esc(p.val)+(i<keys.length-1?",":"")+'<span class="note" id="nt'+i+'"></span></span>';
+      if(p.key==="releaseYear"||p.key==="release_year") h+='<button class="x rn" data-rn="'+i+'" title="rename the key">'+(p.key==="releaseYear"?"rename":"undo")+'</button>';
+      h+='<button class="x" data-rm="'+i+'" title="remove this key" aria-label="remove '+esc(p.key)+'">x</button></div>';
+    });
+    if(!keys.length) h+='<div class="kv"><span class="txt" style="color:var(--muted)">(no keys)</span></div>';
+    h+='<div class="brace">}</div>';
+    $("#json").innerHTML=h;
+    $("#bAdd").disabled=keys.some(function(p){ return p.key==="rating"; });
+  }
+  function paintCard(state){
+    var card=$("#card");
+    if(!state){
+      card.className="card empty";
+      card.innerHTML='<div class="ct">Game<span>not built yet</span></div>'+FIELDS.map(function(f){ return '<div class="row"><span class="k">'+f+'</span><span class="v">?</span></div>'; }).join("");
+      return;
+    }
+    card.className="card born";
+    card.innerHTML='<div class="ct">Game<span>new Game()</span></div>'+FIELDS.map(function(f){
+      return '<div class="row" id="r_'+f+'"><span class="k">'+f+'</span><span class="v"><span id="v_'+f+'">'+DEFAULTS[f]+'</span><span class="call" id="c_'+f+'">default</span></span></div>';
+    }).join("");
+  }
+  function paintAnswer(kind,data){
+    var a=$("#ans");
+    if(!kind){ a.innerHTML='<span class="none">No answer yet.</span>'; return; }
+    if(kind==="ok") a.innerHTML='<p class="st ok">201 Created</p><pre>'+esc(data)+'</pre>';
+    else a.innerHTML='<p class="st bad">400 Bad Request</p><pre class="err">'+esc(data)+'</pre>';
+  }
+  function jsonOf(o,id){
+    function q(v){ return v==="null"?"null":'"'+v+'"'; }
+    return '{\n  "gameId": '+id+',\n  "title": '+q(o.title)+',\n  "genre": '+q(o.genre)+',\n  "price": '+o.price+',\n  "releaseYear": '+o.releaseYear+',\n  "multiplayer": '+o.multiplayer+'\n}';
+  }
+  function paintSwitch(){ var s=$("#sw"); s.classList.toggle("on",propOn); s.setAttribute("aria-pressed",propOn?"true":"false"); }
+  function clearTimers(){ timers.forEach(clearTimeout); timers=[]; busy=false; $("#bSend").disabled=false; }
+  function later(fn,ms){ if(!ms){ fn(); return; } timers.push(setTimeout(fn,ms)); }
+
+  function intro(){
+    clearTimers();
+    keys=START.map(function(p){ return {key:p.key,val:p.val}; });
+    propOn=true; nextId=11; verb="POST";
+    paintVerb(); paintJson(); paintSwitch(); paintCard(null); paintAnswer(null);
+    tell("A POST to /games, carrying a game in its body with five keys and no gameId. Press <b class=\"a\">Send</b> and watch the Game being built.");
+  }
+  function edited(msg){
+    clearTimers(); paintJson(); paintCard(null); paintAnswer(null);
+    tell(msg+" Press <b class=\"a\">Send</b>.","y");
+  }
+
+  /* ---------- the press ---------- */
+  function send(){
+    if(busy) return;
+    clearTimers(); paintJson();
+    $("#mGet").classList.toggle("lit",verb==="GET"); $("#mPost").classList.toggle("lit",verb==="POST");
+    if(verb==="GET"){
+      paintCard(null);
+      $("#ans").innerHTML='<p class="st ok">200 OK</p><pre>'+esc("[ the ten games, Stardew Valley to The Witcher 3 ]")+'</pre>';
+      tell("The verb decides: <b class=\"y\">GET /games</b> reaches getAll(), not create. A GET has no body, so no Game is built and nothing is added.","y","GET /games  ->  @GetMapping getAll()");
+      return;
+    }
+    var r=deserialize(keys,propOn);
+    if(!r.ok){
+      paintCard(true);
+      $("#card").className="card fail";
+      $("#card .ct span").textContent="never handed to create";
+      $("#r_gameId").className="row bad"; $("#c_gameId").textContent="no key: null cannot go into an int"; $("#v_gameId").textContent="null";
+      paintAnswer("err",'{\n  "status": 400,\n  "error": "Bad Request",\n  "message": "'+ERR400+'",\n  "path": "/games"\n}');
+      tell("There is no gameId key, and an <b class=\"y\">int</b> cannot hold null. Spring refuses with <b class=\"w\">400</b>; create never runs. Switch the line in application.properties on.","w","400  Cannot map `null` into type `int`");
+      return;
+    }
+    busy=true; $("#bSend").disabled=true;
+    paintCard(true);
+    tell("Step 1: <b class=\"a\">new Game()</b>. Every field starts at its default: 0, null or false.","","new Game()");
+    var t=STEP;
+    r.steps.forEach(function(s){
+      later(function(){
+        var prev=document.querySelectorAll(".kv.lit"); for(var j=0;j<prev.length;j++) prev[j].classList.remove("lit");
+        var kv=$("#kv"+s.i);
+        if(s.field){
+          kv.classList.add("lit");
+          $("#r_"+s.field).className="row set";
+          $("#v_"+s.field).textContent=s.val.replace(/^"|"$/g,"");
+          var isPrice=s.field==="price";
+          $("#c_"+s.field).textContent=isPrice?"setPrice("+s.val+" as a BigDecimal)":SETTER[s.field]+"("+s.val+")";
+          tell("Key <b class=\"y\">\""+esc(s.key)+"\"</b>: Spring calls <b class=\"y\">"+SETTER[s.field]+"</b>"+(isPrice?" with "+esc(s.val)+" as a BigDecimal":"")+".","y",isPrice?"setPrice("+s.val+" as a BigDecimal)":SETTER[s.field]+"("+s.val+")");
+        } else {
+          kv.classList.add("skip");
+          $("#nt"+s.i).textContent="no setter, ignored";
+          tell("Key <b class=\"w\">\""+esc(s.key)+"\"</b>: Game has no set"+esc(s.key.charAt(0).toUpperCase()+s.key.slice(1))+". The key is ignored, with no error.","y");
+        }
+      },t);
+      t+=STEP;
+    });
+    later(function(){
+      var prev=document.querySelectorAll(".kv.lit"); for(var j=0;j<prev.length;j++) prev[j].classList.remove("lit");
+      r.missing.forEach(function(f){ $("#r_"+f).className="row kept"; $("#c_"+f).textContent="no key: default kept"; });
+      var id=nextId++;
+      paintAnswer("ok",jsonOf(r.obj,id));
+      busy=false; $("#bSend").disabled=false;
+      var lost=r.missing.filter(function(f){ return f!=="gameId"; });
+      var parts=[];
+      if(r.ignored.length) parts.push("<b class=\"w\">"+r.ignored.map(function(k){ return "\""+esc(k)+"\""; }).join(", ")+"</b> matched no setter and "+(r.ignored.length>1?"were":"was")+" ignored");
+      if(lost.length) parts.push("<b class=\"y\">"+lost.join(", ")+"</b> got no key, so "+(lost.length>1?"they keep":"it keeps")+" the default");
+      if(!parts.length) tell("Five keys, five setters: the JSON became a Game. gameId stayed <b class=\"g\">0</b>, since there was no key for it. The answer is <b class=\"g\">201</b>.","g","new Game()  ->  "+r.steps.length+" setters");
+      else tell("Still <b class=\"g\">201</b>, no error: "+parts.join("; ")+". The answer shows it.","y","new Game()  ->  "+r.steps.filter(function(s){ return s.field; }).length+" setters");
+    },t);
+  }
+
+  $("#json").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-rm")){
+      var i=+b.getAttribute("data-rm"), k=keys[i].key; keys.splice(i,1);
+      edited("Key \""+esc(k)+"\" removed.");
+    } else if(b.hasAttribute("data-rn")){
+      var p=keys[+b.getAttribute("data-rn")];
+      p.key=p.key==="releaseYear"?"release_year":"releaseYear";
+      edited(p.key==="release_year"?"The key is now \"release_year\", the column name in MySQL.":"The key is \"releaseYear\" again.");
+    }
+  });
+  $("#bAdd").addEventListener("click",function(){ keys.push({key:"rating",val:"9"}); edited("Key \"rating\" added. Game has no rating field."); });
+  $("#bRestore").addEventListener("click",function(){ keys=START.map(function(p){ return {key:p.key,val:p.val}; }); edited("The body is back to its five keys."); });
+  $("#sw").addEventListener("click",function(){
+    propOn=!propOn; paintSwitch(); clearTimers(); paintJson(); paintCard(null); paintAnswer(null);
+    tell(propOn?"The line is in application.properties: a missing number becomes 0. Press <b class=\"a\">Send</b>.":"The line is gone: Spring Boot 4's default is back. Press <b class=\"a\">Send</b>.",propOn?"":"y");
+  });
+  $("#verb").addEventListener("click",function(e){
+    var b=e.target.closest(".vb"); if(!b||busy) return;
+    verb=b.getAttribute("data-v"); clearTimers(); paintVerb(); paintJson(); paintCard(null); paintAnswer(null);
+    tell(verb==="GET"?"A GET to the same address, <b class=\"a\">/games</b>. Press <b class=\"a\">Send</b>: which method runs?":"A POST again, with the game in its body and the Content-Type header. Press <b class=\"a\">Send</b>.",verb==="GET"?"y":"");
+  });
+  $("#bSend").addEventListener("click",send);
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"76-json-becomes-a-game"});</script>
+</body>
+</html>

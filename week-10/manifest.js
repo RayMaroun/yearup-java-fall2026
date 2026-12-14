@@ -4,7 +4,7 @@
 window.HUB_MANIFEST = {
   week: 10,
   title: "REST APIs with Spring Boot",
-  live: true,              // live 2026-12-14 for Modules 1 to 3: see "published" in assets/rest-run.js
+  live: true,              // live 2026-12-14, module by module: see "published" in assets/rest-run.js
   visuals: [
     { file: "01-what-an-api-is.html", title: "An API: Client, Server and Database", group: "Module 1 · The web", section: "1-1 How the web works", desc: "Ask from the front end and follow the request to the games and back. Try to make the server speak first, then change where the games live." },
     { file: "04-follow-a-request.html", title: "Follow a Request", group: "Module 1 · The web", section: "1-1 How the web works", desc: "Type an address and follow it hop by hop: the name, DNS, the IP address, the port, the program. Then put the hops of three requests in order." },

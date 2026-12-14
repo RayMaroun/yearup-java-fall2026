@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Load, Copy, Save | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:18px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+  .zone.put{border-color:rgba(255,200,98,.3)}
+
+  /* the request */
+  .req{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--mono);font-size:.9rem;margin:0 0 6px;color:#fff}
+  .req b{font-weight:500;color:var(--gold)}
+  .req input{width:64px;font-family:var(--mono);font-size:.9rem;color:#fff;background:rgba(255,200,98,.08);border:1px solid rgba(255,200,98,.5);border-radius:8px;padding:3px 7px;outline:0}
+  .req input:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,200,98,.25)}
+  .chip{font-family:var(--mono);font-size:.72rem;padding:3px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .from{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:0 0 10px}
+  .from b{font-weight:500;color:#c7a8ff}
+  pre.json{margin:0 0 6px;font-family:var(--mono);font-size:.78rem;line-height:1.6;color:#cfe0ff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  pre.json input{width:66px;font-family:var(--mono);font-size:.78rem;color:#fff;background:rgba(255,200,98,.08);border:1px solid rgba(255,200,98,.45);border-radius:6px;padding:1px 5px;outline:0}
+  pre.json input:focus{border-color:var(--gold)}
+  pre.json .gid{color:#ffb0b0}
+  .tog{font-family:var(--mono);font-size:.72rem;padding:4px 10px;border-radius:999px;cursor:pointer;border:1px dashed rgba(255,106,106,.5);background:transparent;color:#ffb0b0;transition:.15s;margin:0 0 4px}
+  .tog:hover{background:rgba(255,106,106,.1)}
+  .tog.on{border-style:solid;background:rgba(255,106,106,.14);color:#fff}
+
+  /* the three steps */
+  .steps{display:flex;flex-direction:column;gap:8px}
+  .step{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-family:var(--mono);font-size:.86rem;padding:9px 12px;border-radius:11px;cursor:pointer;
+    border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:#ffcb6b;transition:.15s}
+  .step:hover{border-color:var(--gold);background:rgba(255,200,98,.16)}
+  .step:disabled{opacity:.35;cursor:default}
+  .step .n{font-family:var(--disp);font-weight:700;font-size:1rem;width:22px;color:var(--gold)}
+  .step small{display:block;font-size:.7rem;color:var(--muted)}
+  .step.past{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.06);color:#bff3d6;opacity:.75}
+
+  /* the copy picture */
+  .cgrid{display:grid;grid-template-columns:104px minmax(0,1fr) 44px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-family:var(--mono);font-size:.8rem}
+  .cgrid > div{padding:6px 10px;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:break-word;display:flex;align-items:center}
+  .cgrid .h{font-family:var(--disp);font-size:.8rem;font-weight:500;background:rgba(110,160,255,.08);color:var(--ink);flex-direction:column;align-items:flex-start;justify-content:center}
+  .cgrid .h small{font-family:var(--mono);font-size:.62rem;color:#c7a8ff;font-weight:400}
+  .cgrid .k{color:var(--muted);font-size:.72rem}
+  .cgrid .ar{justify-content:center;color:var(--muted);opacity:.25;transition:opacity .25s,color .25s}
+  .cgrid .ar.lit{opacity:1;color:var(--good)}
+  .cgrid .ar.no{opacity:1;color:var(--warn);font-size:.9rem}
+  .cgrid .ar[data-cf]{cursor:pointer}
+  .cgrid .ar[data-cf]:not(.lit):not(.left){opacity:.6}
+  .cgrid .ar[data-cf]:hover{opacity:1;color:var(--gold)}
+  .cgrid .ar.left{opacity:1;color:var(--warn);font-size:.9rem}
+  .cgrid .ex.kept{outline:1px dashed var(--warn);outline-offset:-3px;color:#ffb0b0}
+  .cgrid .ex{color:var(--muted)}
+  .cgrid .ex.have{color:var(--ink)}
+  .cgrid .ex.none{color:var(--warn)}
+  .cgrid .idr{background:rgba(255,200,98,.06)}
+  .cgrid .last{border-bottom:0}
+  .old{color:var(--muted);text-decoration:line-through;margin-right:6px}
+  .new{color:var(--gold)}
+  .flash{animation:flash .5s ease}
+  @keyframes flash{from{background:rgba(70,217,138,.25)}to{background:transparent}}
+
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-weight:500;font-size:.62rem;letter-spacing:.08em;color:var(--muted);padding:5px 7px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:5px 7px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom;transition:background .3s}
+  td .old{display:block;margin:0;font-size:.68rem}
+  .tscroll{overflow-x:auto;scrollbar-color:rgba(255,255,255,.18) transparent;scrollbar-width:thin}
+  tr.look td{background:rgba(110,160,255,.12)}
+  tr.changed td{background:rgba(255,200,98,.1)}
+  tr.changed td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+  tr.untouched td{color:var(--muted)}
+  tr.untouched td:first-child{box-shadow:inset 3px 0 0 var(--muted)}
+  .console{margin-top:10px;font-family:var(--mono);font-size:.74rem;color:var(--muted);padding:8px 10px;border-radius:11px;background:rgba(0,0,0,.45);border:1px solid var(--line);overflow-wrap:anywhere;line-height:1.6}
+  .console b{font-weight:500;color:#bcd0ff}
+  .ans{margin-top:10px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .code{font-family:var(--disp);font-weight:700;font-size:1.6rem;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .code small{font-family:var(--body);font-weight:500;font-size:.8rem;margin-left:6px}
+  .code.s2{color:var(--good)} .code.s4{color:var(--warn)}
+  pre.body{flex:1;min-width:200px;margin:0;font-family:var(--mono);font-size:.72rem;line-height:1.5;color:#cfe0ff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:7px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:960px){.board{grid-template-columns:1fr}}
+  @media (max-width:600px){.caption{flex-direction:column}.cgrid{grid-template-columns:84px minmax(0,1fr) 20px minmax(0,1fr);font-size:.7rem}.cgrid > div{padding:6px 5px}.cgrid .k{font-size:.62rem}.cgrid .ex .old{display:block;margin:0;width:100%}.cgrid .ex{flex-wrap:wrap}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#81-load-copy-save">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 4 &middot; Section 4-2 &middot; The update pattern, PUT replaces everything</p>
+  <h1>Load, Copy, Save</h1>
+  <p class="lede"><b>Send a PUT for game 4, one step per press. Then leave something out.</b></p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="col">
+        <div class="zone put">
+          <span class="hd">the request</span>
+          <div class="req"><b>PUT</b><span>/games/</span><input id="pid" value="4" inputmode="numeric" spellcheck="false" autocomplete="off" aria-label="id in the path">
+            <button class="chip" data-id="4">4</button><button class="chip" data-id="9999">9999</button></div>
+          <p class="from">the id in the path: <b>@PathVariable int id</b></p>
+          <pre class="json" id="putBody"></pre>
+          <p class="from">the body: <b>@RequestBody Game game</b></p>
+          <button class="tog" id="bGid">add "gameId": 7 to the body</button>
+          <button class="tog" id="bOnly">send only "price"</button>
+        </div>
+        <div class="zone">
+          <span class="hd">update(id, game), one step per press</span>
+          <div class="steps">
+            <button class="step" id="s1"><span class="n">1</span><span>Load<small id="s1m">findById(4)</small></span></button>
+            <button class="step" id="s2"><span class="n">2</span><span>Copy<small>five setters, every field but the id</small></span></button>
+            <button class="step" id="s3"><span class="n">3</span><span>Save<small>save(existing)</small></span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="zone">
+          <span class="hd">inside update (press an arrow to leave that copy line out)</span>
+          <div class="cgrid" id="cgrid"></div>
+        </div>
+        <div class="zone">
+          <span class="hd">the games table in MySQL</span>
+          <div class="tscroll"><table>
+            <thead><tr><th>game_id</th><th>title</th><th>genre</th><th>price</th><th>release_year</th><th>multiplayer</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table></div>
+          <div class="console" id="console"></div>
+          <div class="ans"><span class="code" id="code"></span><pre class="body" id="resBody" hidden></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>update loads, copies every field, saves.</b> The id comes from the path, the new values from the body. Save sees the id of an existing row and runs an UPDATE on it. A copy line left out keeps the old value with no error. A key left out of the body arrives as null, 0 or false and is saved: PUT replaces everything.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38); var NB=String.fromCharCode(160);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var START=[
+    {gameId:1,title:"Stardew Valley",genre:"Simulation",price:"14.99",releaseYear:2016,multiplayer:true},
+    {gameId:2,title:"Hades",genre:"Action",price:"24.99",releaseYear:2020,multiplayer:false},
+    {gameId:3,title:"Minecraft",genre:"Sandbox",price:"29.99",releaseYear:2011,multiplayer:true},
+    {gameId:4,title:"Celeste",genre:"Platformer",price:"19.99",releaseYear:2018,multiplayer:false},
+    {gameId:5,title:"Rocket League",genre:"Sports",price:"0.00",releaseYear:2015,multiplayer:true},
+    {gameId:6,title:"Hollow Knight",genre:"Platformer",price:"14.99",releaseYear:2017,multiplayer:false},
+    {gameId:7,title:"Overcooked 2",genre:"Party",price:"24.99",releaseYear:2018,multiplayer:true},
+    {gameId:8,title:"Portal 2",genre:"Puzzle",price:"9.99",releaseYear:2011,multiplayer:true},
+    {gameId:9,title:"Elden Ring",genre:"Action",price:"59.99",releaseYear:2022,multiplayer:true},
+    {gameId:10,title:"The Witcher 3",genre:"RPG",price:"39.99",releaseYear:2015,multiplayer:false}
+  ];
+  var FIELDS=["title","genre","price","releaseYear","multiplayer"];
+  var SETTERS={title:"setTitle",genre:"setGenre",price:"setPrice",releaseYear:"setReleaseYear",multiplayer:"setMultiplayer"};
+
+  var games=[], step=0, req=null, existing=null, before=null, putPrice="9.99", putYear="2018", withGid=false, onlyPrice=false, copyOn={}, timers=[], effect={};
+
+  /* ---------- the model ---------- */
+  function copyRow(g){ return {gameId:g.gameId,title:g.title,genre:g.genre,price:g.price,releaseYear:g.releaseYear,multiplayer:g.multiplayer}; }
+  function findById(id){ for(var i=0;i<games.length;i++) if(games[i].gameId===id) return copyRow(games[i]); return null; }
+  function bodyGame(){
+    if(onlyPrice) return {gameId:withGid?7:0,title:null,genre:null,price:Number(putPrice).toFixed(2),releaseYear:0,multiplayer:false};
+    return {gameId:withGid?7:0,title:"Celeste",genre:"Platformer",price:Number(putPrice).toFixed(2),releaseYear:parseInt(putYear,10),multiplayer:false};
+  }
+  /* copy every field except the id */
+  function copyFields(target,src){ FIELDS.forEach(function(f){ target[f]=src[f]; }); return target; }
+  function save(g){
+    for(var i=0;i<games.length;i++) if(games[i].gameId===g.gameId){
+      var old=copyRow(games[i]);
+      var same=FIELDS.every(function(f){ return String(old[f])===String(g[f]); });
+      games[i]=copyRow(g);
+      return {same:same,old:old};
+    }
+    return null;
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function val(f,v){ if(v===null||v===undefined) return "null"; if(f==="multiplayer") return v?"true":"false"; return esc(v); }
+  function paintBody(){
+    var I=function(id,v){ return '<input id="'+id+'" value="'+esc(v)+'" spellcheck="false" autocomplete="off" aria-label="'+id+'">'; };
+    $("#putBody").innerHTML='{\n'+(withGid?'  <span class="gid">"gameId": 7,</span>\n':"")+(onlyPrice?'  "price": '+I("pPrice",putPrice)+'\n}':'  "title": "Celeste",\n  "genre": "Platformer",\n  "price": '+I("pPrice",putPrice)+',\n  "releaseYear": '+I("pYear",putYear)+',\n  "multiplayer": false\n}');
+    $("#bOnly").classList.toggle("on",onlyPrice);
+    $("#bOnly").textContent=onlyPrice?"send the full game again":'send only "price"';
+    $("#bGid").classList.toggle("on",withGid);
+    $("#bGid").textContent=withGid?'remove "gameId": 7 from the body':'add "gameId": 7 to the body';
+  }
+  function paintGrid(){
+    var b=req?req.game:bodyGame(), id=req?req.id:readId();
+    var exHead=existing?"existing":(step>=1?"existing":"existing");
+    var sub=step>=1?(existing?"loaded: row "+existing.gameId:"findById found nothing"):"not loaded yet";
+    var h='<div class="h"></div><div class="h">game<small>from the body</small></div><div class="h"></div><div class="h">'+exHead+'<small>'+esc(sub)+'</small></div>';
+    var rows=["gameId"].concat(FIELDS);
+    rows.forEach(function(f,ix){
+      var last=ix===rows.length-1?" last":"", idr=f==="gameId"?" idr":"";
+      var ar, ex;
+      if(f==="gameId"){
+        ar=step>=2?'<div class="ar no'+last+idr+'" title="not copied" aria-label="not copied">'+String.fromCharCode(10005)+'</div>':'<div class="ar'+last+idr+'">'+NB+'</div>';
+      } else {
+        if(!copyOn[f]) ar='<div class="ar left'+last+'" data-cf="'+f+'" role="button" tabindex="0" title="copy line left out: press to put it back">'+String.fromCharCode(10005)+'</div>';
+        else ar='<div class="ar'+(step>=2?" lit":"")+last+'" data-f="'+f+'" data-cf="'+f+'" role="button" tabindex="0" title="press to leave this copy line out">'+String.fromCharCode(8594)+'</div>';
+      }
+      if(step<1) ex='<div class="ex'+last+idr+'">'+NB+'</div>';
+      else if(!existing) ex='<div class="ex none'+last+idr+'">'+(f==="gameId"?"null":"")+'</div>';
+      else {
+        var v=val(f,existing[f]);
+        if(step>=2&&f!=="gameId"&&String(before[f])!==String(existing[f])) v='<span class="old">'+val(f,before[f])+'</span><span class="new">'+v+'</span>';
+        var kp=step>=2&&f!=="gameId"&&!copyOn[f]&&String(existing[f])!==String(b[f]);
+        ex='<div class="ex have'+(kp?" kept":"")+last+idr+'" data-x="'+f+'">'+v+'</div>';
+      }
+      h+='<div class="k'+last+idr+'">'+f+'</div><div class="'+last+idr+'">'+val(f,b[f])+'</div>'+ar+ex;
+    });
+    $("#cgrid").innerHTML=h;
+  }
+  function paintRows(){
+    $("#rows").innerHTML=games.map(function(g){
+      var cls="";
+      if(effect.look===g.gameId) cls="look";
+      if(effect.changed===g.gameId) cls="changed";
+      if(effect.untouched===g.gameId) cls="untouched";
+      var cells=["title","genre","price","releaseYear","multiplayer"].map(function(f){
+        var v=val(f,g[f]);
+        if(effect.changed===g.gameId&&String(effect.old[f])!==String(g[f])) v='<span class="old">'+val(f,effect.old[f])+'</span><span class="new">'+v+'</span>';
+        return "<td>"+v+"</td>";
+      });
+      return '<tr class="'+cls+'"><td>'+g.gameId+"</td>"+cells.join("")+"</tr>";
+    }).join("");
+  }
+  function paintSteps(){
+    $("#s1").disabled=!(step===0||step===3||step===-1);
+    $("#s2").disabled=step!==1;
+    $("#s3").disabled=step!==2;
+    $("#s1").classList.toggle("past",step>=1);
+    $("#s2").classList.toggle("past",step>=2);
+    $("#s3").classList.toggle("past",step>=3);
+    var id=readId(); $("#s1m").textContent="findById("+(id===null?"?":id)+")";
+  }
+  function paintAnswer(status,body){
+    var c=$("#code"), p=$("#resBody");
+    if(!status){ c.className="code"; c.textContent=""; p.hidden=true; return; }
+    c.className="code "+(status<300?"s2":"s4");
+    c.innerHTML=status+"<small>"+(status===200?"OK":"Not Found")+"</small>";
+    p.hidden=false; p.textContent=body;
+  }
+  function setConsole(lines){ $("#console").innerHTML=lines.length?lines.map(function(l){ return "<b>"+esc(l)+"</b>"; }).join("<br>"):"console: nothing yet"; }
+  function paintChips(){ var v=$("#pid").value.trim(), cs=document.querySelectorAll(".chip"); for(var i=0;i<cs.length;i++) cs[i].classList.toggle("on",cs[i].getAttribute("data-id")===v); }
+  function paintAll(){ paintBody(); paintGrid(); paintRows(); paintSteps(); paintChips(); }
+
+  /* ---------- actions ---------- */
+  function readId(){ var t=$("#pid").value.trim(); return /^\d{1,9}$/.test(t)?parseInt(t,10):null; }
+  function q(v){ return v===null?"null":'"'+v+'"'; }
+  function gameJson(g){ return '{"gameId":'+g.gameId+',"title":'+q(g.title)+',"genre":'+q(g.genre)+',"price":'+g.price+',"releaseYear":'+g.releaseYear+',"multiplayer":'+g.multiplayer+'}'; }
+  function restart(msg){
+    timers.forEach(clearTimeout); timers=[];
+    step=0; req=null; existing=null; before=null; effect={};
+    paintGrid(); paintRows(); paintSteps(); paintChips(); paintAnswer(null); setConsole([]);
+    if(msg) tell(msg,"y");
+  }
+  function doLoad(){
+    var id=readId();
+    putPrice=$("#pPrice").value.trim(); if($("#pYear")) putYear=$("#pYear").value.trim();
+    if(id===null){ tell("The id in the path is an int: type a whole number, such as 4.","w"); return; }
+    if(!/^\d+(\.\d{1,2})?$/.test(putPrice)){ tell("Type the price as a number, such as 9.99.","w"); return; }
+    if(!onlyPrice&&!/^\d{4}$/.test(putYear)){ tell("Type the release year as a whole number, such as 2018.","w"); return; }
+    restart();
+    req={id:id,game:bodyGame()};
+    existing=findById(id); before=existing?copyRow(existing):null;
+    step=existing?1:-1;
+    effect={look:existing?id:null};
+    setConsole(["Hibernate: select ... from games g1_0 where g1_0.game_id=?"]);
+    paintGrid(); paintRows(); paintSteps();
+    if(!existing){
+      paintAnswer(404,'{"timestamp":"...","status":404,"error":"Not Found","message":"No game with id '+id+'","path":"/games/'+id+'"}');
+      tell("<b class=\"w\">Load found nothing</b>: no row has id "+id+". update returns null, the controller answers 404. Copy and Save never run.","w","findById("+id+")  ->  nothing  ->  404 Not Found");
+      return;
+    }
+    tell("<b class=\"a\">Load</b>: findById("+id+") read row "+id+" from MySQL. The loaded game is <b>"+esc(existing.title)+"</b> as it is now, id "+id+" included.","","Game existing = findById("+id+")");
+  }
+  function doCopy(){
+    if(step!==1) return;
+    step=2;
+    FIELDS.forEach(function(f){ if(copyOn[f]) existing[f]=req.game[f]; });
+    paintGrid(); paintSteps();
+    if(!reduce){
+      var ars=document.querySelectorAll(".ar[data-f]");
+      for(var i=0;i<ars.length;i++) ars[i].classList.remove("lit");
+      FIELDS.forEach(function(f,k){ timers.push(setTimeout(function(){
+        var a=document.querySelector('.ar[data-f="'+f+'"]'), x=document.querySelector('.ex[data-x="'+f+'"]');
+        if(a) a.classList.add("lit"); if(x) x.classList.add("flash");
+      },140*k)); });
+    }
+    var changed=FIELDS.filter(function(f){ return String(before[f])!==String(existing[f]); });
+    var n=FIELDS.filter(function(f){ return copyOn[f]; }).length;
+    if(n<5){ tell("<b class=\"y\">Copy</b>: only "+n+" setters this time. "+FIELDS.filter(function(f){ return !copyOn[f]; }).join(", ")+" was left out, so the loaded game keeps its old value there, with no error. Press Save.","y","existing.setTitle(game.getTitle());  ...  "+n+" lines"); return; }
+    tell("<b class=\"y\">Copy</b>: five setters, one per field, move the body values onto the loaded game. "+(req.game.gameId?"The body said gameId 7, but there is no setter line for the id: ":"No setter for the id: ")+"the loaded game keeps <b class=\"y\">"+existing.gameId+"</b>. "+(changed.length?"Changed: "+changed.join(", ")+".":"Every value was already the same."),"y","existing.setTitle(game.getTitle());  ...  five lines");
+  }
+  function doSave(){
+    if(step!==2) return;
+    step=3;
+    var r=save(existing);
+    var json=gameJson(existing);
+    if(r.same){
+      effect={look:existing.gameId};
+      setConsole(["Hibernate: select ... from games g1_0 where g1_0.game_id=?"]);
+      tell("<b class=\"g\">200 OK</b>. Save saw id "+existing.gameId+", a row that exists, so this is an update. Row "+existing.gameId+" already held every value, so no UPDATE was needed.","g","save(existing)  ->  200 OK");
+    } else {
+      effect={changed:existing.gameId,old:r.old};
+      if(req.game.gameId===7&&existing.gameId!==7) effect.untouched=7;
+      setConsole(["Hibernate: select ... from games g1_0 where g1_0.game_id=?","Hibernate: update games set ... where game_id=?"]);
+      tell("<b class=\"g\">200 OK</b>. Save saw id "+existing.gameId+", a row that exists, so it ran an <b class=\"y\">UPDATE</b> on row "+existing.gameId+", not an INSERT."+(effect.untouched?" Row 7 is untouched: the id comes from the path.":"")+" The answer is the game as saved.","g","save(existing)  ->  update games set ...  ->  200 OK");
+    }
+    paintAnswer(200,json); paintRows(); paintSteps();
+    var kept=FIELDS.filter(function(f){ return !copyOn[f]&&String(existing[f])!==String(req.game[f]); });
+    var NAMES={title:"setTitle",genre:"setGenre",price:"setPrice",releaseYear:"setReleaseYear",multiplayer:"setMultiplayer"};
+    if(kept.length){ var k=kept[0];
+      tell("<b class=\"g\">200 OK</b>, no error, nothing red. But the body said "+k+" "+val(k,req.game[k])+" and row "+existing.gameId+" still says <b class=\"w\">"+val(k,existing[k])+"</b>: "+NAMES[k]+" was left out, so the old value survived. The answer shows it, if you look.","w","200 OK   "+json); }
+    else if(onlyPrice) tell("<b class=\"g\">200 OK</b>, and Celeste lost its title and genre. PUT means the full new version: the keys that were not sent arrived as <b class=\"w\">null, 0 and false</b>, were copied, and were saved. Send every field, even the ones you did not change.","w","200 OK   "+json);
+  }
+
+  function intro(){
+    games=START.map(copyRow); putPrice="9.99"; putYear="2018"; withGid=false; onlyPrice=false;
+    FIELDS.forEach(function(f){ copyOn[f]=true; });
+    $("#pid").value="4";
+    paintBody(); restart();
+    tell("PUT /games/4 with a full new Celeste: the price goes from 19.99 to 9.99. Press <b class=\"y\">1 Load</b>, then Copy, then Save.");
+  }
+
+  $("#board").addEventListener("click",function(e){
+    var c=e.target.closest(".chip");
+    if(c){ $("#pid").value=c.getAttribute("data-id"); restart("The path now says /games/"+c.getAttribute("data-id")+". Press 1 Load."); paintGrid(); }
+  });
+  $("#cgrid").addEventListener("click",function(e){
+    var a=e.target.closest("[data-cf]"); if(!a) return;
+    var f=a.getAttribute("data-cf"); copyOn[f]=!copyOn[f];
+    restart(copyOn[f]?"The copy line for "+f+" is back. Press 1 Load.":"update now copies every field except "+f+"."+(f==="releaseYear"?" Type a new year in the body,":" Change it in the body if you can,")+" then press 1 Load.");
+  });
+  $("#cgrid").addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.hasAttribute("data-cf")){ e.preventDefault(); e.target.click(); } });
+  $("#bOnly").addEventListener("click",function(){
+    putPrice=$("#pPrice").value; if($("#pYear")) putYear=$("#pYear").value;
+    onlyPrice=!onlyPrice; paintBody(); restart(onlyPrice?"The body now carries only the new price. Which values will row 4 hold? Press 1 Load.":"The body carries the full game again.");
+  });
+  $("#bGid").addEventListener("click",function(){
+    putPrice=$("#pPrice").value; if($("#pYear")) putYear=$("#pYear").value;
+    withGid=!withGid; paintBody(); restart(withGid?"The body now also says \"gameId\": 7. Which row will change? Press 1 Load.":"The body carries no gameId again.");
+  });
+  $("#pid").addEventListener("input",function(){ restart("The path changed. Press 1 Load to send the request."); });
+  $("#pid").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); doLoad(); } });
+  $("#putBody").addEventListener("input",function(){ putPrice=$("#pPrice").value; if($("#pYear")) putYear=$("#pYear").value; if(step!==0){ restart("The body changed. Press 1 Load to send it."); } else paintGrid(); });
+  $("#putBody").addEventListener("keydown",function(e){ if(e.key==="Enter"&&e.target.tagName==="INPUT"){ e.preventDefault(); doLoad(); } });
+  $("#s1").addEventListener("click",doLoad);
+  $("#s2").addEventListener("click",doCopy);
+  $("#s3").addEventListener("click",doSave);
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"81-load-copy-save"});</script>
+</body>
+</html>

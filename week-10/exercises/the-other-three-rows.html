@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Other Three Rows | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.9em;color:#bcd0ff;overflow-wrap:anywhere}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:18px}
+  @media (max-width:860px){.cols{grid-template-columns:1fr}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff}
+  .brief .no{color:var(--muted)}
+  .setup{margin-top:14px} .setup p{margin:0;font-size:.95rem;line-height:1.6;color:var(--ink)} .setup b{color:#fff} .setup a{color:var(--gold,#ffd27a)}
+
+  /* the flow picture */
+  .flowbox{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px}
+  .reqs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+  .reqs button{font-family:var(--mono);font-size:.76rem;padding:6px 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);transition:.15s}
+  .reqs button:hover{border-color:var(--accent);color:var(--accent)}
+  .reqs button[aria-pressed="true"]{background:rgba(110,160,255,.16);border-color:rgba(110,160,255,.6);color:#fff}
+  .flow{display:flex;align-items:stretch;gap:0}
+  .node{flex:1 1 0;min-width:0;border:1px solid var(--line);border-radius:14px;padding:10px 11px;background:rgba(255,255,255,.03);
+    transition:opacity .25s,border-color .25s,background .25s}
+  .node .k{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+  .node .h{font-family:var(--mono);font-size:.8rem;color:var(--gold);line-height:1.35;overflow-wrap:anywhere}
+  .node .s{font-size:.8rem;color:var(--ink);line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
+  .node.req .h{color:#bcd0ff}
+  .node.off{opacity:.3}
+  .node.stop{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.08)}
+  .node.stop .h{color:var(--warn)}
+  .node.ans{border-color:rgba(110,160,255,.5)}
+  .node.ans .h{font-family:var(--disp);font-size:1.05rem;color:#fff}
+  .node.ans.g{border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.07)} .node.ans.g .h{color:var(--good)}
+  .node.ans.w{border-color:rgba(255,106,106,.7);background:rgba(255,106,106,.08)} .node.ans.w .h{color:var(--warn)}
+  .arr{flex:0 0 22px;display:grid;place-items:center;color:var(--muted);font-size:.9rem}
+  .arr.off{opacity:.25}
+  .fcap{margin:14px 0 0;padding:10px 0 0 14px;border-left:3px solid var(--accent);font-size:.95rem;line-height:1.5;color:var(--ink)}
+  .fcap.g{border-left-color:var(--good)} .fcap.w{border-left-color:var(--warn)}
+  @media (max-width:860px){.flow{flex-direction:column}.arr{flex-basis:20px}.arr span{display:inline-block;transform:rotate(90deg)}}
+
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent;cursor:pointer}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .num.think{color:var(--gold)}
+  .step .txt{flex:1;min-width:0;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step .txt .th{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
+    border:1px solid rgba(255,200,98,.45);border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  @media (max-width:600px){.step .dt{padding-left:14px}.step .hd{gap:9px;padding:10px 11px}}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .console{font-family:var(--mono);font-size:.76rem;line-height:1.6;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+  .console + .console{margin-top:8px}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.7);margin-bottom:4px;white-space:normal}
+  .console .rq{color:#bcd0ff}
+  .console .mu{color:rgba(132,150,182,.75)}
+  .console .w{color:#ff9a9a}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck,.checks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .checks li{font-size:.88rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(70,217,138,.5)}
+  .checks li .ex{color:var(--good)}
+  .checks li .wb{color:var(--muted)}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:600px){.stage{padding:12px}.box,.flowbox{padding:12px 13px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#the-other-three-rows">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 4 &middot; Section 4-2 &middot; Exercise 7</p>
+  <h1>The Other Three Rows</h1>
+  <p class="lede"><b>Create, replace and remove sneakers, each with the status your design promised.</b></p>
+
+  <div class="stage">
+    <p class="lab">Pick a request and follow it through your layers</p>
+    <div class="flowbox">
+      <div class="reqs" id="reqs"></div>
+      <div class="flow" id="flow"></div>
+      <p class="fcap" id="fcap"></p>
+    </div>
+
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>Your Sneaker Drops API can only read. You make it create, replace and remove sneakers, each with the status of your design from Module 1.</p>
+          <p><span class="no">No search and no rules on the data yet: those come in Module 5.</span></p>
+        </div>
+        <div class="box setup">
+          <p><b>Before you start.</b> Create a new project <b>sneaker-drops-5</b> with the wizard (Artifact sneaker-drops, with Spring Web, Spring Data JPA and MySQL Driver); the steps are on <a href="../exercises/new-project-old-code.html">New Project, Old Code</a>. Copy your packages and the lines of application.properties from sneaker-drops-4, or from the solution your instructor shared if you did not finish Exercise 6. Add the fail-on-null-for-primitives line from section 4-1, and put <code>@CrossOrigin</code> on SneakerController as in the demo. Run the app: GET /sneakers and GET /sneakers/1 answer as at the end of Exercise 6.</p>
+        </div>
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 15 done</span><div class="bar"><i id="progBar"></i></div><button type="button" id="bClear">Clear ticks</button></div>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">A request and its answer</p>
+          <div class="console"><div class="cl">Insomnia, Body menu on JSON</div><span class="rq">POST http://localhost:8080/sneakers</span>
+{"brand": "Lacoste", "model": "Campus 00s", "price": 110.00, "releaseYear": 2024, "limitedEdition": false}
+
+<span class="mu">201 Created</span>
+{"sneakerId": 13, "brand": "Lacoste", "model": "Campus 00s", "price": 110.00, "releaseYear": 2024, "limitedEdition": false}</div>
+          <div class="console"><span class="rq">DELETE http://localhost:8080/sneakers/9999</span>
+
+<span class="w">404 Not Found</span>
+{"status": 404, "error": "Not Found", "message": "No sneaker with id 9999", "path": "/sneakers/9999"}</div>
+          <p class="note">Yours will differ: 13 is the next id right after loading sneakerdrops-data.sql, and your message may be worded your own way, as long as it names the id.</p>
+        </div>
+        <div>
+          <p class="lab">Check your own work</p>
+          <ul class="checks">
+            <li><code>POST /sneakers</code> with Campus 00s: <span class="ex">201 and a new sneakerId</span>. <span class="wb">Workbench: one new row.</span></li>
+            <li><code>PUT /sneakers/13</code> with every field changed: <span class="ex">200, each new value in the answer</span>. <span class="wb">Workbench: the same values.</span></li>
+            <li><code>DELETE /sneakers/13</code>: <span class="ex">204 and an empty answer</span>. <span class="wb">Workbench: the row is gone.</span></li>
+            <li><code>PUT</code> and <code>DELETE</code> on <code>/sneakers/9999</code>: <span class="ex">404, the message names 9999</span>. <span class="wb">Workbench: unchanged.</span></li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>400 "Cannot map `null` into type `int`".</b> The body has no sneakerId and the fail-on-null-for-primitives line is not in application.properties.</li>
+            <li><b>415 Unsupported Media Type.</b> The Body menu in Insomnia is not on JSON.</li>
+            <li><b>201, but fields are null or 0.</b> A key does not match its field name: <code>releaseYear</code>, not <code>release_year</code>.</li>
+            <li><b>PUT answers 200, one value stays old.</b> The copy misses a field. Change every field at once and check each one.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links">
+            <a href="../visuals/78-save-insert-or-update.html">Save: Insert or Update?</a>
+            <a href="../visuals/76-json-becomes-a-game.html">JSON Becomes a Game</a>
+            <a href="../visuals/81-load-copy-save.html">Load, Copy, Save</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The status tells the client what happened.</b> 201 when a sneaker was made, 200 with what was saved, 204 when nothing is left to send back, 404 when the id is not there.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w10-the-other-three-rows";
+  function tags(s){ return s.replace(/\[\[(\w+)\]\]/g,function(m,n){ return AMP+"lt;"+n+AMP+"gt;"; }).replace(/\{amp\}/g,AMP+"amp;").replace(/\{lt\}/g,AMP+"lt;"); }
+
+  /* ---------- the flow picture ---------- */
+  var REQS=[
+    {label:"POST /sneakers", tone:"g",
+     say:"<b>201 Created</b>: the answer is the saved sneaker, with the id MySQL gave it.",
+     nodes:[{k:"Insomnia",h:"POST /sneakers",s:"Campus 00s in the body, no sneakerId"},
+            {k:"controller",h:"@PostMapping",s:"the sneaker from the body"},
+            {k:"service",h:"create",s:"hands it to save"},
+            {k:"repository",h:"save",s:"a new row"},
+            {k:"MySQL",h:"INSERT",s:"row 13 appears"}],
+     ans:{h:"201 Created",s:"the new sneaker, sneakerId 13",tone:"g"}},
+    {label:"PUT /sneakers/13", tone:"g",
+     say:"<b>200 OK</b> with the sneaker as saved. Every field comes from the body; the id comes from the path.",
+     nodes:[{k:"Insomnia",h:"PUT /sneakers/13",s:"the full new version in the body"},
+            {k:"controller",h:"@PutMapping",s:"id from the path, sneaker from the body"},
+            {k:"service",h:"update",s:"load, copy every field, save"},
+            {k:"repository",h:"findById, save",s:"the row exists"},
+            {k:"MySQL",h:"SELECT, UPDATE",s:"row 13 replaced"}],
+     ans:{h:"200 OK",s:"the sneaker as saved",tone:"g"}},
+    {label:"DELETE /sneakers/13", tone:"g",
+     say:"<b>204 No Content</b>: it worked and nothing is left to send back. The empty answer is correct.",
+     nodes:[{k:"Insomnia",h:"DELETE /sneakers/13",s:"no body"},
+            {k:"controller",h:"@DeleteMapping",s:"id from the path"},
+            {k:"service",h:"delete",s:"was it there? then remove it"},
+            {k:"repository",h:"deleteById",s:"removes the row"},
+            {k:"MySQL",h:"DELETE",s:"row 13 gone"}],
+     ans:{h:"204 No Content",s:"no body at all",tone:"g"}},
+    {label:"PUT /sneakers/9999", tone:"w",
+     say:"<b>404 Not Found</b>, not 200: nothing was replaced, so the answer says so and names the id.",
+     nodes:[{k:"Insomnia",h:"PUT /sneakers/9999",s:"a full sneaker in the body"},
+            {k:"controller",h:"@PutMapping",s:"id 9999 from the path"},
+            {k:"service",h:"update",s:"nothing to load: not there"},
+            {k:"repository",h:"findById",s:"finds nothing"},
+            {k:"MySQL",h:"SELECT",s:"no row 9999",st:"stop"}],
+     ans:{h:"404 Not Found",s:"the message names 9999",tone:"w"}}
+  ];
+  var cur=0;
+  function drawFlow(){
+    var r=REQS[cur], h="";
+    $("#reqs").innerHTML=REQS.map(function(q,i){ return '<button type="button" data-q="'+i+'" aria-pressed="'+(i===cur)+'">'+q.label+'</button>'; }).join("");
+    r.nodes.forEach(function(n,i){
+      if(i>0) h+='<div class="arr'+(n.st==="off"?" off":"")+'"><span>→</span></div>';
+      h+='<div class="node'+(i===0?" req":"")+(n.st?" "+n.st:"")+'"><p class="k">'+n.k+'</p><div class="h">'+n.h+'</div><div class="s">'+n.s+'</div></div>';
+    });
+    h+='<div class="arr"><span>→</span></div><div class="node ans '+(r.ans.tone||"")+'"><p class="k">answer</p><div class="h">'+r.ans.h+'</div><div class="s">'+r.ans.s+'</div></div>';
+    $("#flow").innerHTML=h;
+    var c=$("#fcap"); c.className="fcap"+(r.tone?" "+r.tone:""); c.innerHTML=r.say;
+  }
+  $("#reqs").addEventListener("click",function(e){ var b=e.target.closest("button[data-q]"); if(!b) return; cur=+b.getAttribute("data-q"); drawFlow(); });
+  drawFlow();
+
+  /* ---------- the steps, ticks kept on this browser ---------- */
+  var STEPS=[
+ {"t": "Add a method <code>create</code> to <code>SneakerService</code>, under <code>getById</code>. It receives a <code>Sneaker</code> named <code>sneaker</code> and returns the saved sneaker, with the id MySQL gave it. It always adds a new row, even when the sneaker arrives with an id, the way the lesson does it for a game.", "d": "A POST only ever adds. Look at the lesson table of what <code>save</code> does with each kind of id.", "ok": "SneakerService shows no red"},
+ {"t": "Add a method <code>create</code> to <code>SneakerController</code>, under <code>getById</code>. It answers a POST on <code>/sneakers</code>. It builds a <code>Sneaker</code> named <code>sneaker</code> from the body of the request, and answers <code>201 Created</code>, with the sneaker the service saved as the body.", "d": "In Insomnia, the Body menu must be on <b>JSON</b>, and the keys must match the field names letter for letter.", "ok": "201 Created with a new sneakerId, and the new row in Workbench"},
+ {"t": "Add a method <code>update</code> to <code>SneakerService</code>, under <code>create</code>. It receives an <code>int</code> named <code>id</code> and a <code>Sneaker</code> named <code>sneaker</code>, and returns a <code>Sneaker</code>. It replaces the saved sneaker that has that id: all five fields <code>brand</code>, <code>model</code>, <code>price</code>, <code>releaseYear</code> and <code>limitedEdition</code> take their values from <code>sneaker</code>, and the id stays the same. It returns the sneaker as it is now saved, or <code>null</code> when no sneaker has that id. The update pattern of the lesson fits here.", "d": "Count the fields: five must change, and the id must not.", "ok": "SneakerService shows no red"},
+ {"t": "Add a method <code>update</code> to <code>SneakerController</code>, under <code>create</code>. It answers a PUT on <code>/sneakers</code> followed by an id. It takes the id from the address, as an <code>int</code> named <code>id</code>, and builds a <code>Sneaker</code> named <code>sneaker</code> from the body of the request. It returns a <code>Sneaker</code>: what <code>update</code> of the service gives back.", "d": "The id comes from the path, the new version from the body. Change every field at once to catch a forgotten one.", "ok": "200 OK with each new value, and the same values in Workbench"},
+ {"t": "Add a method <code>delete</code> to <code>SneakerService</code>, under <code>update</code>. It receives an <code>int</code> named <code>id</code> and returns a <code>boolean</code>. It removes the sneaker with that id and returns <code>true</code>, or returns <code>false</code> when no sneaker has that id.", "d": "The service only says whether the row was there; the controller decides the status.", "ok": "SneakerService shows no red"},
+ {"t": "Add a method <code>delete</code> to <code>SneakerController</code>, under <code>update</code>. It answers a DELETE on <code>/sneakers</code> followed by an id, and takes the id from the address, as an <code>int</code> named <code>id</code>. It removes the sneaker through <code>delete</code> of the service and answers <code>204 No Content</code> with no body, the way the lesson does it for a game.", "d": "There is no body to send and none to get back: the empty answer is correct.", "ok": "204 No Content, an empty answer, and the row gone from Workbench"},
+ {"t": "Change <code>update</code> in <code>SneakerController</code> so that it answers 404 Not Found when no sneaker has that id, with a message that names the id, the same way your <code>getById</code> does.", "d": "Look at how your <code>getById</code> answers a missing id, and do the same here.", "ok": "PUT /sneakers/9999 answers 404, and the message names 9999"},
+ {"t": "Change <code>delete</code> in <code>SneakerController</code> so that it answers 404 Not Found when no sneaker has that id, with a message that names the id, the same way your <code>getById</code> does. The 204 answer stays for a sneaker that was removed.", "d": "The service says <code>false</code> when the row is not there; that is the moment to answer 404.", "ok": "DELETE /sneakers/9999 answers 404, and the message names 9999"},
+ {"t": "Send a <code>POST http://localhost:8080/sneakers</code> whose body carries <code>\"sneakerId\": 1</code> and the five keys of another sneaker.", "d": "Use the request of task 2 and add the id line at the top of the body.", "ok": "201 with a new id, not 1, and GET /sneakers/1 still answers the Air Max 90"},
+ {"t": "Send the <code>DELETE</code> of task 6 a second time, with the same id.", "d": "Open the request of task 6 again and send it without changing the id.", "ok": "the second DELETE answers 404, and the message names the id"},
+ {"t": "Push the project to GitHub.", "d": "Git &gt; Commit, a message that says what changed, then <b>Commit and Push</b>. No link to send.", "ok": "github.com shows your latest code in sneaker-drops-5"}
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); if(!Array.isArray(done)) done=[]; }catch(e){ done=[]; }
+  done=done.filter(function(i){ return typeof i==="number"&&i>=0&&i<STEPS.length; });
+  var stepsEl=$("#steps"), n0=0;
+  function render(){
+    n0=0;
+    stepsEl.innerHTML=STEPS.map(function(s,i){
+      var think=!!s.think; if(!think) n0++;
+      return '<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick" role="checkbox" aria-checked="'+(done.indexOf(i)>=0)+'" aria-label="done">✓</span><span class="num'+(think?" think":"")+'">'+(i+1)+'</span><span class="txt">'+(think?'<span class="th">New</span>':'')+tags(s.t)+'</span><span class="more">how</span></div>'+
+        '<div class="dt">'+tags(s.d)+'<span class="ok">'+tags(s.ok)+'</span></div></div>';
+    }).join("");
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(e.target.closest(".hd")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"exercises",current:"the-other-three-rows"});</script>
+</body>
+</html>
