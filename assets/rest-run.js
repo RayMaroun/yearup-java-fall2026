@@ -92,8 +92,8 @@ window.REST_RUN = {
    "day": "Mon Dec 21",
    "week": 11,
    "first": {
-    "file": "02-the-key-card.html",
-    "title": "The Key Card"
+    "file": "02-the-login-flow.html",
+    "title": "The Login Flow"
    },
    "last": {
     "file": "10-one-rule-per-endpoint.html",
