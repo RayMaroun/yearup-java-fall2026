@@ -3,7 +3,7 @@
  * (M1 to M7) and to step across the folder boundary (last visual of Module 5 <-> first visual of Module 6).
  * Generated from week-10/manifest.js and week-11/manifest.js: keep the first and last files in step with them. */
 window.REST_RUN = {
- "published": 4,
+ "published": 5,
  "title": "REST APIs with Spring Boot",
  "index": "week-10/index.html",
  "idPrefix": {

@@ -37,7 +37,7 @@ window.HUB_MANIFEST = {
     { file: "86-another-origin.html", title: "Another Origin", group: "Module 4 · Changing data", section: "4-2 Update and delete", desc: "Three callers ask one API for the games. Press GET on each, then flip the switch." },
     { file: "88-build-a-finder.html", title: "Build a Finder", group: "Module 5 · Finding and checking data", section: "5-1 Finder methods and search", desc: "Build a finder name from its words, or read a finished one piece by piece, and see the query and the games it returns." },
     { file: "91-the-same-address-a-shorter-list.html", title: "The Same Address, a Shorter List", group: "Module 5 · Finding and checking data", section: "5-1 Finder methods and search", desc: "Switch optional filters on GET /games on and off, then send the games through them one at a time." },
-    { file: "97-the-gates-a-body-passes.html", title: "The Gates a Body Passes", group: "Module 5 · Finding and checking data", section: "5-2 Validation", desc: "Pick who sends a body, put constraints on the Game's fields, and see which gates stop it." },
+    { file: "97-the-gates-a-body-passes.html", title: "The Gates a Body Passes", group: "Module 5 · Finding and checking data", section: "5-2 Validation", desc: "A rule is a gate on a field. Press a value for the title, the price or the year, and see which gate stops it. Then try every rule of the workbook, one at a time." },
     { file: "98-valid-on-and-off.html", title: "@Valid On and Off", group: "Module 5 · Finding and checking data", section: "5-2 Validation", desc: "Switch the rules and @Valid on and off, send a bad body, see how far it gets, and read which fields the 400 names." },
   ],
   reference: [

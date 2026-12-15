@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Finder | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+
+  /* the name being built */
+  .namebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:56px;padding:10px 12px;border-radius:14px;
+    border:1px solid rgba(110,160,255,.4);background:rgba(0,0,0,.35)}
+  .namebar .ph{font-family:var(--mono);font-size:.84rem;color:var(--muted)}
+  .wd{font-family:var(--mono);font-size:clamp(.95rem,1.9vw,1.25rem);padding:3px 2px;border-bottom:2px solid transparent;animation:pop .25s ease}
+  .wd.st{color:#c7a8ff;border-color:rgba(199,168,255,.6)}
+  .wd.fd{color:#bcd0ff;border-color:rgba(110,160,255,.7)}
+  .wd.kwd{color:var(--gold);border-color:rgba(255,200,98,.7)}
+  .wd.jn{color:var(--good);border-color:rgba(70,217,138,.7)}
+  .wd.bad{color:var(--warn);border-color:var(--warn);background:rgba(255,106,106,.12);border-radius:4px}
+  @keyframes pop{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
+  .wdc{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px}
+  .wdc small{font-family:var(--mono);font-size:.58rem;letter-spacing:.06em;color:var(--muted);padding:0 2px;white-space:nowrap}
+  .reads{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+  .reads .hd{margin:0 4px 0 0}
+  .rd{font-family:var(--mono);font-size:.74rem;padding:4px 10px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .rd:hover{border-color:var(--accent);color:var(--ink)}
+  .rd.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .nbtns{display:flex;gap:6px;margin-left:auto}
+  .mini{font-family:var(--mono);font-size:.74rem;padding:5px 10px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .mini:hover{border-color:var(--accent);color:var(--ink)}
+  .mini:disabled{opacity:.35;cursor:default}
+  .params{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:10px}
+  .param{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.78rem;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
+  .param input,.param select{width:84px;font-family:var(--mono);font-size:.8rem;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,200,98,.45);border-radius:7px;padding:3px 6px;outline:0}
+  .param select{width:auto}
+  .param input:focus,.param select:focus{border-color:var(--gold)}
+
+  /* tile tray */
+  .tray{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+  .grp .hd{margin-bottom:6px}
+  .tiles{display:flex;flex-wrap:wrap;gap:5px}
+  .tile{font-family:var(--mono);font-size:.8rem;padding:6px 10px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);transition:.15s}
+  .tile:hover{transform:translateY(-1px)}
+  .tile.st{border-color:rgba(199,168,255,.5);color:#d9c6ff}
+  .tile.fd{border-color:rgba(110,160,255,.5);color:#cfe0ff}
+  .tile.kwd{border-color:rgba(255,200,98,.5);color:#ffd88f}
+  .tile.jn{border-color:rgba(70,217,138,.5);color:#bff3d6}
+  .tile:disabled{opacity:.25;cursor:default;transform:none}
+
+  /* result */
+  .out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-top:14px}
+  .sql{font-family:var(--mono);font-size:clamp(.9rem,1.6vw,1.08rem);line-height:1.7;color:#bcd0ff;overflow-wrap:anywhere;font-variant-ligatures:none}
+  .sql .kw{color:#c7a8ff} .sql .str{color:var(--gold)}
+  .sql.dim{color:var(--muted);font-size:.84rem}
+  .err{margin-top:2px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,106,106,.5);background:rgba(255,106,106,.08)}
+  .err .big{font-family:var(--disp);font-weight:700;font-size:1.15rem;color:var(--warn);margin:0 0 6px}
+  .err .m{font-family:var(--mono);font-size:.78rem;color:#ffb0b0;overflow-wrap:anywhere}
+  .count{font-family:var(--disp);font-weight:700;font-size:1.45rem;color:var(--good);margin:10px 0 0;font-variant-numeric:tabular-nums}
+  .count small{font-family:var(--body);font-weight:500;font-size:.85rem;color:var(--muted);margin-left:6px}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.76rem;font-variant-numeric:tabular-nums}
+  th{text-align:left;font-weight:500;font-size:.62rem;letter-spacing:.08em;color:var(--muted);padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;transition:opacity .3s,background .3s}
+  .tscroll{overflow-x:auto}
+  tr.hit td{background:rgba(70,217,138,.12);color:#fff}
+  tr.hit td:first-child{box-shadow:inset 3px 0 0 var(--good)}
+  tr.miss td{opacity:.32}
+  td.ord{color:var(--good);font-weight:500;width:2em}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.out{grid-template-columns:1fr}}
+  @media (max-width:600px){.caption{flex-direction:column}.nbtns{margin-left:0;width:100%}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#88-build-a-finder">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 5 &middot; Section 5-1 &middot; Finder methods, the rules for building one</p>
+  <h1>Build a Finder</h1>
+  <p class="lede"><b>Build a method name from its words, or read a finished one. Spring runs the query.</b></p>
+
+  <div class="stage" id="board">
+    <div class="zone">
+      <span class="hd">the method name in GameRepository</span>
+      <div class="namebar" id="name">
+        <span class="nbtns"><button class="mini" id="bBack" title="take the last word off">take one off</button><button class="mini" id="bClear">clear</button></span>
+      </div>
+      <div class="params" id="params"></div>
+      <div class="reads" id="reads"></div>
+
+      <div class="tray" id="tray">
+        <div class="grp"><span class="hd">start</span><div class="tiles" id="tStart"></div></div>
+        <div class="grp"><span class="hd">a field of Game</span><div class="tiles" id="tField"></div></div>
+        <div class="grp"><span class="hd">how to compare</span><div class="tiles" id="tKey"></div></div>
+        <div class="grp"><span class="hd">join and sort</span><div class="tiles" id="tJoin"></div></div>
+      </div>
+    </div>
+
+    <div class="out">
+      <div class="zone">
+        <span class="hd">the query Spring builds from the name</span>
+        <div id="query"></div>
+      </div>
+      <div class="zone">
+        <span class="hd">the games table</span>
+        <div class="tscroll">
+          <table>
+            <thead><tr><th></th><th>game_id</th><th>title</th><th>genre</th><th>price</th><th>release_year</th><th>multiplayer</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A finder method is a repository method whose name is the query.</b> Spring reads it in pieces, left to right: findBy, a field of Game, then how to compare (no word means equals), And or Or before one more condition. Each value it needs is a parameter, in that order. A word that is not a field stops the app at startup.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var GAMES=[
+    [1,"Stardew Valley","Simulation",14.99,2016,true],[2,"Hades","Action",24.99,2020,false],
+    [3,"Minecraft","Sandbox",29.99,2011,true],[4,"Celeste","Platformer",19.99,2018,false],
+    [5,"Rocket League","Sports",0.00,2015,true],[6,"Hollow Knight","Platformer",14.99,2017,false],
+    [7,"Overcooked 2","Party",24.99,2018,true],[8,"Portal 2","Puzzle",9.99,2011,true],
+    [9,"Elden Ring","Action",59.99,2022,true],[10,"The Witcher 3","RPG",39.99,2015,false]
+  ];
+  /* fields of Game: word in the name, column, index in a row, kind. Rating and Name are not fields of Game. */
+  var FIELDS={
+    Title:{col:"title",i:1,kind:"text",def:"Knight"},
+    Genre:{col:"genre",i:2,kind:"text",def:"Action"},
+    Price:{col:"price",i:3,kind:"money",def:"20"},
+    ReleaseYear:{col:"release_year",i:4,kind:"int",def:"2017"},
+    Multiplayer:{col:"multiplayer",i:5,kind:"bool",def:"true"},
+    Rating:{fake:true}, Name:{fake:true}
+  };
+  var FIELD_ORDER=["Title","Genre","Price","ReleaseYear","Multiplayer","Rating","Name"];
+  var KEYS={
+    "":{sql:"=",kinds:["text","money","int","bool"]},
+    LessThan:{sql:"<",kinds:["money","int"]},
+    LessThanEqual:{sql:"<=",kinds:["money","int"]},
+    GreaterThan:{sql:">",kinds:["money","int"]},
+    GreaterThanEqual:{sql:">=",kinds:["money","int"]},
+    Between:{sql:"BETWEEN",kinds:["money","int"],two:true},
+    Containing:{sql:"LIKE",kinds:["text"]},
+    True:{sql:"= true",kinds:["bool"],none:true}
+  };
+  var KEY_ORDER=["LessThan","LessThanEqual","GreaterThan","GreaterThanEqual","Between","Containing","True"];
+  var MAXCOND=3;
+
+  /* words: [{t:"findBy"|"field"|"key"|"And"|"Or"|"OrderBy"|"dir", v}] ; values per condition */
+  var words=[], vals=[];
+
+  /* ---------- grammar ---------- */
+  function last(){ return words.length?words[words.length-1]:null; }
+  function inOrder(){ for(var i=0;i<words.length;i++) if(words[i].t==="OrderBy") return true; return false; }
+  function condCount(){ var n=0; words.forEach(function(w){ if(w.t==="field"&&!w.sort) n++; }); return n; }
+  function lastCondField(){ for(var i=words.length-1;i>=0;i--) if(words[i].t==="field"&&!words[i].sort) return words[i].v; return null; }
+  /* which tiles may come next */
+  function allowed(){
+    var L=last(), a={start:false,field:false,keys:[],join:false,order:false,dir:false};
+    if(!L){ a.start=true; return a; }
+    if(L.t==="findBy"||L.t==="And"||L.t==="Or"){ a.field=true; return a; }
+    if(L.t==="OrderBy"){ a.field=true; return a; }
+    if(L.t==="field"&&L.sort){ a.dir=true; return a; }
+    if(L.t==="dir") return a;
+    if(L.t==="field"){
+      var f=FIELDS[L.v];
+      if(!f.fake) KEY_ORDER.forEach(function(k){ if(KEYS[k].kinds.indexOf(f.kind)>=0) a.keys.push(k); });
+      a.join=condCount()<MAXCOND; a.order=true; return a;
+    }
+    if(L.t==="key"){ a.join=condCount()<MAXCOND; a.order=true; return a; }
+    return a;
+  }
+  function nameText(){ return words.map(function(w){ return w.t==="field"||w.t==="key"||w.t==="dir"?w.v:w.t; }).join(""); }
+  function fakeField(){ for(var i=0;i<words.length;i++) if(words[i].t==="field"&&FIELDS[words[i].v].fake) return words[i].v; return null; }
+  function complete(){ var L=last(); if(!L) return false; return L.t==="field"||L.t==="key"||L.t==="dir"; }
+  /* conditions: [{field, key, join}] and the sort */
+  function parse(){
+    var conds=[], sort=null, join=null, cur=null;
+    for(var i=0;i<words.length;i++){
+      var w=words[i];
+      if(w.t==="And"||w.t==="Or"){ join=w.t; continue; }
+      if(w.t==="OrderBy"){ cur=null; continue; }
+      if(w.t==="field"&&w.sort){ sort={field:w.v,dir:"Asc"}; continue; }
+      if(w.t==="dir"){ if(sort) sort.dir=w.v; continue; }
+      if(w.t==="field"){ cur={field:w.v,key:"",join:conds.length?join:null}; conds.push(cur); continue; }
+      if(w.t==="key"&&cur) cur.key=w.v;
+    }
+    return {conds:conds,sort:sort};
+  }
+
+  /* ---------- values ---------- */
+  function defaults(c){
+    var f=FIELDS[c.field], k=KEYS[c.key];
+    if(k.none) return [];
+    if(k.two) return f.kind==="int"?["2015","2018"]:["10","30"];
+    return [f.def];
+  }
+  function readVal(kind,t){
+    t=String(t).trim();
+    if(kind==="text") return t.length?{v:t}:{bad:"empty text"};
+    if(kind==="money") return /^\d+(\.\d{1,2})?$/.test(t)?{v:parseFloat(t)}:{bad:"\""+t+"\" is not a price"};
+    if(kind==="int") return /^\d{1,4}$/.test(t)?{v:parseInt(t,10)}:{bad:"\""+t+"\" is not a whole number"};
+    if(kind==="bool") return t==="true"||t==="false"?{v:t==="true"}:{bad:"\""+t+"\" is not true or false"};
+    return {bad:"?"};
+  }
+
+  /* ---------- running the query on the table, the MySQL way (text compares ignore case) ---------- */
+  function test(row,c,v){
+    var f=FIELDS[c.field], x=row[f.i];
+    if(c.key==="") return f.kind==="text"?String(x).toLowerCase()===String(v[0]).toLowerCase():x===v[0];
+    if(c.key==="LessThan") return x<v[0];
+    if(c.key==="GreaterThan") return x>v[0];
+    if(c.key==="LessThanEqual") return x<=v[0];
+    if(c.key==="GreaterThanEqual") return x>=v[0];
+    if(c.key==="Between") return x>=v[0]&&x<=v[1];
+    if(c.key==="Containing") return String(x).toLowerCase().indexOf(String(v[0]).toLowerCase())>=0;
+    if(c.key==="True") return x===true;
+        return false;
+  }
+  function run(q,values){
+    /* AND binds tighter than OR, as in SQL: split into OR groups */
+    var groups=[[]];
+    q.conds.forEach(function(c,i){ if(i>0&&c.join==="Or") groups.push([]); groups[groups.length-1].push(i); });
+    var hits=GAMES.filter(function(r){
+      return groups.some(function(g){ return g.every(function(i){ return test(r,q.conds[i],values[i]); }); });
+    });
+    if(q.sort){
+      var si=FIELDS[q.sort.field].i, d=1;
+      hits=hits.slice().sort(function(a,b){ var x=a[si],y=b[si]; if(typeof x==="string"){ x=x.toLowerCase(); y=y.toLowerCase(); } return x<y?-d:x>y?d:a[0]-b[0]; });
+    }
+    return hits;
+  }
+  function lit(kind,v){
+    if(kind==="text") return '<span class="str">\''+esc(v)+'\'</span>';
+    if(kind==="money") return Number(v).toFixed(2);
+    return esc(String(v));
+  }
+  function sqlFor(q,values){
+    var parts=q.conds.map(function(c,i){
+      var f=FIELDS[c.field], k=KEYS[c.key], v=values[i], s;
+      if(c.key==="Between") s=f.col+' <span class="kw">BETWEEN</span> '+lit(f.kind,v[0])+' <span class="kw">AND</span> '+lit(f.kind,v[1]);
+      else if(c.key==="Containing") s=f.col+' <span class="kw">LIKE</span> <span class="str">\'%'+esc(v[0])+'%\'</span>';
+      else if(k.none) s=f.col+" "+k.sql;
+      else s=f.col+" "+k.sql+" "+lit(f.kind,v[0]);
+      return (i>0?' <span class="kw">'+(c.join==="Or"?"OR":"AND")+'</span> ':"")+s;
+    }).join("");
+    var o=q.sort?'<br><span class="kw">ORDER BY</span> '+FIELDS[q.sort.field].col+' <span class="kw">ASC</span>':"";
+    return '<span class="kw">SELECT</span> * <span class="kw">FROM</span> games<br><span class="kw">WHERE</span> '+parts+o+";";
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function tileBtn(cls,label,data,on){ return '<button class="tile '+cls+'" data-w="'+data+'"'+(on?"":" disabled")+'>'+label+'</button>'; }
+  function paintTray(){
+    var a=allowed();
+    $("#tStart").innerHTML=tileBtn("st","findBy","findBy",a.start);
+    $("#tField").innerHTML=FIELD_ORDER.map(function(f){ return tileBtn("fd",f,"field:"+f,a.field); }).join("");
+    $("#tKey").innerHTML=KEY_ORDER.map(function(k){ return tileBtn("kwd",k,"key:"+k,a.keys.indexOf(k)>=0); }).join("")
+      +tileBtn("kwd","Asc","dir:Asc",a.dir);
+    $("#tJoin").innerHTML=tileBtn("jn","And","And",a.join)+tileBtn("jn","Or","Or",a.join)+tileBtn("jn","OrderBy","OrderBy",a.order);
+  }
+  function paintName(){
+    var bar=$("#name"), btns=bar.querySelector(".nbtns");
+    var html=words.map(function(w){
+      var cls=w.t==="findBy"?"st":w.t==="field"?(FIELDS[w.v].fake?"bad":"fd"):w.t==="key"||w.t==="dir"?"kwd":"jn";
+      var label=w.t==="field"||w.t==="key"||w.t==="dir"?w.v:w.t;
+      return '<span class="wdc"><span class="wd '+cls+'">'+label+'</span><small>'+role(w)+'</small></span>';
+    }).join("");
+    bar.innerHTML=(html||'<span class="ph">Start with findBy.</span>');
+    bar.appendChild(btns);
+    $("#bBack").disabled=!words.length; $("#bClear").disabled=!words.length;
+  }
+  function role(w){
+    if(w.t==="findBy") return "the start";
+    if(w.t==="field") return FIELDS[w.v].fake?"not a field":w.sort?"sort on":"a field";
+    if(w.t==="key") return "how to compare";
+    if(w.t==="dir") return "lowest first";
+    if(w.t==="OrderBy") return "sort by";
+    return "one more condition";
+  }
+  var READS=[
+    ["findBy","field:Genre","And","field:Multiplayer"],
+    ["findBy","field:ReleaseYear","key:LessThanEqual"],
+    ["findBy","field:Price","key:Between"],
+    ["findBy","field:Title","key:Containing"],
+    ["findBy","field:Genre","OrderBy","field:Price","dir:Asc"]
+  ];
+  function wordsOf(list){
+    var out=[];
+    list.forEach(function(d){
+      if(d.indexOf("field:")===0){ var L=out.length?out[out.length-1]:null; out.push({t:"field",v:d.slice(6),sort:!!(L&&L.t==="OrderBy")}); }
+      else if(d.indexOf("key:")===0) out.push({t:"key",v:d.slice(4)});
+      else if(d.indexOf("dir:")===0) out.push({t:"dir",v:d.slice(4)});
+      else out.push({t:d});
+    });
+    return out;
+  }
+  function nameOf(list){ return list.map(function(d){ return d.indexOf(":")>0?d.split(":")[1]:d; }).join(""); }
+  function paintReads(){
+    var cur=nameText();
+    $("#reads").innerHTML='<span class="hd">or read one</span>'+READS.map(function(r,i){ var n=nameOf(r); return '<button class="rd'+(n===cur?" on":"")+'" data-rd="'+i+'">'+n+'</button>'; }).join("");
+  }
+  function paintParams(q){
+    var box=$("#params");
+    if(fakeField()){ box.innerHTML=""; return; }
+    box.innerHTML=q.conds.map(function(c,i){
+      var f=FIELDS[c.field], k=KEYS[c.key];
+      if(!vals[i]||vals[i].key!==c.key||vals[i].field!==c.field) vals[i]={field:c.field,key:c.key,v:defaults(c)};
+      if(k.none) return "";
+      var ins=vals[i].v.map(function(v,j){
+        if(f.kind==="bool") return '<select data-i="'+i+'" data-j="'+j+'"><option'+(v==="true"?" selected":"")+'>true</option><option'+(v==="false"?" selected":"")+'>false</option></select>';
+        return '<input data-i="'+i+'" data-j="'+j+'" value="'+esc(v)+'" spellcheck="false" autocomplete="off" aria-label="value for '+f.col+'">';
+      }).join(c.key==="Between"?" and ":"");
+      return '<span class="param">'+f.col+" "+ins+'</span>';
+    }).join("");
+    vals.length=q.conds.length;
+  }
+  function paintRows(hits){
+    var order={}; if(hits) hits.forEach(function(r,n){ order[r[0]]=n+1; });
+    var list=GAMES;
+    if(hits){ var rest=GAMES.filter(function(r){ return !order[r[0]]; }); list=hits.concat(rest); }
+    $("#rows").innerHTML=list.map(function(r){
+      var cls=!hits?"":order[r[0]]?"hit":"miss";
+      return '<tr class="'+cls+'"><td class="ord">'+(hits&&order[r[0]]?order[r[0]]:"")+'</td><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+r[3].toFixed(2)+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>';
+    }).join("");
+  }
+
+  /* the whole answer, after every press */
+  function answer(rebuild){
+    paintName(); paintTray(); paintReads();
+    var q=parse(); if(rebuild) paintParams(q);
+    var name=nameText(), fake=fakeField(), Q=$("#query");
+    if(!words.length){
+      Q.innerHTML='<div class="sql dim">No name yet.</div>'; paintRows(null);
+      tell("Ten games in the table. Press <b class=\"a\">findBy</b>, then a field of Game, then how to compare.");
+      return;
+    }
+    if(fake){
+      Q.innerHTML='<div class="err"><p class="big">The app does not start</p><div class="m">PropertyReferenceException: No property \''+fake.charAt(0).toLowerCase()+fake.slice(1)+'\' found for type \'Game\'</div></div>';
+      paintRows(null);
+      tell("<b class=\"w\">"+esc(fake)+" is not a field of Game.</b> Spring reads every finder name when the app starts, finds no field called "+esc(fake.charAt(0).toLowerCase()+fake.slice(1))+", and stops before any request is sent."+(fake==="Name"?" The field is called title.":" Game has title, genre, price, releaseYear and multiplayer."),"w",name);
+      return;
+    }
+    if(!complete()){
+      Q.innerHTML='<div class="sql dim">'+(q.conds.length?"Not finished yet.":"Spring needs a field after findBy.")+'</div>'; paintRows(null);
+      var L=last();
+      tell(L.t==="findBy"?"Now a field of Game: what should the query look at?"
+        :L.t==="OrderBy"?"OrderBy needs a field to sort on."
+        :"After "+L.t+", the name needs another field.","",name);
+      return;
+    }
+    var values=[], bad=null;
+    q.conds.forEach(function(c,i){
+      var f=FIELDS[c.field];
+      values.push((vals[i]?vals[i].v:[]).map(function(t){ var r=readVal(f.kind,t); if(r.bad&&!bad) bad=r.bad+" for "+f.col; return r.v; }));
+    });
+    if(bad){
+      Q.innerHTML='<div class="err"><p class="big">Not a value of that kind</p><div class="m">'+esc(bad)+'</div></div>'; paintRows(null);
+      tell("The name is fine, but "+esc(bad)+". Type a value of the right kind.","w",name);
+      return;
+    }
+    var hits=run(q,values);
+    Q.innerHTML='<div class="sql">'+sqlFor(q,values)+'</div><p class="count">'+hits.length+'<small>game'+(hits.length===1?"":"s")+' come back</small></p>';
+    paintRows(hits);
+    var c0=q.conds[0];
+    var how=q.conds.map(function(c){ return c.field+(c.key?" "+c.key:" (equals)"); }).join(" then ");
+    var extra="";
+    var hasAnd=q.conds.some(function(c){ return c.join==="And"; }), hasOr=q.conds.some(function(c){ return c.join==="Or"; });
+    if(hasAnd) extra+=" And: a game must pass both.";
+    if(hasOr) extra+=" Or: passing one is enough.";
+    if(q.sort) extra+=" OrderBy sorts what comes back: the green numbers show the order.";
+    if(!c0.key&&q.conds.length===1&&!q.sort) extra=" With no comparing word, the field must be equal to the value.";
+    tell("Spring read the name word by word: find, By, "+how+". It wrote the query and returned <b class=\"g\">"+hits.length+" game"+(hits.length===1?"":"s")+"</b>."+extra,"g",name+"("+q.conds.map(function(c,i){ return KEYS[c.key].none?"":values[i].join(", "); }).filter(function(s){ return s!==""; }).join(", ")+")");
+  }
+
+  /* ---------- presses ---------- */
+  $("#tray").addEventListener("click",function(e){
+    var b=e.target.closest(".tile"); if(!b||b.disabled) return;
+    var d=b.getAttribute("data-w");
+    if(d==="findBy"||d==="And"||d==="Or"||d==="OrderBy") words.push({t:d});
+    else if(d.indexOf("field:")===0){ var L=last(); words.push({t:"field",v:d.slice(6),sort:!!(L&&L.t==="OrderBy")}); }
+    else if(d.indexOf("key:")===0) words.push({t:"key",v:d.slice(4)});
+    else if(d.indexOf("dir:")===0) words.push({t:"dir",v:d.slice(4)});
+    answer(true);
+  });
+  $("#reads").addEventListener("click",function(e){
+    var b=e.target.closest(".rd"); if(!b) return;
+    words=wordsOf(READS[+b.getAttribute("data-rd")]); vals=[]; answer(true);
+  });
+  $("#params").addEventListener("input",function(e){
+    var el=e.target, i=+el.getAttribute("data-i"), j=+el.getAttribute("data-j");
+    if(vals[i]) vals[i].v[j]=el.value;
+    answer(false);
+  });
+  $("#params").addEventListener("change",function(e){ var el=e.target; if(el.tagName==="SELECT"){ var i=+el.getAttribute("data-i"); vals[i].v[+el.getAttribute("data-j")]=el.value; answer(false); } });
+  $("#params").addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); answer(false); } });
+  $("#bBack").addEventListener("click",function(){ words.pop(); answer(true); });
+  $("#bClear").addEventListener("click",function(){ words=[]; vals=[]; answer(true); });
+  $("#bReset").addEventListener("click",function(){ words=[]; vals=[]; answer(true); });
+  answer(true);
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"88-build-a-finder"});</script>
+</body>
+</html>

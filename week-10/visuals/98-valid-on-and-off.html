@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@Valid On and Off | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+  .grp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:rgba(6,10,20,.5);min-width:0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:5px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .sw{display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:7px 10px;background:rgba(0,0,0,.25);color:var(--ink);font-family:var(--mono);font-size:.78rem;text-align:left;margin:0 0 6px}
+  .sw:last-child{margin:0}
+  .sw .knob{flex-shrink:0;width:36px;height:20px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
+  .sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .2s}
+  .sw.on .knob{background:var(--good)} .sw.on .knob::after{left:19px}
+  .sw.gold.on .knob{background:var(--gold)}
+  .path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;position:relative}
+  .st{position:relative;border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.03);min-height:112px;transition:opacity .3s,border-color .3s,background .3s}
+  .st::after{content:"\2192";position:absolute;right:-17px;top:40px;color:var(--muted);font-size:1rem}
+  .st:last-child::after{content:none}
+  .st .nm{font-family:var(--disp);font-weight:500;font-size:.92rem;margin:0 0 4px}
+  .st .what{font-size:.74rem;color:var(--muted);line-height:1.4}
+  .st .badge{display:inline-block;font-family:var(--mono);font-size:.66rem;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,200,98,.55);color:var(--gold);margin:0 0 6px}
+  .st .badge.off{border-style:dashed;border-color:var(--line);color:var(--muted)}
+  .st .res{display:block;font-family:var(--mono);font-size:.7rem;margin-top:6px;line-height:1.4;overflow-wrap:anywhere}
+  .st.pass{border-color:rgba(70,217,138,.6);background:rgba(70,217,138,.07)} .st.pass .res{color:var(--good)}
+  .st.stop{border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.1);box-shadow:0 0 22px -8px rgba(255,106,106,.8)} .st.stop .res{color:#ffb0b0}
+  .st.badsave{border-color:rgba(255,200,98,.7);background:rgba(255,200,98,.08)} .st.badsave .res{color:var(--gold)}
+  .st.dark{opacity:.28}
+  .low{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin-top:16px}
+  .go{font-family:var(--mono);font-size:.88rem;padding:10px 16px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:#ffcb6b;transition:.15s}
+  .go:hover{border-color:var(--gold);background:rgba(255,200,98,.16)}
+  .box{font-family:var(--mono);font-size:.72rem;line-height:1.55;color:#cfe0ff;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-height:60px;overflow-wrap:anywhere;white-space:pre-wrap;min-width:0}
+  .box .s{display:block;font-family:var(--disp);font-weight:700;font-size:1rem;margin:0 0 3px}
+  .box .s.ok{color:var(--good)} .box .s.no{color:var(--gold)} .box .s.err{color:var(--warn)} .box .none{color:var(--muted)}
+  .box .con{display:block;margin-top:4px;color:#ffb0b0}
+  .box .fk{color:var(--gold)}
+  .sw small{display:block;font-size:.62rem;color:var(--muted);overflow-wrap:anywhere}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.7rem}
+  th{text-align:left;font-weight:500;font-size:.6rem;color:var(--muted);padding:3px 5px;border-bottom:1px solid rgba(255,255,255,.16)}
+  td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+  tr.bad td{background:rgba(255,106,106,.12);color:#ffb0b0}
+  tr.new td{background:rgba(70,217,138,.1)}
+  .tscroll{overflow-x:auto}
+  @media (max-width:900px){.ctl{grid-template-columns:1fr}.path{grid-template-columns:1fr;gap:18px}.st{min-height:0}.st::after{content:"\2193";right:auto;left:50%;top:auto;bottom:-19px}.low{grid-template-columns:1fr}}
+  @media (max-width:600px){.caption{flex-direction:column}.stage{padding:14px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#98-valid-on-and-off">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 5 &middot; Section 5-2 &middot; @Valid, the 400 and what its body says</p>
+  <h1>@Valid On and Off</h1>
+  <p class="lede"><b>Switch the rules and @Valid, send the bad body, see how far it gets.</b></p>
+
+  <div class="stage" id="stage">
+    <div class="ctl">
+      <div class="grp"><span class="hd">request</span>
+        <div class="chips" id="reqs"><button class="chip on" data-r="post">POST /games</button><button class="chip" data-r="put1">PUT /games/1</button><button class="chip" data-r="put9999">PUT /games/9999</button></div></div>
+      <div class="grp"><span class="hd">body</span>
+        <div class="chips" id="bodies"><button class="chip on" data-b="bad">no title, price -50</button><button class="chip" data-b="ok">a valid Celeste</button></div></div>
+      <div class="grp"><span class="hd">the code</span>
+        <button class="sw" id="swRules" aria-pressed="false"><span class="knob"></span>rules on Game</button>
+        <button class="sw gold" id="swC" aria-pressed="false"><span class="knob"></span>@Valid on create (POST)</button>
+        <button class="sw gold" id="swU" aria-pressed="false"><span class="knob"></span>@Valid on update (PUT)</button>
+        <button class="sw" id="swList" aria-pressed="false"><span class="knob"></span><span>list each failing field<small>spring.web.error.include-binding-errors=always</small></span></button></div>
+    </div>
+
+    <div class="path" id="path">
+      <div class="st" id="p0"><div class="nm">The door</div><div class="what">Spring builds a Game from the body</div><span class="res" id="r0"></span></div>
+      <div class="st" id="p1"><span class="badge off" id="vb">no @Valid</span><div class="nm" id="mName">create</div><div class="what">the controller method</div><span class="res" id="r1"></span></div>
+      <div class="st" id="p2"><div class="nm">The service</div><div class="what" id="sWhat">sets the id to 0</div><span class="res" id="r2"></span></div>
+      <div class="st" id="p3"><div class="nm">save</div><div class="what">Hibernate writes the SQL</div><span class="res" id="r3"></span></div>
+      <div class="st" id="p4"><div class="nm">MySQL</div><div class="what">the games table</div><span class="res" id="r4"></span></div>
+    </div>
+
+    <div class="low">
+      <button class="go" id="bSend">Send</button>
+      <div class="box" id="resp"><span class="none">No answer yet.</span></div>
+      <div class="box"><div class="tscroll"><table><thead><tr><th>game_id</th><th>title</th><th>genre</th><th>price</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The rules do nothing at the door until @Valid asks for them.</b> Without it, the bad body runs through the method and the service, and Hibernate refuses it only at save: a 500 that blames the server. With @Valid, Spring answers 400 before the method runs: put it on POST and PUT. One line in application.properties makes the 400 name every field that failed.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var BODIES={
+    bad:{title:"",genre:"Action",price:"-50",releaseYear:2022,multiplayer:false,broken:2},
+    ok:{title:"Celeste",genre:"Platformer",price:"19.99",releaseYear:2018,multiplayer:false,broken:0}
+  };
+  var REQ={post:{verb:"POST",path:"/games",method:"create"},put1:{verb:"PUT",path:"/games/1",method:"update",id:1},put9999:{verb:"PUT",path:"/games/9999",method:"update",id:9999}};
+  var GAME1={id:1,title:"Stardew Valley",genre:"Simulation",price:"14.99"};
+
+  /* ---------- the model ---------- */
+  var st={req:"post",body:"bad",rules:false,validC:false,validU:false,list:false}, row1, added, nextId;
+  /* how far the request gets: reached = stations 0..4, stopAt, status, saved */
+  function run(s){
+    var r=REQ[s.req], b=BODIES[s.body], valid=r.method==="create"?s.validC:s.validU;
+    var checked=s.rules&&valid, bad=b.broken>0;
+    if(checked&&bad) return {reached:0,stopAt:0,status:400,why:"door"};
+    if(r.id===9999) return {reached:2,stopAt:2,status:404,why:"missing",checked:checked};
+    if(s.rules&&bad) return {reached:3,stopAt:3,status:500,why:"persist",checked:false};
+    return {reached:4,stopAt:-1,status:r.verb==="POST"?201:200,why:"saved",bad:bad,checked:checked};
+  }
+  function json(id,b){ return '{"gameId":'+id+',"title":"'+b.title+'","genre":"'+b.genre+'","price":'+b.price+',"releaseYear":'+b.releaseYear+',"multiplayer":false}'; }
+  function answer(s,o,newId){
+    var r=REQ[s.req], b=BODIES[s.body];
+    if(o.status===400) return {cls:"no",head:"400 Bad Request",text:'{"status":400,"error":"Bad Request","message":"Validation failed for object=\'game\'. Error count: 2",'+(s.list?'\n "errors": [\n  { FIELD"price", "rejectedValue": -50, "defaultMessage": "Price cannot be negative", ... },\n  { FIELD"title", "rejectedValue": "", "defaultMessage": "Title is required", ... }\n ],\n':"")+'"path":"'+r.path+'"}'};
+    if(o.status===404) return {cls:"no",head:"404 Not Found",text:'{"status":404,"error":"Not Found","message":"No game with id 9999","path":"/games/9999"}'};
+    if(o.status===500){
+      if(r.verb==="POST") return {cls:"err",head:"500 Internal Server Error",text:'{"status":500,"error":"Internal Server Error","message":"Validation failed for classes [com.pluralsight.gamelibrary.models.Game] during persist time ...","path":"/games"}'};
+      return {cls:"err",head:"500 Internal Server Error",text:'{"status":500,"error":"Internal Server Error","message":"Could not commit JPA transaction","path":"/games/1"}',con:"console: ConstraintViolationException: Validation failed for classes [com.pluralsight.gamelibrary.models.Game] during update time ..."};
+    }
+    return {cls:o.bad?"err":"ok",head:o.status===201?"201 Created":"200 OK",text:json(r.verb==="POST"?newId:1,b)};
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function paintCode(){
+    var r=REQ[st.req], valid=r.method==="create"?st.validC:st.validU;
+    $("#mName").textContent=r.method==="create"?"create":"update";
+    var vb=$("#vb"); vb.textContent=valid?"@Valid":"no @Valid"; vb.className="badge"+(valid?"":" off");
+    $("#sWhat").textContent=r.method==="create"?"sets the id to 0, calls save":"loads the game, copies the fields";
+    [["#swRules",st.rules],["#swC",st.validC],["#swU",st.validU],["#swList",st.list]].forEach(function(p){ var e=$(p[0]); e.classList.toggle("on",p[1]); e.setAttribute("aria-pressed",String(p[1])); });
+    Array.prototype.forEach.call(document.querySelectorAll("#reqs .chip"),function(c){ c.classList.toggle("on",c.getAttribute("data-r")===st.req); });
+    Array.prototype.forEach.call(document.querySelectorAll("#bodies .chip"),function(c){ c.classList.toggle("on",c.getAttribute("data-b")===st.body); });
+  }
+  function clearPath(){ for(var i=0;i<5;i++){ $("#p"+i).className="st"; $("#r"+i).textContent=""; } }
+  function paintPath(o){
+    var r=REQ[st.req], valid=r.method==="create"?st.validC:st.validU;
+    for(var i=0;i<5;i++){
+      var el=$("#p"+i), cls="pass";
+      if(i>o.reached) cls="dark"; else if(i===o.stopAt) cls="stop";
+      if(o.why==="saved"&&o.bad&&i===4) cls="badsave";
+      el.className="st "+cls;
+    }
+    var door=!st.rules&&valid?"@Valid, but no rules to check":!st.rules?"no rules":!valid?"rules there, nobody asks: not checked":(BODIES[st.body].broken?"checked: 2 rules broken":"checked: every rule passes");
+    $("#r0").textContent=door;
+    if(o.reached>=1) $("#r1").textContent="runs";
+    if(o.reached>=2) $("#r2").textContent=o.why==="missing"?"no game 9999: null":"runs";
+    if(o.reached>=3) $("#r3").textContent=o.why==="persist"?"Hibernate checks the rules: refused":(r.verb==="POST"?"INSERT":"UPDATE");
+    if(o.reached>=4) $("#r4").textContent=o.bad?"bad row saved":"saved";
+  }
+  function paintRows(){
+    var all=[row1].concat(added);
+    $("#rows").innerHTML=all.map(function(g,i){
+      var cls=g.bad?"bad":g.fresh?"new":"";
+      return '<tr class="'+cls+'"><td>'+g.id+'</td><td>'+(g.title===""?"(empty)":esc(g.title))+'</td><td>'+esc(g.genre)+'</td><td>'+esc(g.price)+'</td></tr>'+(i===0?'<tr><td colspan="4" style="color:var(--muted)">rows 2 to 10</td></tr>':"");
+    }).join("");
+  }
+
+  /* ---------- actions ---------- */
+  function doSend(){
+    var r=REQ[st.req], b=BODIES[st.body], o=run(st), newId=null;
+    if(o.why==="saved"){
+      var row={title:b.title,genre:b.genre,price:Number(b.price).toFixed(2),bad:o.bad,fresh:!o.bad};
+      if(r.verb==="POST"){ newId=nextId++; row.id=newId; added.push(row); } else { row.id=1; row1=row; }
+    }
+    var a=answer(st,o,newId);
+    clearPath();
+    var go=function(){
+      paintPath(o); paintRows();
+      $("#resp").innerHTML='<span class="s '+a.cls+'">'+a.head+'</span>'+esc(a.text).split("FIELD").join('<span class="fk">"field": </span>')+(a.con?'<span class="con">'+esc(a.con)+'</span>':"");
+    };
+    if(reduce) go(); else setTimeout(go,120);
+    var line=r.verb+" "+r.path+"  ->  "+a.head;
+    if(o.why==="door") tell("<b class=\"g\">400 at the door.</b> @Valid checked the body before "+r.method+" could run: the method, the service and MySQL stay dark. "+(st.list?"The errors list names each field that failed, price and title, with what was sent and the message to read.":"But Error count: 2 does not say which fields: switch on the line that lists them."),"g",line);
+    else if(o.why==="missing") tell(st.body==="bad"&&st.rules?"No @Valid on update, so the bad body got in, update ran and found no game 9999: <b class=\"y\">404</b>. Put @Valid on update and the same request answers 400, because the body is checked before the method runs.":"update ran and found no game 9999: <b class=\"y\">404</b>."+(st.body==="bad"?"":" The body was fine, so the door let it in."),"y",line);
+    else if(o.why==="persist") tell("<b class=\"w\">500.</b> Without @Valid on "+r.method+", the method and the service ran. Hibernate checked the rules just before the "+(r.verb==="POST"?"INSERT":"UPDATE")+" and threw. Nothing was saved, but a 500 tells the client the server broke, when the client made the mistake."+(r.verb==="PUT"&&st.validC?" @Valid on POST alone leaves this side door open.":""),"w",line);
+    else if(o.bad) tell("<b class=\"w\">"+a.head+", and the bad game is saved.</b> "+(st.rules?"":"There are no rules on Game, so nothing could refuse it. ")+(r.verb==="POST"?"Row "+newId+" has no title and a price of minus 50.":"Game 1 lost its title and now costs minus 50."),"w",line);
+    else tell("<b class=\"g\">"+a.head+".</b> A valid body passes in every set-up: "+(o.checked?"checked at the door, then saved.":"saved."),"g",line);
+  }
+  function changed(msg){ paintCode(); clearPath(); $("#resp").innerHTML='<span class="none">No answer yet.</span>'; tell(msg+" Press <b class=\"y\">Send</b>."); }
+  function intro(){
+    st={req:"post",body:"bad",rules:false,validC:false,validU:false,list:false};
+    row1={id:1,title:GAME1.title,genre:GAME1.genre,price:GAME1.price}; added=[]; nextId=11;
+    paintCode(); clearPath(); paintRows(); $("#resp").innerHTML='<span class="none">No answer yet.</span>';
+    tell("No rules on Game, no @Valid, and a body with no title and a price of minus 50. Press <b class=\"y\">Send</b>, then switch the rules on.");
+  }
+
+  $("#stage").addEventListener("click",function(e){
+    var t;
+    if((t=e.target.closest("#reqs .chip"))){ st.req=t.getAttribute("data-r"); changed(REQ[st.req].verb+" "+REQ[st.req].path+" runs "+REQ[st.req].method+"."); return; }
+    if((t=e.target.closest("#bodies .chip"))){ st.body=t.getAttribute("data-b"); changed(st.body==="bad"?"The bad body: two rules broken.":"A valid Celeste: no rule broken."); return; }
+    if(e.target.closest("#swRules")){ st.rules=!st.rules; changed(st.rules?"The rules are on Game: title, genre, price and releaseYear each have theirs.":"No rules on Game."); return; }
+    if(e.target.closest("#swC")){ st.validC=!st.validC; changed(st.validC?"@Valid is on create.":"create has no @Valid."); return; }
+    if(e.target.closest("#swList")){ st.list=!st.list; changed(st.list?"The line is in application.properties: a 400 from @Valid now carries an errors list.":"The line is gone: a 400 says only how many rules failed."); return; }
+    if(e.target.closest("#swU")){ st.validU=!st.validU; changed(st.validU?"@Valid is on update.":"update has no @Valid."); return; }
+  });
+  $("#bSend").addEventListener("click",doSend);
+  $("#bReset").addEventListener("click",intro);
+  intro();
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"98-valid-on-and-off"});</script>
+</body>
+</html>

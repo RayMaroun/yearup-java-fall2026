@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Same Address, a Shorter List | Week 10 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  /* the address */
+  .addr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0;padding:14px 16px;border-radius:14px;border:1px solid rgba(110,160,255,.45);
+    background:rgba(0,0,0,.35);font-family:var(--mono);font-size:clamp(.95rem,2vw,1.3rem);line-height:1.5;overflow-wrap:anywhere;font-variant-ligatures:none}
+  .addr .m{color:var(--good);margin-right:12px;font-weight:500}
+  .addr .host{color:var(--muted)}
+  .addr .path{color:#fff}
+  .addr .qm,.addr .amp{color:var(--muted)}
+  .addr .p{color:var(--gold);animation:pop .3s ease}
+  .addr .p.bad{color:var(--warn)}
+  @keyframes pop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+  /* the four filters */
+  .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+  .flt{position:relative;padding:12px;border-radius:14px;border:1px dashed var(--line);background:rgba(255,255,255,.02);transition:.2s;min-width:0}
+  .flt.on{border-style:solid;border-color:rgba(255,200,98,.55);background:rgba(255,200,98,.06)}
+  .flt.err{border-color:rgba(255,106,106,.6);background:rgba(255,106,106,.07)}
+  .flt .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+  .flt .nm{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
+  .flt.on .nm{color:var(--gold)}
+  .sw{position:relative;width:40px;height:22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;transition:.2s;flex-shrink:0;padding:0}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:.2s}
+  .flt.on .sw{background:rgba(255,200,98,.3);border-color:var(--gold)}
+  .flt.on .sw::after{left:20px;background:var(--gold)}
+  .flt input,.flt select{width:100%;font-family:var(--mono);font-size:.86rem;color:#fff;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:9px;padding:6px 8px;outline:0}
+  .flt input:focus,.flt select:focus{border-color:var(--gold)}
+  .flt:not(.on) input,.flt:not(.on) select{opacity:.45}
+  .flt .rule{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:8px 0 0;min-height:1.2em}
+  .flt.on .rule{color:#ffe2a8}
+  .flt .cnt{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:2px 0 0}
+  .flt .cnt b{font-family:var(--disp);font-size:1rem;color:var(--ink)}
+
+  /* one game at a time */
+  .stepbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+  .go{font-family:var(--mono);font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;border:1px solid rgba(255,200,98,.5);background:rgba(255,200,98,.08);color:#ffcb6b;transition:.15s}
+  .go:hover{border-color:var(--gold);background:rgba(255,200,98,.16)}
+  .mini{font-family:var(--mono);font-size:.76rem;padding:7px 12px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .mini:hover{border-color:var(--accent);color:var(--ink)}
+  .go:disabled,.mini:disabled{opacity:.35;cursor:default}
+  .flt.tp{box-shadow:0 0 0 2px rgba(70,217,138,.75)}
+  .flt.ts{box-shadow:0 0 0 2px rgba(255,106,106,.8)}
+  .flt.tk{box-shadow:0 0 0 2px rgba(132,150,182,.5)}
+  .gm.wait{opacity:.28;border-style:dashed;border-color:var(--line);background:transparent}
+  .gm.cur{box-shadow:0 0 0 2px var(--gold)}
+
+  /* the list */
+  .res{display:flex;align-items:baseline;gap:12px;margin:0 0 10px}
+  .res .st{font-family:var(--disp);font-weight:700;font-size:1.4rem;color:var(--good)}
+  .res .st.w{color:var(--warn)}
+  .res .n{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  .gm{position:relative;padding:10px 11px;border-radius:14px;border:1px solid rgba(70,217,138,.4);background:rgba(70,217,138,.07);transition:opacity .35s,transform .35s,border-color .3s,background .3s;min-width:0}
+  .gm .t{font-family:var(--disp);font-weight:500;font-size:.9rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gm .f{font-family:var(--mono);font-size:.7rem;color:var(--muted);line-height:1.5}
+  .gm .f b{font-weight:500;color:var(--ink)}
+  .gm .why{display:none;font-family:var(--mono);font-size:.68rem;color:#ff9d9d;margin-top:5px}
+  .gm.out{transform:scale(.97);border-color:var(--line);background:transparent}
+  .gm.out .t,.gm.out .f{opacity:.35;transition:opacity .35s}
+  .gm.out .why{display:block}
+  .gm.none{opacity:.18;border-color:var(--line);background:transparent}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media (max-width:600px){.caption{flex-direction:column}.games{grid-template-columns:repeat(2,minmax(0,1fr))}.flt{padding:10px}.flt .nm{font-size:.74rem}.sw{width:34px;height:20px}.sw::after{width:14px;height:14px}.flt.on .sw::after{left:16px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html#91-the-same-address-a-shorter-list">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 5 &middot; Section 5-1 &middot; Optional parameters, filters that combine</p>
+  <h1>The Same Address, a Shorter List</h1>
+  <p class="lede"><b>Switch the filters on and off, then send the games through them one at a time.</b></p>
+
+  <div class="stage" id="board">
+    <span class="hd">the request</span>
+    <div class="addr" id="addr"></div>
+
+    <div class="filters" id="filters"></div>
+    <div class="stepbar"><button class="go" id="bNext">Next game through the filters</button><button class="mini" id="bAll">All at once</button></div>
+
+    <div class="res"><span class="st" id="st"></span><span class="n" id="cnt"></span></div>
+    <div class="games" id="games"></div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>One address, GET /games, answers every search.</b> Each filter is an optional parameter. One that is not sent arrives as null, and its filter keeps every game. The filters run one after another and a game must pass every one, so each can only make the list shorter. Their types are Integer, BigDecimal and Boolean: an int cannot be null.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var GAMES=[
+    {id:1,title:"Stardew Valley",genre:"Simulation",price:"14.99",year:2016,multi:true},
+    {id:2,title:"Hades",genre:"Action",price:"24.99",year:2020,multi:false},
+    {id:3,title:"Minecraft",genre:"Sandbox",price:"29.99",year:2011,multi:true},
+    {id:4,title:"Celeste",genre:"Platformer",price:"19.99",year:2018,multi:false},
+    {id:5,title:"Rocket League",genre:"Sports",price:"0.00",year:2015,multi:true},
+    {id:6,title:"Hollow Knight",genre:"Platformer",price:"14.99",year:2017,multi:false},
+    {id:7,title:"Overcooked 2",genre:"Party",price:"24.99",year:2018,multi:true},
+    {id:8,title:"Portal 2",genre:"Puzzle",price:"9.99",year:2011,multi:true},
+    {id:9,title:"Elden Ring",genre:"Action",price:"59.99",year:2022,multi:true},
+    {id:10,title:"The Witcher 3",genre:"RPG",price:"39.99",year:2015,multi:false}
+  ];
+  /* the four optional parameters, in the order the service filters */
+  var PARAMS=[
+    {k:"genre",type:"String",def:"Action"},
+    {k:"minPrice",type:"BigDecimal",def:"10"},
+    {k:"maxPrice",type:"BigDecimal",def:"30"},
+    {k:"multiplayer",type:"Boolean",def:"true"}
+  ];
+  var state={}, onOrder=[], stepN=null;
+
+  /* ---------- prices as whole cents, so 19.99 compares exactly (BigDecimal and compareTo in the service) ---------- */
+  function cents(t){ var m=/^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(t).trim()); if(!m) return null; var c=parseInt(m[2],10)*100+parseInt(((m[3]||"")+"00").slice(0,2),10); return m[1]?-c:c; }
+  /* Spring turns the text of the query string into the parameter's type, or answers 400 */
+  function convert(p,t){
+    t=String(t).trim();
+    if(p.type==="String") return {v:t};
+    if(p.type==="BigDecimal"){ if(!t.length) return {v:null}; var c=cents(t); return c===null?{bad:"\""+t+"\" is not a number, so it cannot become a BigDecimal"}:{v:c}; }
+    if(p.type==="Boolean") return t==="true"||t==="false"?{v:t==="true"}:{bad:"\""+t+"\" is not true or false"};
+    return {bad:"?"};
+  }
+  /* the service: each filter skipped when its value is null */
+  function why(g,p,v){
+    if(p.k==="genre") return g.genre.toLowerCase()===String(v).toLowerCase()?null:"genre is "+g.genre;
+    if(p.k==="minPrice") return cents(g.price)>=v?null:"price "+g.price+" is under "+(v/100).toFixed(2);
+    if(p.k==="maxPrice") return cents(g.price)<=v?null:"price "+g.price+" is over "+(v/100).toFixed(2);
+    if(p.k==="multiplayer") return g.multi===v?null:"multiplayer is "+g.multi;
+    return null;
+  }
+  function search(){
+    var values={}, bad=null;
+    PARAMS.forEach(function(p){
+      if(!state[p.k].on){ values[p.k]=null; return; }
+      var r=convert(p,state[p.k].val);
+      if(r.bad){ if(!bad) bad={k:p.k,msg:r.bad}; values[p.k]=null; } else values[p.k]=r.v;
+    });
+    if(bad) return {status:400,bad:bad};
+    var out={}, after={}, left=GAMES.slice();
+    PARAMS.forEach(function(p){
+      var v=values[p.k];
+      if(v!==null) left=left.filter(function(g){ var w=why(g,p,v); if(w&&!out[g.id]) out[g.id]=w; return !w; });
+      after[p.k]=left.length;
+    });
+    return {status:200,list:left,out:out,after:after,values:values};
+  }
+
+  /* one game through the four filters, in order: [{k, res:"skip"|"pass"|"stop", why}] */
+  function trace(g,values){
+    var out=[], stopped=false;
+    PARAMS.forEach(function(p){
+      if(stopped){ out.push({k:p.k,res:"none"}); return; }
+      var v=values[p.k];
+      if(v===null){ out.push({k:p.k,res:"skip"}); return; }
+      var w=why(g,p,v); out.push({k:p.k,res:w?"stop":"pass",why:w}); if(w) stopped=true;
+    });
+    return out;
+  }
+  var ALOUD={genre:"its genre is the one asked for",minPrice:"its price is at least minPrice",maxPrice:"its price is at most maxPrice",multiplayer:"its multiplayer is the one asked for"};
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function query(){ return onOrder.map(function(k){ return k+"="+String(state[k].val).trim(); }).join(AMP); }
+  function paintFilters(){
+    $("#filters").innerHTML=PARAMS.map(function(p){
+      var s=state[p.k], ctrl;
+      if(p.type==="Boolean") ctrl='<select data-k="'+p.k+'" aria-label="'+p.k+'"><option'+(s.val==="true"?" selected":"")+'>true</option><option'+(s.val==="false"?" selected":"")+'>false</option></select>';
+      else ctrl='<input data-k="'+p.k+'" value="'+esc(s.val)+'" spellcheck="false" autocomplete="off" aria-label="'+p.k+'">';
+      return '<div class="flt'+(s.on?" on":"")+'" id="f-'+p.k+'"><div class="top"><span class="nm">'+p.k+'</span><button class="sw" data-sw="'+p.k+'" aria-label="switch '+p.k+'" aria-pressed="'+s.on+'"></button></div>'
+        +ctrl+'<p class="rule" id="r-'+p.k+'"></p><p class="cnt" id="c-'+p.k+'"></p></div>';
+    }).join("");
+  }
+  function ruleText(p,v,on){
+    if(v===null) return on?"sent empty: null, skipped":"not sent: null, skipped";
+    if(p.k==="genre") return v===""?"genre equals \"\": no game has an empty genre":"genre equals "+v+", any case";
+    if(p.k==="minPrice") return "price at least "+(v/100).toFixed(2);
+    if(p.k==="maxPrice") return "price at most "+(v/100).toFixed(2);
+    return "multiplayer is "+v;
+  }
+  function paint(){
+    var q=query(), r=search();
+    var qs=onOrder.map(function(k,i){ return (i?'<span class="amp">'+AMP+'</span>':'')+'<span class="p'+(r.bad&&r.bad.k===k?" bad":"")+'">'+esc(k+"="+String(state[k].val).trim())+'</span>'; }).join("");
+    $("#addr").innerHTML='<span class="m">GET</span><span class="host">http://localhost:8080</span><span class="path">/games</span>'+(onOrder.length?'<span class="qm">?</span>'+qs:"");
+    var prev=10;
+    PARAMS.forEach(function(p){
+      var f=$("#f-"+p.k); f.classList.toggle("on",state[p.k].on); f.classList.toggle("err",!!(r.bad&&r.bad.k===p.k));
+      f.querySelector(".sw").setAttribute("aria-pressed",String(state[p.k].on));
+      if(r.status===200){
+        $("#r-"+p.k).textContent=ruleText(p,r.values[p.k],state[p.k].on);
+        $("#c-"+p.k).innerHTML=state[p.k].on?prev+" in, <b>"+r.after[p.k]+"</b> pass":"all "+prev+" pass";
+        prev=r.after[p.k];
+      } else {
+        $("#r-"+p.k).textContent=r.bad.k===p.k?"400: cannot convert":(state[p.k].on?"":"not sent: null, skipped");
+        $("#c-"+p.k).textContent="";
+      }
+    });
+    var line="GET /games"+(q?"?"+q:"");
+    $("#bNext").disabled=r.status===400; $("#bAll").disabled=stepN===null;
+    PARAMS.forEach(function(p){ $("#f-"+p.k).classList.remove("tp","ts","tk"); });
+    if(r.status===400){
+      $("#st").className="st w"; $("#st").textContent="400 Bad Request"; $("#cnt").textContent="no list";
+      $("#games").innerHTML=GAMES.map(function(g){ return card(g,"none",""); }).join("");
+      tell("<b class=\"w\">400 Bad Request</b>: "+esc(r.bad.msg)+". Spring refuses the request before the service runs: no list at all.","w",line+"   ->   400");
+      return r;
+    }
+    $("#bNext").disabled=stepN!==null&&stepN>=GAMES.length;
+    if(stepN!==null){ paintStep(r,line); return r; }
+    $("#st").className="st"; $("#st").textContent="200 OK";
+    $("#cnt").textContent=r.list.length+" of 10 games";
+    $("#games").innerHTML=GAMES.map(function(g){ return r.out[g.id]?card(g,"out",r.out[g.id]):card(g,"",""); }).join("");
+    if(!onOrder.length) tell("No parameter: every filter gets null and is skipped, so <b class=\"g\">all 10 games</b> come back. Switch one on.","",line+"   ->   200, 10 games");
+    else if(!r.list.length) tell("Every switched-on filter must pass, and no game passes them all: <b class=\"y\">an empty list</b>, still 200 OK. Nothing is wrong with the request; nothing matched.","y",line+"   ->   200, []");
+    else tell("Same address, "+onOrder.length+" parameter"+(onOrder.length>1?"s":"")+": "+(onOrder.length>1?"the filters combine, a game must pass every one. ":"")+"<b class=\"g\">"+r.list.length+" of 10</b> come back. The dimmed cards say which filter stopped them.","g",line+"   ->   200, "+r.list.length+" game"+(r.list.length===1?"":"s"));
+    return r;
+  }
+  function paintStep(r,line){
+    var done=GAMES.slice(0,stepN), kept=0, reach={}, pass={};
+    PARAMS.forEach(function(p){ reach[p.k]=0; pass[p.k]=0; });
+    done.forEach(function(g){
+      trace(g,r.values).forEach(function(t){ if(t.res==="none") return; reach[t.k]++; if(t.res!=="stop") pass[t.k]++; });
+      if(!r.out[g.id]) kept++;
+    });
+    PARAMS.forEach(function(p){ $("#c-"+p.k).innerHTML=reach[p.k]+" in, <b>"+pass[p.k]+"</b> pass"; });
+    $("#st").className="st"; $("#st").textContent="200 OK";
+    $("#cnt").textContent=stepN+" of 10 sent through, "+kept+" kept";
+    $("#games").innerHTML=GAMES.map(function(g,i){
+      if(i>=stepN) return card(g,"wait","");
+      return card(g,(r.out[g.id]?"out":"")+(i===stepN-1?" cur":""),r.out[g.id]||"");
+    }).join("");
+    if(!stepN){ tell("Ten games wait in id order. Press <b class=\"y\">Next game</b>: each one meets the filters from left to right.","",line); return; }
+    var g=GAMES[stepN-1], t=trace(g,r.values), stop=null;
+    t.forEach(function(x){ var f=$("#f-"+x.k); if(x.res==="pass") f.classList.add("tp"); else if(x.res==="stop"){ f.classList.add("ts"); stop=x; } else if(x.res==="skip") f.classList.add("tk"); });
+    var passed=t.filter(function(x){ return x.res==="pass"; }).map(function(x){ return x.k; });
+    if(stepN===GAMES.length&&!stop){ tell("<b class=\"g\">"+esc(g.title)+"</b> passes too. All ten went through: <b class=\"g\">"+kept+" of 10</b> in the list, and each counter only went down from left to right.","g",line+"   ->   200, "+kept+" game"+(kept===1?"":"s")); return; }
+    if(stop) tell("<b class=\"w\">"+esc(g.title)+"</b> "+(passed.length?"passed "+passed.join(", ")+", then ":"")+"stopped at <b class=\"y\">"+stop.k+"</b>: "+esc(stop.why)+". That filter keeps a game if no "+stop.k+" was asked for, or if "+ALOUD[stop.k]+"."+(stepN===GAMES.length?" All ten went through: "+kept+" kept.":""),"w","game "+g.id+": dropped at "+stop.k);
+    else tell("<b class=\"g\">"+esc(g.title)+"</b> "+(passed.length?"passed "+passed.join(", "):"met no filter that was sent")+". The filters that were not sent got null and kept it. It lands in the list.","g","game "+g.id+": kept");
+  }
+  function card(g,cls,w){
+    return '<div class="gm'+(cls?" "+cls:"")+'"><p class="t">'+esc(g.title)+'</p><div class="f">'+esc(g.genre)+'<br><b>'+g.price+'</b> \u00b7 '+(g.multi?"multiplayer":"single player")+'</div><div class="why">'+esc(w)+'</div></div>';
+  }
+
+  /* ---------- presses ---------- */
+  function toggle(k){
+    stepN=null;
+    state[k].on=!state[k].on;
+    if(state[k].on) onOrder.push(k); else onOrder=onOrder.filter(function(x){ return x!==k; });
+    paint();
+  }
+  $("#filters").addEventListener("click",function(e){ var b=e.target.closest(".sw"); if(b) toggle(b.getAttribute("data-sw")); });
+  $("#filters").addEventListener("input",function(e){
+    var k=e.target.getAttribute("data-k"); if(!k) return;
+    state[k].val=e.target.value; stepN=null;
+    if(!state[k].on){ state[k].on=true; onOrder.push(k); }
+    paint();
+  });
+  $("#filters").addEventListener("change",function(e){
+    var k=e.target.getAttribute("data-k"); if(!k||e.target.tagName!=="SELECT") return;
+    state[k].val=e.target.value; stepN=null; if(!state[k].on){ state[k].on=true; onOrder.push(k); } paint();
+  });
+  function intro(){
+    state={}; onOrder=[]; stepN=null;
+    PARAMS.forEach(function(p){ state[p.k]={on:false,val:p.def}; });
+    paintFilters(); paint();
+  }
+  $("#bNext").addEventListener("click",function(){ if(stepN===null) stepN=0; if(stepN<GAMES.length) stepN++; paint(); });
+  $("#bAll").addEventListener("click",function(){ stepN=null; paint(); });
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:10,kind:"visuals",current:"91-the-same-address-a-shorter-list"});</script>
+</body>
+</html>
