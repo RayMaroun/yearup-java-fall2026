@@ -4,8 +4,9 @@
 window.HUB_MANIFEST = {
   week: 11,
   title: "Security and Testing",
-  live: false,
+  live: true,              // module by module: see "published" in assets/rest-run.js
   visuals: [
+    { file: "02-the-login-flow.html", title: "The Login Flow", group: "Module 6 · Security and documentation", section: "6-1 Authentication and authorization", desc: "Register, log in, receive a token, send it on every request. Press each step and see what travels between the client and the server." },
     { file: "03-the-token-flow.html", title: "The Token Flow", group: "Module 6 · Security and documentation", section: "6-1 Authentication and authorization", desc: "The server forgets every request: register, log in, copy the token into the Auth tab, and watch each request with and without it." },
     { file: "05-two-gates.html", title: "Two Gates", group: "Module 6 · Security and documentation", section: "6-1 Authentication and authorization", desc: "Send four visitors to three endpoints. The first gate asks who you are and answers 401; the second asks what you may do and answers 403." },
     { file: "07-inside-a-token.html", title: "Inside a Token", group: "Module 6 · Security and documentation", section: "6-2 The token", desc: "Open the three parts of a token, change one letter and watch the signature stop matching." },

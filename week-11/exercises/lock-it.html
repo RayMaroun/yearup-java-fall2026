@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lock It | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  .lede code,.take code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+
+  /* ---------- companion: everything visible, a checklist you tick ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  .cols + .cols{margin-top:18px}
+  @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code,.phase code,.checks code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  /* the order, and why */
+  .order{display:flex;flex-direction:column;gap:8px}
+  .phase{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;padding:11px 14px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(6,10,20,.5)}
+  .phase .pn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:1rem}
+  .phase.p1 .pn{background:rgba(255,106,106,.14);color:var(--warn);border:1px solid rgba(255,106,106,.4)}
+  .phase.p2 .pn{background:rgba(110,160,255,.14);color:var(--accent);border:1px solid rgba(110,160,255,.45)}
+  .phase.p3 .pn{background:rgba(70,217,138,.12);color:var(--good);border:1px solid rgba(70,217,138,.4)}
+  .phase h3{margin:0 0 3px;font-family:var(--disp);font-weight:500;font-size:.95rem;color:#fff}
+  .phase h3 small{font-family:var(--mono);font-weight:400;font-size:.66rem;letter-spacing:.08em;color:var(--muted);margin-left:6px}
+  .phase p{margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
+  /* steps */
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .sep{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;margin:8px 0 0 4px}
+  .sep:first-child{margin-top:0}
+  .sep.p1{color:var(--warn)} .sep.p2{color:var(--accent)} .sep.p3{color:var(--good)} .sep.p4{color:var(--muted)}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .hd{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent;cursor:pointer}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{flex-shrink:0;font-family:var(--mono);font-size:.64rem;color:var(--accent);min-width:2.6rem}
+  .step .txt{flex:1;min-width:0;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .think{display:inline-block;font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);
+    border:1px solid rgba(255,200,98,.5);border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:2px;text-decoration:none}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .hd:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt a{color:var(--accent)}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  /* right column */
+  .side{display:flex;flex-direction:column;gap:18px}
+  .checks{width:100%;border-collapse:separate;border-spacing:0;font-size:.84rem}
+  .checks th,.checks td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center}
+  .checks th{font-family:var(--mono);font-weight:400;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .checks td:first-child,.checks th:first-child{text-align:left}
+  .checks td:first-child{font-family:var(--mono);font-size:.74rem;color:#bcd0ff;line-height:1.5}
+  .checks .s{font-family:var(--mono);font-weight:500;white-space:nowrap}
+  .checks .s.ok{color:var(--good)} .checks .s.no{color:var(--warn)}
+  .checks tr:last-child td{border-bottom:0}
+  .also{margin:10px 0 0;font-size:.86rem;line-height:1.5;color:var(--ink)}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  /* answers */
+  .answers{margin-top:18px}
+  .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (max-width:860px){.agrid{grid-template-columns:minmax(0,1fr)}}
+  .ans{font-family:var(--mono);font-size:.76rem;line-height:1.6;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#cfd9ee;white-space:pre-wrap;word-break:break-word;margin:0}
+  .ans .cl{display:block;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.75);margin-bottom:4px}
+  .ans .rq{color:#bcd0ff}
+  .ans .mu{color:rgba(132,150,182,.75)}
+  .ans .st{font-weight:500}
+  .ans .st.ok{color:var(--good)} .ans .st.no{color:var(--warn)}
+  .ans .bd{color:#9fe3b6}
+  .ans .bd.no{color:#ffc4c4}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:640px){.stage{padding:12px}.step .dt{padding-left:14px}.step .hd{gap:9px}.step .num{min-width:0;font-size:.6rem}.step .more{padding:3px 7px;font-size:.58rem}.checks th,.checks td{padding:6px 3px}.checks .s{white-space:normal}.checks td:first-child{font-size:.68rem}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-lock-it">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 6 &middot; Sections 6-3 and 6-4 &middot; Exercise 10</p>
+  <h1>Lock It</h1>
+  <p class="lede"><b>Close the open door of Sneaker Drops, then prove each lock refuses and accepts.</b></p>
+
+  <div class="stage">
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>You lock your Sneaker Drops API. Anyone may read the sneakers, only a logged-in user may add or change one, and only an admin may delete one. Then you prove each lock: you watch it refuse and you watch it let you in.</p>
+          <p><b>Before task 1:</b> your instructor shares <b>sneaker-drops-secure.zip</b>, a finished Sneaker Drops API with the security code in place and no access rules yet. Unzip it into your workbook-8 folder, open it in IntelliJ (File &gt; Open, let Maven load, MySQL running), and run <b>SneakerDropsApplication</b>. Then share it on GitHub: main menu <b>VCS</b> &gt; <b>Share Project on GitHub</b>, Share, then Add. The menu is called VCS, not Git, because this project has no Git repository yet. It uses your <b>sneakerdrops</b> database, creates the <b>users</b> table the first time it starts, and has no users yet. Add a file <b>answers.txt</b> at the top of the project: your written answers go there, each under its task number.</p>
+          <p><span class="no">You do not write or change the security code. You do not change what any method does.</span></p>
+        </div>
+      </div>
+      <div>
+        <p class="lab">The order, and why</p>
+        <div class="order">
+          <div class="phase p1"><span class="pn">1</span><div><h3>The open door <small>tasks 1 to 4</small></h3><p>Get a token, then watch a <code>POST</code> with no token be accepted. You see the hole before you close it.</p></div></div>
+          <div class="phase p2"><span class="pn">2</span><div><h3>The rules <small>tasks 5 and 6</small></h3><p>One rule on each endpoint, then a restart. Nothing is locked before that.</p></div></div>
+          <div class="phase p3"><span class="pn">3</span><div><h3>The proof <small>tasks 7 to 22</small></h3><p>A rule is finished only when you have seen it refuse and seen it accept: no token, a USER, an ADMIN.</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <p class="lab">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 23 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+
+      <div class="side">
+        <div>
+          <p class="lab">You are done when</p>
+          <div class="box">
+            <table class="checks">
+              <tr><th>request</th><th>no token</th><th>USER</th><th>ADMIN</th></tr>
+              <tr><td>GET /sneakers<br>GET /sneakers/{id}</td><td class="s ok">200</td><td class="s ok">200</td><td class="s ok">200</td></tr>
+              <tr><td>POST /sneakers<br>PUT /sneakers/{id}</td><td class="s no">401</td><td class="s ok">201 / 200</td><td class="s ok">201 / 200</td></tr>
+              <tr><td>DELETE /sneakers/{id}</td><td class="s no">401</td><td class="s no">403</td><td class="s ok">204</td></tr>
+            </table>
+            <p class="also">And <code>GET /profile</code> answers with your user, <b>answers.txt</b> holds an answer under tasks 3, 4, 15 and 18, and the project is on GitHub.</p>
+          </div>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck">
+            <li><b>401 with a token.</b> Copied with its quotes, or the word Bearer pasted into the token field. A token also runs out after 30 hours: log in again.</li>
+            <li><b>Still 201 with no token after task 6.</b> The app was not restarted, or one method has no rule.</li>
+            <li><b>409 on the POST with your token.</b> The sneaker from task 4 is already there. Change the model.</li>
+            <li><b>400 "User Already Exists."</b> That username is in the users table: log in with it instead.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links">
+            <a href="../visuals/03-the-token-flow.html">The Token Flow</a>
+            <a href="../visuals/05-two-gates.html">Two Gates</a>
+            <a href="../visuals/07-inside-a-token.html">Inside a Token</a>
+            <a href="../visuals/10-one-rule-per-endpoint.html">One Rule per Endpoint</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answers">
+      <p class="lab">What each kind of answer looks like</p>
+      <div class="agrid">
+<pre class="ans"><span class="cl">task 1 &middot; register</span><span class="rq">POST /register</span>   <span class="mu">No Auth</span>
+<span class="mu">{"username":"nadia","password":"secret123","confirmPassword":"secret123","role":"USER"}</span>
+<span class="st ok">201 Created</span>
+<span class="bd">{"id":1,"username":"nadia","authorities":[{"name":"ROLE_USER"}]}</span></pre>
+<pre class="ans"><span class="cl">task 2 &middot; log in</span><span class="rq">POST /login</span>   <span class="mu">No Auth</span>
+<span class="mu">{"username":"nadia","password":"secret123"}</span>
+<span class="st ok">200 OK</span>
+<span class="bd">{"token":"eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJuYWRpYSIs...","user":{"id":1,"username":"nadia","authorities":[{"name":"ROLE_USER"}]}}</span></pre>
+<pre class="ans"><span class="cl">task 4 &middot; before any rule: the open door</span><span class="rq">POST /sneakers</span>   <span class="mu">No Auth</span>
+<span class="mu">{"brand":"Puma","model":"Palermo","price":100.00,"releaseYear":2024,"limitedEdition":false}</span>
+<span class="st ok">201 Created</span>
+<span class="bd">{"sneakerId":13,"brand":"Puma","model":"Palermo","price":100.00,"releaseYear":2024,"limitedEdition":false}</span></pre>
+<pre class="ans"><span class="cl">task 7 &middot; after the rules, no token</span><span class="rq">POST /sneakers</span>   <span class="mu">No Auth</span>
+<span class="st no">401 Unauthorized</span>
+<span class="bd no">{"status":401,"error":"Unauthorized","message":"Full authentication is required to access this resource","path":"/sneakers"}</span></pre>
+<pre class="ans"><span class="cl">task 8 &middot; with nadia's USER token</span><span class="rq">POST /sneakers</span>   <span class="mu">Bearer Token: nadia's</span>
+<span class="mu">{"brand":"Puma","model":"Speedcat OG","price":100.00,"releaseYear":2024,"limitedEdition":false}</span>
+<span class="st ok">201 Created</span>
+<span class="bd">{"sneakerId":14,"brand":"Puma","model":"Speedcat OG","price":100.00,"releaseYear":2024,"limitedEdition":false}</span></pre>
+<pre class="ans"><span class="cl">task 12 &middot; reading stays public</span><span class="rq">GET /sneakers/2</span>   <span class="mu">No Auth</span>
+<span class="st ok">200 OK</span>
+<span class="bd">{"sneakerId":2,"brand":"Nike","model":"Air Jordan 1 High","price":180.00,"releaseYear":2022,"limitedEdition":false}</span></pre>
+<pre class="ans"><span class="cl">task 13 &middot; a USER may not delete</span><span class="rq">DELETE /sneakers/14</span>   <span class="mu">Bearer Token: nadia's, says ROLE_USER</span>
+<span class="st no">403 Forbidden</span>
+<span class="bd no">{"status":403,"error":"Forbidden","message":"Access Denied","path":"/sneakers/14"}</span></pre>
+<pre class="ans"><span class="cl">task 17 &middot; made ADMIN, logged in again</span><span class="rq">DELETE /sneakers/14</span>   <span class="mu">Bearer Token: the new one, says ROLE_ADMIN</span>
+<span class="st ok">204 No Content</span>
+<span class="mu">(no body)</span></pre>
+      </div>
+      <p class="note">Yours will differ: your username, the ids, the token. Spring also adds a timestamp to the 401 and 403 bodies, left out here.</p>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A lock you have not seen refuse is not a lock.</b> See the open door first, set one rule per endpoint, then send each request with no token, a USER token and an ADMIN token, and read the status: 401 is about the token, 403 is about the role.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY="hub-ex-w11-lock-it-v2";
+
+  var PHASES={p1:"1 · The open door",p2:"2 · The rules",p3:"3 · The proof",p4:"Finish"};
+  var STEPS=[
+ {"p": "p1", "n": "task 1", "t": "In Insomnia, open a new request: method <code>POST</code>, address <code>http://localhost:8080/register</code>, Auth tab set to No Auth. On the Body tab choose JSON and give four text keys: <code>username</code> (a name you choose), <code>password</code> (a password you choose), <code>confirmPassword</code> (the same password again) and <code>role</code> with the value <code>USER</code>. Send it. Check: it answers 201 Created with your user: an <code>id</code>, your <code>username</code> and <code>authorities</code> with <code>ROLE_USER</code>, and no password.", "d": "Address bar: pick <b>POST</b> on the left. Body tab: <b>JSON</b>. Auth tab: <b>No Auth</b>. See the first example below.", "ok": "201 with your user, and no password in the answer"},
+ {"p": "p1", "n": "task 2", "t": "Open a new request: <code>POST http://localhost:8080/login</code>, No Auth, a JSON body with two keys, <code>username</code> and <code>password</code>, the same values as in task 1. Send it, and copy the value of <code>token</code> from the answer, without its quotes. Check: it answers 200 OK with two keys, <code>token</code> and <code>user</code>.", "d": "A new request, body with <b>username</b> and <b>password</b> only. Select the text between the quotes after token and copy it.", "ok": "200 and a token copied"},
+ {"p": "p1", "n": "task 3", "t": "Open jwt.io in the browser and paste your token into it. Read the middle part, the payload. In <code>answers.txt</code>, under <code>3.</code>, write the value of <code>sub</code> (your username) and the value of <code>auth</code> (your role) as the payload shows them. Check: <code>sub</code> shows your username and <code>auth</code> starts with <code>ROLE_USER</code>.", "d": "Paste the token into the decoder at <b>jwt.io</b>. The hub page <b>Inside a Token</b> shows which part is which.", "ok": "answers.txt names your username and your role under 3"},
+ {"p": "p1", "n": "task 4", "t": "Open a new request: <code>POST http://localhost:8080/sneakers</code>, No Auth, a JSON body with a sneaker that is not in the table yet: <code>brand</code> (text), <code>model</code> (text), <code>price</code> (a number, 0 or more), <code>releaseYear</code> (a year, not later than next year) and <code>limitedEdition</code> (<code>true</code> or <code>false</code>). Send it. Check: it answers 201 Created with your sneaker and its new <code>sneakerId</code>. In <code>answers.txt</code>, under <code>4.</code>, say in one sentence why that is a problem.", "d": "The five keys are the fields of <b>Sneaker</b>. Pick a brand and model that are not in your table. Write your sentence in your own words.", "ok": "you saw the 201, and your sentence is under 4"},
+ {"p": "p2", "n": "task 5", "t": "Open <code>SneakerController</code> in the <code>controllers</code> package. Give each of its five methods its access rule, under the mapping annotation. The rules: anyone may read sneakers (<code>getAll</code> and <code>getById</code>), only a logged-in user may add or change one (<code>create</code> and <code>update</code>), and only an admin may delete one (<code>delete</code>). For each method, choose the phrase from the lesson that fits its rule. Do not change the body of any method. Check: the class shows no red.", "d": "The phrase for each level is on <b>One Rule per Endpoint</b>. IntelliJ offers the import for <b>@PreAuthorize</b>.", "ok": "five methods, five rules, no red"},
+ {"p": "p2", "n": "task 6", "t": "Open <code>BrandController</code> and give its one method, <code>getAll</code>, its access rule. Open <code>CatalogController</code> and give its one method, <code>getCatalog</code>, its access rule. Both methods only read, so anyone may call them: choose the phrase that fits. Check: restart the app. The console shows <code>Started SneakerDropsApplication</code>.", "d": "Each of these two controllers has one GET. Stop the app with the red square, then run it again.", "ok": "two more rules, and the app restarted with no error"},
+ {"p": "p3", "n": "task 7", "t": "Send <code>POST /sneakers</code> again with No Auth, and change the <code>model</code> in the body to one that is not in the table yet. Check: it answers 401 Unauthorized.", "d": "The sneaker from task 4 already exists, so the same body would answer 409 later. Change the model first.", "ok": "401 Unauthorized"},
+ {"p": "p3", "n": "task 8", "t": "In the same request, open the Auth tab, choose Bearer Token, and paste your token into the Token field. Send it again. Check: it answers 201 Created. Write down the <code>sneakerId</code> of your new sneaker.", "d": "Only the Auth tab changes. The body stays the same.", "ok": "201, and you know the new sneakerId"},
+ {"p": "p3", "n": "task 9", "t": "Open a new request: <code>PUT http://localhost:8080/sneakers/{id}</code>, with the <code>sneakerId</code> from task 8 in place of <code>{id}</code>, and No Auth. Give it a JSON body with all five keys of that sneaker, and a new <code>price</code>. Send it. Check: it answers 401 Unauthorized.", "d": "Copy the body of your POST and change the price. The id goes in the address, not in the body.", "ok": "401 Unauthorized"},
+ {"p": "p3", "n": "task 10", "t": "In the same request, open the Auth tab, choose Bearer Token, and paste your token. Send it again. Check: it answers 200 OK with the new <code>price</code>.", "d": "Only the Auth tab changes.", "ok": "200 with the new price"},
+ {"p": "p3", "n": "task 11", "t": "Send <code>GET http://localhost:8080/sneakers</code> with No Auth. Check: it answers 200 OK with the list of sneakers.", "d": "Auth tab: <b>No Auth</b>.", "ok": "200 and a list"},
+ {"p": "p3", "n": "task 12", "t": "Send <code>GET http://localhost:8080/sneakers/{id}</code> with No Auth, with the <code>sneakerId</code> from task 8 in place of <code>{id}</code>. Check: it answers 200 OK with your sneaker.", "d": "Auth tab: <b>No Auth</b>. Use the id from task 8.", "ok": "200 and your sneaker"},
+ {"p": "p3", "n": "task 13", "t": "Open a new request: <code>DELETE http://localhost:8080/sneakers/{id}</code>, with the <code>sneakerId</code> from task 8 in place of <code>{id}</code>. On the Auth tab choose Bearer Token and paste your <code>USER</code> token. Send it. Check: it answers 403 Forbidden.", "d": "Bearer Token: the token from task 2, the one that says ROLE_USER.", "ok": "403 Forbidden"},
+ {"p": "p3", "n": "task 14", "t": "Make your user an admin. In Workbench, on the <code>sneakerdrops</code> database, run the <code>UPDATE</code> statement from \"After a role change, log in again\", with your username in place of <code>nadia</code>. Check: in the <code>users</code> table, the <code>role</code> of your user is <code>ADMIN</code>.", "d": "The statement is in the workbook under <b>After a role change, log in again</b>. Refresh the users table to see the new role.", "ok": "the role column says ADMIN"},
+ {"p": "p3", "n": "task 15", "t": "In Insomnia, send the same <code>DELETE</code> from task 13 again, with the same token. Check: it still answers 403 Forbidden. In <code>answers.txt</code>, under <code>15.</code>, say in one sentence why.", "d": "Do not log in again yet. Think about what is written inside the token.", "ok": "403 again, and your sentence is under 15"},
+ {"p": "p3", "n": "task 16", "t": "Send your <code>POST /login</code> request from task 2 again, and copy the new <code>token</code> from the answer, without its quotes. Check: it answers 200 OK with a <code>token</code> that is not the same as the first one.", "d": "Send the login request you already have. The body does not change.", "ok": "a new token copied"},
+ {"p": "p3", "n": "task 17", "t": "In the <code>DELETE</code> request, replace the token on the Auth tab with the new one. Send it. Check: it answers 204 No Content.", "d": "Paste over the old token in the Token field of the Bearer Token.", "ok": "204 No Content"},
+ {"p": "p3", "n": "task 18", "t": "Open your <code>POST /sneakers</code> request from task 8. On the Auth tab, change one letter in the middle part of the token, between the two dots. Send it. Check: it answers 401 Unauthorized. In <code>answers.txt</code>, under <code>18.</code>, write the status and say in one sentence why the server refused the changed token. Then paste the right token back.", "d": "Edit one letter between the two dots in the Token field, then send. Paste the right token back after.", "ok": "401, and your sentence is under 18"},
+ {"p": "p3", "n": "task 19", "t": "Create a class <code>ProfileController</code> in the <code>controllers</code> package. Mark it as a controller whose methods answer with JSON, and give it the base address <code>/profile</code>. Spring hands it a <code>UserService</code> through its constructor, and it keeps it in a field. Check: the class shows no red.", "d": "Build it like the other controllers: the constructor receives the service from Spring.", "ok": "ProfileController with no red"},
+ {"p": "p3", "n": "task 20", "t": "Add a method <code>getProfile</code> to <code>ProfileController</code>, tied to GET on the base address. Only a logged-in user may call it: give it the access rule that fits. It returns a <code>User</code>: the logged-in user, read from the token, as \"Reading the current user\" shows. To find a user by username, <code>UserService</code> has the method <code>getByUserName</code>. Check: restart. In Insomnia, <code>GET http://localhost:8080/profile</code> answers 200 OK with your user when you send your token as a Bearer Token, and 401 Unauthorized with No Auth.", "d": "<b>Principal</b> comes from java.security. Test it with your token and with <b>No Auth</b>.", "ok": "200 with your own user, 401 with No Auth"},
+ {"p": "p3", "n": "task 21", "t": "Open <code>http://localhost:8080/swagger-ui.html</code> in the browser. Click Authorize at the top of the page, paste your admin token from task 16 without the word <code>Bearer</code>, click Authorize, then Close. Check: the Authorize window showed \"Authorized\".", "d": "<b>Authorize</b> is at the top right. Paste the new token from task 16, the one that says ROLE_ADMIN.", "ok": "the window says Authorized"},
+ {"p": "p3", "n": "task 22", "t": "On the same page, open <code>DELETE /sneakers/{id}</code> under <code>sneaker-controller</code>. Click Try it out, type the id of a sneaker you can lose, and click Execute. Check: the page shows the code 204 under Server response.", "d": "Pick a sneaker you can lose, not one you still need.", "ok": "the Server response code on the page is 204"},
+ {"p": "p4", "n": "task 23", "t": "Push the project to GitHub.", "d": "In IntelliJ: Git &gt; <b>Commit</b>, tick the changed files and <b>answers.txt</b>, write a message that says what the commit does, then <b>Commit and Push</b>.", "ok": "github.com shows sneaker-drops-secure with your rules, ProfileController and answers.txt"}
+];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  if(!Array.isArray(done)) done=[];
+  var stepsEl=$("#steps");
+  function render(){
+    var html="", last="";
+    STEPS.forEach(function(s,i){
+      if(s.p!==last){ html+='<p class="sep '+s.p+'">'+PHASES[s.p]+'</p>'; last=s.p; }
+      html+='<div class="step'+(done.indexOf(i)>=0?" done":"")+'" data-i="'+i+'">'+
+        '<div class="hd"><span class="tick">✓</span><span class="num">'+s.n+'</span><span class="txt">'+(s.think?'<span class="think">Think</span>':'')+s.t+'</span><span class="more">how</span></div>'+
+        '<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    });
+    stepsEl.innerHTML=html;
+    var n=done.length; $("#progTxt").textContent=n+" of "+STEPS.length+" done"; $("#progBar").style.width=(100*n/STEPS.length)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    if(e.target.closest("a")) return;
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}
+      var open=[]; Array.prototype.forEach.call(stepsEl.querySelectorAll(".step.open"),function(o){open.push(o.getAttribute("data-i"));});
+      render(); open.forEach(function(o){ var el=stepsEl.querySelector('[data-i="'+o+'"]'); if(el) el.classList.add("open"); });
+    } else if(e.target.closest(".hd")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{localStorage.removeItem(KEY);}catch(e){} render(); });
+  render();
+
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"exercises",current:"lock-it"});</script>
+</body>
+</html>

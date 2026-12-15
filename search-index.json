@@ -3828,5 +3828,105 @@
     "group": "Module 5 · Finding and checking data",
     "url": "week-10/games/which-rule-refuses-it.html",
     "text": "← Weeks 10 and 11 index Module 5 · Section 5-2 · Game Which Rule Refuses It? One field, one value arriving in a body. Which constraint stops it? Twelve rounds. Game which gate stops it? score 0 time 0.0s Which Rule Refuses It? Each round shows one field of a body and the value that arrived. Pick a constraint that refuses it, or \"none of these\" when every one lets it through. Some rounds have two right answers. Keys 1 to 4 answer. Start Round over Play again round 0 / 12 Press Start or Enter. Restart Enter or Space skips the wait after an answer. Only @NotNull and @NotBlank refuse null · @NotBlank refuses \"\", \" \" and null · a missing int arrives as 0 The one idea Each constraint refuses one kind of value, and every other value walks past it. @NotBlank stops empty text and spaces, @Size stops a wrong length, @Min and @Positive stop numbers that are too small. A missing value passes all of them except @NotNull and @NotBlank."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "The Login Flow",
+    "desc": "Register, log in, receive a token, send it on every request. Press each step and see what travels between the client and the server.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/visuals/02-the-login-flow.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Section 6-1 · The login flow The Login Flow Four steps between a client and a server. Press them in order. Once 1 Register 2 Log in 3 Receive a token On every request 4 Send the token Client used by nadia What nadia knows username and password What the client holds no token Server the game library Its users no users This request nothing arrived Reset The one idea You log in once and receive a token. Every request after that carries the token. When the token runs out, you log in again."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "The Token Flow",
+    "desc": "The server forgets every request: register, log in, copy the token into the Auth tab, and watch each request with and without it.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/visuals/03-the-token-flow.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Section 6-1 · Authentication The Token Flow The server forgets every request. Register, log in, and carry the token on each one. The client (Insomnia) Auth tab: Bearer Token once POST /register POST /login password every request after that GET /games public POST /games logged in on the wire The server (game library) what it knows right now reads this request's token Waiting for a request. the users table username hashed_password role Reset The one idea The server remembers nothing between requests, so the client carries the proof. Log in once with the password and receive a token; copy it without its quotes into the Auth tab. Every request after that brings it in one header, Authorization: Bearer and the token, and the server checks it each time. A request without it is a stranger, even one second after a request that had it."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "Two Gates",
+    "desc": "Send four visitors to three endpoints. The first gate asks who you are and answers 401; the second asks what you may do and answers 403.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/visuals/05-two-gates.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Sections 6-1 and 6-3 · 401 and 403 Two Gates Pick a visitor and an endpoint, and send. See which gate stops them, and why. the visitor the endpoint The request what it carries Gate 1: who are you? reads the token Gate 2: may you? checks the role The method runs GameController Send what each visitor got (press a box to send that one) Reset The one idea Two questions, always in this order. Who are you? A missing or broken token means the server does not know, and a locked endpoint answers 401. What may you do? The server knows you, but your role is not enough: 403. A short way to keep them apart: 401 is about the token, 403 is about the role."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "Inside a Token",
+    "desc": "Open the three parts of a token, change one letter and watch the signature stop matching.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/visuals/07-inside-a-token.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Section 6-2 · The token Inside a Token Open the three parts of nadia's token. Then change one letter and send it. the token nadia received at login (press any letter to change it) Undo my changes Header how it was signed Payload the facts about the user Signature the stamp send a request with this token Send POST /games with this token Reset The one idea A token is three parts joined by dots: header, payload, signature. Anyone can read the payload: the username, the role and when the token expires. Nobody can change it: change one letter anywhere, and the signature no longer matches, so the server ignores the token: an endpoint that needs a login answers 401, and a public one still answers 200."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "One Rule per Endpoint",
+    "desc": "Choose @PreAuthorize for GET, POST and DELETE, send users with no token, USER or ADMIN, and read 200, 401 or 403.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/visuals/10-one-rule-per-endpoint.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Section 6-3 · @PreAuthorize One Rule per Endpoint Put a rule above an endpoint, then send each user and read what each gets. the endpoint Given security code given, you do not write it: reads the token before your code runs waiting for a request the part you write write it without ROLE_ the table says ADMIN, the token says ROLE_ADMIN the method body unchanged users: each has a role label. Send one Insomnia: what came back Request Token Rule Answer Reset The one idea The given code knows who is asking; one rule above each endpoint decides who may. @PreAuthorize is checked before the method runs: permitAll() lets in anyone, isAuthenticated() anyone logged in, hasRole('ROLE_ADMIN') any user with the ADMIN role, never a named person. No rule at all means open to anyone, so put one on every endpoint, and check each in Insomnia: see it refuse, see it accept."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Reference",
+    "title": "Week 11 Cheat Sheet",
+    "desc": "The patterns of the week on one page: the token flow, register and log in, the Authorization header, one rule per endpoint, Swagger, a service test with a stand-in, a controller test and a repository test.",
+    "group": "Reference · Modules 6 and 7",
+    "url": "week-11/reference/cheat-sheet.html",
+    "text": "← Weeks 10 and 11 index Week 11 · Reference Week 11 Cheat Sheet The patterns of the week, one line per idea. Pick a module to see only its cards; every card links to the page that shows it moving. Module All Security Testing The login flow Module 6 1. POST /register with username, password, confirmPassword, role: 201 with the new user, no password 2. POST /login with username and password: 200 with token and user (wrong password: 401) 3. Copy the token without its quotes 4. Every request after Authorization: Bearer <token> (Insomnia: Auth tab, Bearer Token) See it: The Token Flow Register and Log In Three levels, one rule per endpoint Module 6 @PreAuthorize(\"permitAll()\") anyone: GET /games, GET /games/5 @PreAuthorize(\"isAuthenticated()\") logged in: POST /games, PUT /games/5 @PreAuthorize(\"hasRole('ROLE_ADMIN')\") role ADMIN: DELETE /games/5 No @PreAuthorize: open to anyone. Put one on every endpoint. See it: One Rule per Endpoint Three Levels of Access Which status Module 6 401 Unauthorized \"I do not know who you are.\" Fix the token: missing or expired. Log in again. 403 Forbidden \"I know who you are, and you may not do this.\" Use a user with the right role. 401 is about the token, 403 is about the role. See it: Two Gates Which Answer? Inside a token Module 6 header.payload.signature { \"sub\": \"nadia\", \"auth\": \"ROLE_USER,FACTOR_PASSWORD\", \"exp\": 1797143261 } sub = username, auth = role (FACTOR_PASSWORD: ignore it), exp = expiry in seconds Anyone can read a token: never put a p"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Reference",
+    "title": "Glossary",
+    "desc": "The words of the week, module by module, each in one sentence, with the page that shows it.",
+    "group": "Reference · Modules 6 and 7",
+    "url": "week-11/reference/glossary.html",
+    "text": "← Weeks 10 and 11 index Week 11 · Reference Glossary The words of the week, one sentence each, module by module. Type a word and the list narrows as you go. Filter / Module 6 · Security and documentation Authentication Answers \"who are you?\". The client proves its identity, usually with a username and a password. See it: Two Questions Authorization Answers \"what may you do?\". The server knows who you are and decides whether you may do this one thing. See it: Two Questions Token A piece of text the server gives you when you log in, and that you send back with every request after that, as proof of who you are. See it: The Token Flow Bearer The word in front of the token in the Authorization header: Authorization: Bearer <token>. It means \"whoever holds this token\". See it: Register and Log In Hash A scrambled form of a password that cannot be turned back into it. The server keeps the hash, never the password. See it: Register and Log In Role A label on a user that says which group they belong to. The APIs in this course use USER and ADMIN. See it: Roles JWT JSON Web Token, often said \"jot\": a token made of three parts joined by dots, the header, the payload and the signature. See it: Inside a Token Payload The middle part of a JWT: the facts about the user. sub is the username, auth the role, exp when the token expires. See it: Inside a Token Signature The last part of a JWT: a stamp only the server can make. See it: Inside a Token @PreAuthorize Goes on a controller method and "
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Reference",
+    "title": "Common Errors",
+    "desc": "A 401, a 403, a token that ran out, a stand-in that answers nothing, a red test, a test that cannot start: what it says, what to do.",
+    "group": "Reference · Modules 6 and 7",
+    "url": "week-11/reference/common-errors.html",
+    "text": "← Weeks 10 and 11 index Week 11 · Reference Common Errors What you will see this week when something goes wrong, and what to do. Read the first line from the top first: it usually names the cause. Statuses show in Insomnia; startup and test messages show in the IntelliJ console. Show All Security Testing Module 6 401 with no token See it 401 \"Full authentication is required to access this resource\" The request carries no token, or an expired one, and the endpoint needs a login. Fix Log in, copy the token, and send it in Insomnia's Auth tab as a Bearer Token. Module 6 403 Access Denied See it 403 \"Access Denied\" The token is good, but the user's role is not enough for this endpoint. Fix Use a user with the right role, such as an ADMIN for a delete. Module 6 Still 403 after the role change See it Still 403 after changing the role to ADMIN in Workbench The role is written inside the token at login. The old token still says ROLE_USER. Fix Log in again and use the new token. Module 6 A POST with no token answers 201 See it A POST with no token answers 201 The method has no @PreAuthorize, so it is open to anyone. Fix Put a @PreAuthorize rule on every endpoint. Module 6 401 on POST /login See it 401 \"Invalid username or password.\" on POST /login The password is wrong, or the user was never registered. Fix Check the body, or register the user first. Module 6 400 on POST /register See it 400 \"User Already Exists.\" on POST /register A user with this username is already in the users tab"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Lock It",
+    "desc": "Close the open door of Sneaker Drops, then prove each lock refuses and accepts.",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/exercises/lock-it.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Sections 6-3 and 6-4 · Exercise 10 Lock It Close the open door of Sneaker Drops, then prove each lock refuses and accepts. What you are building You lock your Sneaker Drops API. Anyone may read the sneakers, only a logged-in user may add or change one, and only an admin may delete one. Then you prove each lock: you watch it refuse and you watch it let you in. Before task 1: your instructor shares sneaker-drops-secure.zip , a finished Sneaker Drops API with the security code in place and no access rules yet. Unzip it into your workbook-8 folder, open it in IntelliJ (File > Open, let Maven load, MySQL running), and run SneakerDropsApplication . Then share it on GitHub: main menu VCS > Share Project on GitHub , Share, then Add. The menu is called VCS, not Git, because this project has no Git repository yet. It uses your sneakerdrops database, creates the users table the first time it starts, and has no users yet. Add a file answers.txt at the top of the project: your written answers go there, each under its task number. You do not write or change the security code. You do not change what any method does. The order, and why 1 The open door tasks 1 to 4 Get a token, then watch a POST with no token be accepted. You see the hole before you close it. 2 The rules tasks 5 and 6 One rule on each endpoint, then a restart. Nothing is locked before that. 3 The proof tasks 7 to 22 A rule is finished only when you have seen it refuse and seen it accept: no "
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Games",
+    "title": "Which Answer?",
+    "desc": "A visitor sends a request to the game library. Let them in, or 401, or 403?",
+    "group": "Module 6 · Security and documentation",
+    "url": "week-11/games/which-answer.html",
+    "text": "← Weeks 10 and 11 index Module 6 · Sections 6-1 and 6-3 · Game Which Answer? A visitor sends a request to the game library. Let them in, or 401, or 403? round 1 / 10 score 0 the visitor the request the rule on this endpoint 1 2xx let in 2 401 Unauthorized 3 403 Forbidden Next round Ten requests answered Play again Reset The one idea 401 is about the token, 403 is about the role. A public endpoint lets anyone in. A locked one first asks for a good token: none, or a changed one, gets 401. Then a role rule reads the role written in the token, not the one in the table: a USER gets 403 until a new login brings a new token."
   }
 ]

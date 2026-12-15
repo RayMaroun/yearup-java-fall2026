@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One Rule per Endpoint | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  .eps{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+  .ep{font-family:var(--mono);font-size:.84rem;padding:8px 14px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted);transition:.15s}
+  .ep:hover{border-color:var(--accent);color:var(--ink)}
+  .ep.on{border-color:var(--accent);background:rgba(110,160,255,.16);color:#fff}
+  .ep b{font-weight:500} .ep b.get{color:var(--good)} .ep b.post{color:var(--accent)} .ep b.del{color:var(--warn)}
+  .ep .ok{color:var(--good);font-size:.7rem;margin-left:6px}
+
+  .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+
+  /* the slot and the endpoint card */
+  .slot{border-radius:16px;border:2px dashed rgba(255,200,98,.45);background:rgba(255,200,98,.05);padding:12px 14px;transition:border-color .3s,background .3s}
+  .slot.filled{border-style:solid;border-color:var(--gold);background:rgba(255,200,98,.1)}
+  .slot.stop{border-color:var(--warn);background:rgba(255,106,106,.12)}
+  .slot.pass{border-color:var(--good);background:rgba(70,217,138,.1)}
+  .ann{font-family:var(--mono);font-size:1.02rem;color:var(--gold);margin:0 0 10px;overflow-wrap:anywhere}
+  .ann .ph{color:var(--muted)}
+  .ann .none{color:var(--muted);font-style:italic}
+  .rules{display:flex;flex-wrap:wrap;gap:6px}
+  .rule{font-family:var(--mono);font-size:.78rem;padding:6px 10px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--muted);transition:.15s}
+  .rule:hover{border-color:var(--gold);color:var(--ink)}
+  .rule.on{border-color:var(--gold);background:rgba(255,200,98,.18);color:#fff}
+  .pre{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--mono);font-size:.72rem;color:var(--ink);cursor:pointer;user-select:none;flex-wrap:wrap}
+  .sw{position:relative;width:38px;height:21px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);transition:.2s;flex-shrink:0;padding:0;cursor:pointer}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw.on{background:rgba(255,200,98,.35);border-color:var(--gold)}
+  .sw.on::after{left:19px;background:var(--gold)}
+  .pre .nt{flex-basis:100%;color:var(--muted);font-size:.68rem}
+  .pin{width:2px;height:16px;background:var(--line);margin:0 auto}
+  .given{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 14px;border:1px solid rgba(160,170,190,.3);
+    background:repeating-linear-gradient(135deg,rgba(150,160,180,.06) 0 10px,rgba(150,160,180,.03) 10px 20px);transition:border-color .3s}
+  .given svg{flex-shrink:0}
+  .given .gw{display:block;font-family:var(--disp);font-weight:500;font-size:.92rem;color:#c9cfdb}
+  .given .gs{display:block;font-family:var(--mono);font-size:.68rem;color:#9aa3b5;margin-top:2px}
+  .given .gr{display:block;font-family:var(--mono);font-size:.74rem;color:#c9cfdb;margin-top:4px}
+  .given .gr.y{color:var(--gold)}
+  .slot .yours{display:block;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+  .rule i{display:block;font-style:normal;font-size:.6rem;color:var(--muted);margin-top:1px}
+  .rule.on i{color:#ffe2a8}
+  .v .rl{font-family:var(--mono);font-size:.62rem;padding:1px 7px;border-radius:999px;margin-left:6px;border:1px solid var(--line);color:var(--muted);vertical-align:2px}
+  .v .rl.admin{border-color:rgba(255,200,98,.5);color:var(--gold)} .v .rl.user{border-color:rgba(110,160,255,.5);color:#bcd0ff}
+  .ecard{border-radius:16px;border:1px solid rgba(110,160,255,.35);background:rgba(6,10,20,.6);padding:12px 14px;transition:border-color .3s,box-shadow .3s}
+  .ecard.ran{border-color:var(--good);box-shadow:0 0 0 3px rgba(70,217,138,.15)}
+  .ecard .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .ecard .path{font-family:var(--mono);font-size:1.05rem}
+  .ecard .path b{font-weight:500}
+  .ecard .path b.get{color:var(--good)} .ecard .path b.post{color:var(--accent)} .ecard .path b.del{color:var(--warn)}
+  .ecard .mn{font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .body{margin-top:10px;border-radius:10px;border:1px dashed var(--line);padding:9px 10px;font-family:var(--mono);font-size:.74rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .body .un{color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase}
+  .gstate{margin-top:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .gstate .gone{color:var(--warn)}
+  .mini{font-family:var(--mono);font-size:.68rem;padding:3px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .mini:hover{border-color:var(--accent);color:var(--ink)}
+
+  /* the visitors */
+  .vis{display:flex;flex-direction:column;gap:8px}
+  .v{display:grid;grid-template-columns:minmax(0,1fr) auto 4.6em;gap:10px;align-items:center;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);padding:9px 12px}
+  .v .nm{font-family:var(--disp);font-weight:500;font-size:.95rem}
+  .v .tk{display:block;font-family:var(--mono);font-size:.66rem;color:var(--muted);margin-top:2px}
+  .v .tk.y{color:var(--gold)}
+  .go{font-family:var(--body);font-weight:500;font-size:.82rem;padding:6px 14px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.6);background:rgba(110,160,255,.18);color:#fff;transition:.15s}
+  .go:hover{background:rgba(110,160,255,.32)}
+  .st{font-family:var(--disp);font-weight:700;font-size:1.25rem;text-align:right;color:var(--muted)}
+  .st.ok{color:var(--good)} .st.c401{color:var(--warn)} .st.c403{color:var(--gold)} .st.c404{color:#ff9d9d}
+
+  /* the Insomnia results table */
+  .res{margin-top:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:10px 12px;overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.74rem}
+  th{text-align:left;font-weight:500;font-size:.6rem;letter-spacing:.08em;color:var(--muted);padding:4px 8px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+  td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td.r{color:var(--gold)}
+  td.a{font-family:var(--disp);font-weight:700}
+  td.a.ok{color:var(--good)} td.a.c401{color:var(--warn)} td.a.c403{color:var(--gold)} td.a.c404{color:#ff9d9d}
+  tr.fresh td{background:rgba(110,160,255,.1)}
+  .empty td{color:var(--muted)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:860px){.main{grid-template-columns:1fr}}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}table{font-size:.64rem}th,td{padding:4px 4px;white-space:normal}.ann{font-size:.8rem}.res{padding:8px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-10-one-rule-per-endpoint">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 6 &middot; Section 6-3 &middot; @PreAuthorize</p>
+  <h1>One Rule per Endpoint</h1>
+  <p class="lede"><b>Put a rule above an endpoint, then send each user and read what each gets.</b></p>
+
+  <div class="stage" id="board">
+    <span class="hd">the endpoint</span>
+    <div class="eps" id="eps"></div>
+
+    <div class="main">
+      <div>
+        <div class="given" id="given">
+          <svg width="26" height="30" viewBox="0 0 30 34" aria-hidden="true"><path d="M8 15V10a7 7 0 0 1 14 0v5" fill="none" stroke="#9aa3b5" stroke-width="3"/><rect x="3" y="15" width="24" height="17" rx="4" fill="#5d6577"/><circle cx="15" cy="23" r="2.6" fill="#1a1f2b"/></svg>
+          <div><span class="gw">Given security code</span><span class="gs">given, you do not write it: reads the token before your code runs</span><span class="gr" id="gread">waiting for a request</span></div>
+        </div>
+        <div class="pin"></div>
+        <div class="slot" id="slot">
+          <span class="yours">the part you write</span>
+          <p class="ann" id="ann"></p>
+          <div class="rules" id="rules"></div>
+          <div class="pre" id="preRow" hidden><button class="sw" id="sw" aria-label="leave out the ROLE_ prefix"></button><span id="preTxt">write it without ROLE_</span><span class="nt">the table says ADMIN, the token says ROLE_ADMIN</span></div>
+        </div>
+        <div class="pin"></div>
+        <div class="ecard" id="ecard">
+          <div class="top"><span class="path" id="path"></span><span class="mn" id="mn"></span></div>
+          <div class="body"><span>the method body</span><span class="un">unchanged</span></div>
+          <div class="gstate" id="gstate"></div>
+        </div>
+      </div>
+
+      <div>
+        <span class="hd">users: each has a role label. Send one</span>
+        <div class="vis" id="vis"></div>
+      </div>
+    </div>
+
+    <div class="res">
+      <span class="hd">Insomnia: what came back</span>
+      <table><thead><tr><th>Request</th><th>Token</th><th>Rule</th><th>Answer</th></tr></thead><tbody id="rows"></tbody></table>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The given code knows who is asking; one rule above each endpoint decides who may.</b> <code>@PreAuthorize</code> is checked before the method runs: <code>permitAll()</code> lets in anyone, <code>isAuthenticated()</code> anyone logged in, <code>hasRole('ROLE_ADMIN')</code> any user with the ADMIN role, never a named person. No rule at all means open to anyone, so put one on every endpoint, and check each in Insomnia: see it refuse, see it accept.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var EPS=[
+    {k:"get",m:"GET",cls:"get",path:"/games",mn:"search(...)",plan:"permit",ok:200,okText:"OK"},
+    {k:"post",m:"POST",cls:"post",path:"/games",mn:"create(...)",plan:"auth",ok:201,okText:"Created"},
+    {k:"del",m:"DELETE",cls:"del",path:"/games/1",mn:"delete(...)",plan:"role",ok:204,okText:"No Content"}
+  ];
+  var RULES=[
+    {k:"none",label:"none",lv:"no rule"},
+    {k:"permit",label:"permitAll()",lv:"anyone"},
+    {k:"auth",label:"isAuthenticated()",lv:"logged in"},
+    {k:"role",label:"hasRole('ROLE_ADMIN')",lv:"a given role"}
+  ];
+  var VIS=[
+    {k:"anon",name:"no token",tok:"never logged in",role:null},
+    {k:"nadia",name:"nadia",tok:"token: ROLE_USER",role:"ROLE_USER"},
+    {k:"leo",name:"leo",tok:"token: ROLE_ADMIN",role:"ROLE_ADMIN"},
+    {k:"maya",name:"maya",tok:"token: ROLE_ADMIN",role:"ROLE_ADMIN"}
+  ];
+  var ep, rule, short, gone1, nextId, rows, last, admins, run=0;
+
+  function ruleLabel(k){ if(k==="role") return short?"hasRole('ADMIN')":"hasRole('ROLE_ADMIN')"; return RULES.filter(function(r){ return r.k===k; })[0].label; }
+
+  /* ---------- the check before the method, then the method ---------- */
+  function judge(e,rk,v){
+    if(rk==="auth"||rk==="role"){
+      if(!v.role) return {s:401,text:"Unauthorized",at:"rule"};
+      /* hasRole('ADMIN') and hasRole('ROLE_ADMIN') ask the same: Spring adds ROLE_ when it is missing */
+      if(rk==="role"){ var written=short?"ADMIN":"ROLE_ADMIN", need=written.indexOf("ROLE_")===0?written:"ROLE_"+written; if(v.role!==need) return {s:403,text:"Forbidden",at:"rule"}; }
+    }
+    if(e.k==="del"&&gone1) return {s:404,text:"Not Found",at:"method",body:'{ "status": 404, "error": "Not Found", "message": "No game with id 1", "path": "/games/1" }'};
+    var r={s:e.ok,text:e.okText,at:"method"};
+    if(e.k==="post") r.body='{ "gameId": '+nextId+', "title": "Tetris Effect", "genre": "Puzzle", "price": 29.99, "releaseYear": 2018, "multiplayer": false }';
+    return r;
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function stCls(s){ return s<300?"ok":"c"+s; }
+  function paintEps(){
+    $("#eps").innerHTML=EPS.map(function(e){
+      return '<button class="ep'+(e===ep?" on":"")+'" data-e="'+e.k+'"><b class="'+e.cls+'">'+e.m+'</b> '+e.path+(rule[e.k]===e.plan?'<span class="ok">planned rule</span>':"")+'</button>';
+    }).join("");
+  }
+  function paintSlot(state){
+    var rk=rule[ep.k];
+    $("#slot").className="slot"+(rk!=="none"?" filled":"")+(state?" "+state:"");
+    $("#ann").innerHTML=rk==="none"?'<span class="none">no @PreAuthorize: open to anyone</span>':'@PreAuthorize<span class="ph">("</span>'+esc(ruleLabel(rk))+'<span class="ph">")</span>';
+    $("#rules").innerHTML=RULES.map(function(r){ return '<button class="rule'+(r.k===rk?" on":"")+'" data-r="'+r.k+'">'+esc(r.k==="role"?ruleLabel("role"):r.label)+'<i>'+r.lv+'</i></button>'; }).join("");
+    $("#preRow").hidden=rk!=="role";
+    $("#sw").className="sw"+(short?" on":"");
+    $("#preTxt").textContent=short?"written as hasRole('ADMIN')":"write it without ROLE_";
+  }
+  function paintCard(ran){
+    $("#path").innerHTML='<b class="'+ep.cls+'">'+ep.m+'</b> '+ep.path;
+    $("#mn").textContent=ep.mn;
+    $("#ecard").className="ecard"+(ran?" ran":"");
+    $("#gstate").innerHTML=ep.k==="del"?(gone1?'<span class="gone">game 1: deleted</span><button class="mini" id="bBack">put game 1 back</button>':"game 1: Stardew Valley, in the table")
+      :ep.k==="post"?"next new game gets id "+nextId:"the ten games are in the table";
+  }
+  function paintVis(){
+    $("#vis").innerHTML=VIS.map(function(v){
+      var r=rows[ep.k+"|"+v.k];
+      return '<div class="v"><div><span class="nm">'+esc(v.name)+'</span>'+(v.role?'<span class="rl '+(v.role==="ROLE_ADMIN"?"admin":"user")+'">'+v.role.slice(5)+'</span>':"")+'<span class="tk'+(v.role?" y":"")+'">'+esc(v.tok)+'</span></div><button class="go" data-v="'+v.k+'">Send</button><span class="st '+(r?stCls(r.s):"")+'">'+(r?r.s:"?")+'</span></div>';
+    }).join("");
+  }
+  function paintRows(){
+    var keys=[]; EPS.forEach(function(e){ VIS.forEach(function(v){ if(rows[e.k+"|"+v.k]) keys.push(e.k+"|"+v.k); }); });
+    $("#rows").innerHTML=keys.length?keys.map(function(k){ var r=rows[k];
+      return '<tr class="'+(k===last?"fresh":"")+'"><td>'+r.req+'</td><td>'+esc(r.tok)+'</td><td class="r">'+esc(r.rule)+'</td><td class="a '+stCls(r.s)+'">'+r.s+'</td></tr>'; }).join("")
+      :'<tr class="empty"><td colspan="4">nothing sent yet</td></tr>';
+  }
+  function paintAll(){ paintEps(); paintSlot(); paintCard(false); paintVis(); paintRows(); }
+
+  /* ---------- presses ---------- */
+  function send(vk){
+    var v=VIS.filter(function(x){ return x.k===vk; })[0], rk=rule[ep.k], r=judge(ep,rk,v), my=++run;
+    if(r.s===201) nextId++;
+    if(ep.k==="del"&&r.s===204) gone1=true;
+    var tokTxt=v.role?(v.role==="ROLE_USER"?"a USER's token":"an ADMIN's token"):"none";
+    last=ep.k+"|"+v.k;
+    rows[last]={req:ep.m+" "+ep.path,tok:tokTxt,rule:rk==="none"?"none":ruleLabel(rk),s:r.s};
+    var gr=$("#gread"); gr.className="gr"+(v.role?" y":""); gr.textContent=v.role?"read from the token: "+v.name+", "+v.role:"no token: it knows nobody";
+    if(rk==="role"&&r.at==="method") admins[v.k]=true;
+    paintEps(); paintSlot(r.at==="rule"?"stop":"pass"); paintCard(r.at==="method"); paintVis(); paintRows();
+    setTimeout(function(){ if(my===run){ paintSlot(); $("#ecard").className="ecard"; } },reduce?0:1400);
+    explain(v,rk,r);
+  }
+  function explain(v,rk,r){
+    var who=v.role?v.name+" ("+v.role+")":"no token";
+    var line=ep.m+" "+ep.path+"   "+(v.role?"Authorization: Bearer "+v.name+"'s token":"no token")+"   ->   "+r.s+" "+r.text+(r.body?"   "+r.body:"");
+    var plan=rk===ep.plan?" <b class=\"g\">This is the planned rule for "+ep.m+" "+ep.path+".</b>":"";
+    if(r.s===401) return tell("<b class=\"w\">401</b>: "+esc(ruleLabel(rk))+" needs a login, and this request carries no token. The method never ran."+plan,"w",line);
+    if(r.s===403) return tell("<b class=\"y\">403</b>: nadia is known, but her token says ROLE_USER and the rule asks for ADMIN"+(short?" (Spring reads hasRole('ADMIN') as ROLE_ADMIN)":"")+". The method never ran."+plan,"y",line);
+    var other=Object.keys(admins).filter(function(k){ return k!==v.k; })[0];
+    var why=rk==="none"?(v.role?"The given code knew "+v.name+", but knowing is not deciding: with no rule, the method is open to anyone.":"No rule: the method is open to anyone, even with no token."):rk==="permit"?"permitAll() lets in anyone.":rk==="auth"?"isAuthenticated(): "+who+" is logged in.":v.name+"'s token says ROLE_ADMIN"+(short?", and hasRole('ADMIN') means the same as hasRole('ROLE_ADMIN')":"")+"."+(other?" The rule names a role, not a person: "+other+" and "+v.name+" both get in.":"");
+    if(r.s===404) return tell("<b class=\"y\">404</b>: "+why+" The method ran, but game 1 was already deleted. Press <b class=\"a\">put game 1 back</b> to try again."+plan,"y",line);
+    tell("<b class=\"g\">"+r.s+" "+r.text+"</b>: "+why+" The method ran."+plan,rk==="none"&&ep.k!=="get"?"w":"g",line);
+  }
+  $("#board").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-e")){ ep=EPS.filter(function(x){ return x.k===b.getAttribute("data-e"); })[0]; run++; last=null; paintAll();
+      tell((rule[ep.k]==="none"?"No rule above ":"Rule above ")+"<b class=\"a\">"+ep.m+" "+ep.path+"</b>"+(rule[ep.k]==="none"?" yet. Pick one in the slot, or send a user first.":": "+esc(ruleLabel(rule[ep.k]))+". Send a user.")); return; }
+    if(b.hasAttribute("data-r")){ rule[ep.k]=b.getAttribute("data-r"); run++;
+      var back=ep.k==="del"&&gone1; if(back) gone1=false;
+      paintEps(); paintSlot(); paintCard(false);
+      var rk=rule[ep.k];
+      tell((rk==="none"?"No rule: the method can be called by anyone.":"<b class=\"y\">"+esc(ruleLabel(rk))+"</b> above "+ep.m+" "+ep.path+". The method body did not change.")
+        +(rk===ep.plan?" <b class=\"g\">This is the planned rule for this endpoint.</b>":"")+(back?" Game 1 is back in the table for this try.":"")+" Send each user.",rk==="none"?null:"y"); return; }
+    if(b.hasAttribute("data-v")){ send(b.getAttribute("data-v")); return; }
+    if(b.id==="sw"){ short=!short; paintSlot(); paintEps();
+      tell(short?"Now <b class=\"y\">hasRole('ADMIN')</b>. Spring adds ROLE_ when it is missing, so it checks for ROLE_ADMIN all the same. Send the users: the answers do not change."
+        :"Back to <b class=\"y\">hasRole('ROLE_ADMIN')</b>, the same name as in the token.","y"); return; }
+    if(b.id==="bBack"){ gone1=false; paintCard(false); tell("Game 1 is back in the table, so a DELETE that gets through can find it again."); return; }
+  });
+  $("#preRow").addEventListener("click",function(e){ if(e.target.closest("#sw")) return; $("#sw").click(); });
+  function intro(){
+    ep=EPS[0]; rule={get:"none",post:"none",del:"none"}; short=false; gone1=false; nextId=11; rows={}; last=null; admins={}; run++;
+    paintAll(); $("#gread").className="gr"; $("#gread").textContent="waiting for a request";
+    tell("<b class=\"a\">GET /games</b> with an empty slot above it: no rule yet. In grey, the code you are given; in gold, the one part you write. Pick a rule, then send each user.");
+  }
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"visuals",current:"10-one-rule-per-endpoint"});</script>
+</body>
+</html>

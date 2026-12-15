@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Common Errors | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .topbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+  .topbar .lab{margin:0 4px 0 0}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-family:var(--body);font-weight:500;font-size:.84rem;padding:7px 14px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(0,0,0,.25);color:var(--muted);cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:7px}
+  .chip:hover{color:var(--accent);border-color:rgba(110,160,255,.4)}
+  .chip.on{background:rgba(110,160,255,.16);border-color:rgba(110,160,255,.55);color:var(--ink)}
+  .chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .chip .ct{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+  .chip .dot{width:7px;height:7px;border-radius:50%}
+  .count{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .count b{color:var(--ink);font-weight:500}
+
+  .pic{position:relative;min-height:390px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);padding:14px}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  @media (max-width:900px){.cards{grid-template-columns:minmax(0,1fr)}}
+  .card{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02);padding:14px 16px 15px;
+    border-left:3px solid var(--cc);transition:opacity .2s,border-color .2s}
+  .card[hidden]{display:none}
+  .card[data-cat="m6"]{--cc:var(--accent)}
+  .card[data-cat="m7"]{--cc:var(--gold)}
+  .ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 9px}
+  .ch h2{font-family:var(--disp);font-weight:700;font-size:1.02rem;letter-spacing:-.01em;margin:0;color:var(--ink);flex:1 1 auto;min-width:0}
+  .cat{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
+  .see{font-family:var(--mono);font-size:.7rem;color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(110,160,255,.4)}
+  .see:hover{color:#fff;border-bottom-color:#fff}
+  pre{margin:0;font-family:var(--mono);font-size:.76rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:#ffb3b3}
+  .msg+.msg{margin-top:6px}
+  .mk{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+  .means{margin:10px 0 4px;font-size:.9rem;line-height:1.5;color:var(--muted)}
+  .fix{margin:0 0 10px;font-size:.9rem;line-height:1.5;color:var(--ink)}
+  .fix b{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--good);margin-right:6px}
+  .means code,.fix code{font-family:var(--mono);font-size:.88em;color:#bcd0ff}
+  .ba{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  @media (max-width:560px){.ba{grid-template-columns:minmax(0,1fr)}}
+  .ba>div{border-radius:10px;padding:8px 10px;border:1px solid}
+  .ba .bad{background:rgba(255,106,106,.06);border-color:rgba(255,106,106,.25)}
+  .ba .good{background:rgba(70,217,138,.06);border-color:rgba(70,217,138,.25)}
+  .ba span{display:block;font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
+  .ba .bad span{color:var(--warn)} .ba .good span{color:var(--good)}
+  .ba pre{color:#dbe4f7;font-size:.74rem}
+  .hint{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:10px 4px 0;line-height:1.5}
+  .hint b{color:var(--accent)}
+  @media (max-width:600px){.back{padding:20px 16px 0}.wrap{padding:18px 16px 60px}.stage{padding:12px}.pic{padding:8px}.count{margin-left:0}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../../week-10/index.html#w11-common-errors">&#8592; Weeks 10 and 11 index</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Week 11 &middot; Reference</p>
+  <h1>Common Errors</h1>
+  <p class="lede">What you will see this week when something goes wrong, and what to do. <b>Read the first line from the top first: it usually names the cause.</b> Statuses show in Insomnia; startup and test messages show in the IntelliJ console.</p>
+
+  <div class="stage">
+    <div class="topbar">
+      <span class="lab">Show</span>
+      <div class="chips" id="chips" role="group" aria-label="Filter errors by module">
+        <button class="chip on" data-f="all" aria-pressed="true">All <span class="ct" data-c="all"></span></button>
+        <button class="chip" data-f="m6" aria-pressed="false"><span class="dot" style="background:var(--accent)"></span>Security <span class="ct" data-c="m6"></span></button>
+        <button class="chip" data-f="m7" aria-pressed="false"><span class="dot" style="background:var(--gold)"></span>Testing <span class="ct" data-c="m7"></span></button>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="pic">
+      <div class="cards" id="cards">
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>401 with no token</h2><a class="see" href="../visuals/05-two-gates.html">See it</a></div>
+          <pre class="msg">401 &quot;Full authentication is required to access this resource&quot;</pre>
+          <p class="means">The request carries no token, or an expired one, and the endpoint needs a login.</p>
+          <p class="fix"><b>Fix</b>Log in, copy the token, and send it in Insomnia&#x27;s Auth tab as a Bearer Token.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>403 Access Denied</h2><a class="see" href="../visuals/05-two-gates.html">See it</a></div>
+          <pre class="msg">403 &quot;Access Denied&quot;</pre>
+          <p class="means">The token is good, but the user&#x27;s role is not enough for this endpoint.</p>
+          <p class="fix"><b>Fix</b>Use a user with the right role, such as an ADMIN for a delete.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>Still 403 after the role change</h2>See it</div>
+          <pre class="msg">Still 403 after changing the role to ADMIN in Workbench</pre>
+          <p class="means">The role is written inside the token at login. The old token still says ROLE_USER.</p>
+          <p class="fix"><b>Fix</b>Log in again and use the new token.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>A POST with no token answers 201</h2><a class="see" href="../visuals/10-one-rule-per-endpoint.html">See it</a></div>
+          <pre class="msg">A POST with no token answers 201</pre>
+          <p class="means">The method has no @PreAuthorize, so it is open to anyone.</p>
+          <p class="fix"><b>Fix</b>Put a @PreAuthorize rule on every endpoint.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>401 on POST /login</h2><a class="see" href="../visuals/03-the-token-flow.html">See it</a></div>
+          <pre class="msg">401 &quot;Invalid username or password.&quot; on POST /login</pre>
+          <p class="means">The password is wrong, or the user was never registered.</p>
+          <p class="fix"><b>Fix</b>Check the body, or register the user first.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>400 on POST /register</h2><a class="see" href="../visuals/03-the-token-flow.html">See it</a></div>
+          <pre class="msg">400 &quot;User Already Exists.&quot; on POST /register</pre>
+          <p class="means">A user with this username is already in the users table.</p>
+          <p class="fix"><b>Fix</b>Log in with it, or register another username.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>401 with a token you just copied</h2><a class="see" href="../visuals/03-the-token-flow.html">See it</a></div>
+          <pre class="msg">401 with a token you just copied</pre>
+          <p class="means">The token was pasted with its quotes, or with the word Bearer in Swagger&#x27;s Authorize box.</p>
+          <p class="fix"><b>Fix</b>Paste only the text between the quotes; Swagger and Insomnia add Bearer themselves.</p>
+        </article>
+
+        <article class="card" data-cat="m6">
+          <div class="ch"><span class="cat">Module 6</span><h2>401 on the Swagger page</h2>See it</div>
+          <pre class="msg">401 when you try a locked endpoint on the Swagger page</pre>
+          <p class="means">The page sends no token until you authorize.</p>
+          <p class="fix"><b>Fix</b>Click Authorize, paste a token from POST /login, confirm, and send again.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>The repository field is null</h2>See it</div>
+          <pre class="msg">NullPointerException ... because &quot;this.gameRepository&quot; is null</pre>
+          <p class="means">@ExtendWith(MockitoExtension.class) is missing, so @Mock did nothing.</p>
+          <p class="fix"><b>Fix</b>Add @ExtendWith(MockitoExtension.class) on the test class.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>Strict stubbing argument mismatch</h2><a class="see" href="../visuals/21-a-stand-in.html">See it</a></div>
+          <pre class="msg">PotentialStubbingProblem: Strict stubbing argument mismatch</pre>
+          <p class="means">The test told the mock about findById(2), but the service asked for findById(3).</p>
+          <p class="fix"><b>Fix</b>Make the id in when(...) and the id in the Act the same.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>NullPointerException in the test</h2><a class="see" href="../visuals/21-a-stand-in.html">See it</a></div>
+          <pre class="msg">NullPointerException in the test itself, on actual.getTitle()</pre>
+          <p class="means">The mock was never told what to answer, so it answered empty and the service returned null.</p>
+          <p class="fix"><b>Fix</b>Add the when(...).thenReturn(...) line to the Arrange.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>A box where the mock expects one</h2><a class="see" href="../visuals/21-a-stand-in.html">See it</a></div>
+          <pre class="msg">A compile error on thenReturn(hades) after findById</pre>
+          <p class="means">findById answers an Optional, and the test handed the mock a bare game.</p>
+          <p class="fix"><b>Fix</b>Answer with a box: Optional.of(hades), or Optional.empty().</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>Never wanted here</h2><a class="see" href="../visuals/21-a-stand-in.html">See it</a></div>
+          <pre class="msg">Never wanted here ... But invoked here</pre>
+          <p class="means">verify(..., never()) found a call that must not happen, for example a save.</p>
+          <p class="fix"><b>Fix</b>The service did something the test forbids: read the line under But invoked here.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>Wanted but not invoked</h2><a class="see" href="../visuals/21-a-stand-in.html">See it</a></div>
+          <pre class="msg">Wanted but not invoked</pre>
+          <p class="means">verify expected a call (exactly once) that never happened.</p>
+          <p class="fix"><b>Fix</b>Check what the service really does in that situation, or the Arrange.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>A status the test did not expect</h2><a class="see" href="../visuals/27-a-request-without-a-server.html">See it</a></div>
+          <pre class="msg">Status expected:&lt;200&gt; but was:&lt;404&gt;</pre>
+          <p class="means">The controller answered another status than the test expected; often the stand-in service answered null.</p>
+          <p class="fix"><b>Fix</b>Check the when(...) on the service and the controller&#x27;s own check.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>No value at JSON path</h2><a class="see" href="../visuals/27-a-request-without-a-server.html">See it</a></div>
+          <pre class="msg">No value at JSON path &quot;$.title&quot;</pre>
+          <p class="means">The body has no key title, or the body is empty (a 404 has none in a controller test).</p>
+          <p class="fix"><b>Fix</b>Check the key name in the JSON and the status first.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>No qualifying bean</h2><a class="see" href="../visuals/27-a-request-without-a-server.html">See it</a></div>
+          <pre class="msg">No qualifying bean of type &#x27;GameService&#x27;</pre>
+          <p class="means">The @MockitoBean field is missing: @WebMvcTest starts no services.</p>
+          <p class="fix"><b>Fix</b>Add @MockitoBean private GameService gameService;</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>Cannot read SQL script</h2><a class="see" href="../visuals/28-a-database-just-for-the-test.html">See it</a></div>
+          <pre class="msg">Cannot read SQL script from class path resource</pre>
+          <p class="means">The file name in @Sql does not match a file in src/test/resources.</p>
+          <p class="fix"><b>Fix</b>Check the spelling, letter by letter.</p>
+        </article>
+
+        <article class="card" data-cat="m7">
+          <div class="ch"><span class="cat">Module 7</span><h2>contextLoads fails alone</h2><a class="see" href="../visuals/17-the-kinds-of-test.html">See it</a></div>
+          <pre class="msg">contextLoads fails while the other tests pass</pre>
+          <p class="means">contextLoads starts the whole application and connects to MySQL, which is stopped.</p>
+          <p class="fix"><b>Fix</b>Start MySQL; the other tests never need it.</p>
+        </article>
+
+      </div>
+    </div>
+    <p class="hint">Messages as Spring Boot 4.2.0, Hibernate, MySQL 8.0 and JUnit with Mockito print them, shortened to the line that matters.</p>
+  </div>
+
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cards=Array.prototype.slice.call(document.querySelectorAll("#cards .card"));
+  var chips=Array.prototype.slice.call(document.querySelectorAll("#chips .chip"));
+  var NAMES={all:"errors",m6:"errors of Module 6",m7:"errors of Module 7"};
+
+  /* counts per chip */
+  var counts={all:cards.length};
+  cards.forEach(function(c){var k=c.getAttribute("data-cat");counts[k]=(counts[k]||0)+1;});
+  Array.prototype.forEach.call(document.querySelectorAll(".ct"),function(s){s.textContent=counts[s.getAttribute("data-c")]||0;});
+
+  function show(f){
+    var n=0;
+    cards.forEach(function(c){var on=f==="all"||c.getAttribute("data-cat")===f;c.hidden=!on;if(on)n++;});
+    chips.forEach(function(b){var on=b.getAttribute("data-f")===f;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");});
+    $("#count").innerHTML="<b>"+n+"</b> "+NAMES[f];
+  }
+  $("#chips").addEventListener("click",function(e){var b=e.target.closest(".chip");if(b)show(b.getAttribute("data-f"));});
+
+  /* ---------- ambient canvas ---------- */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+
+  show("all");
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"reference",current:"common-errors"});</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Which Answer? | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .board{position:relative;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:22px;min-height:380px}
+  .hud{display:flex;gap:16px;justify-content:flex-end;font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:-6px 0 10px}
+  .hud b{color:var(--ink);font-weight:500}
+
+  /* the scene: visitor -> request -> server */
+  .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.9fr);gap:14px;align-items:stretch;max-width:980px;margin:0 auto}
+  .card{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03);padding:14px 16px;min-width:0}
+  .who{display:flex;gap:12px;align-items:center}
+  .av{flex-shrink:0;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-weight:700;font-size:1.2rem;
+    border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted)}
+  .av.user{border-color:rgba(110,160,255,.6);color:var(--accent);background:rgba(110,160,255,.12)}
+  .av.admin{border-color:rgba(255,200,98,.6);color:var(--gold);background:rgba(255,200,98,.12)}
+  .av.bad{border-color:rgba(255,106,106,.6);color:var(--warn);background:rgba(255,106,106,.1)}
+  .who .nm{font-family:var(--disp);font-weight:500;font-size:1.1rem;color:#fff;margin:0}
+  .who .sub{font-size:.84rem;color:var(--muted);margin:2px 0 0;line-height:1.4}
+  .says{margin-top:12px;font-family:var(--mono);font-size:.74rem;color:var(--muted);line-height:1.5}
+  .says b{font-weight:500;color:var(--ink)}
+  .says .r-user{color:var(--accent)} .says .r-admin{color:var(--gold)} .says .r-bad{color:var(--warn)}
+  .reqline{font-family:var(--mono);font-size:1.25rem;color:#fff;margin:2px 0 10px;word-break:break-all}
+  .reqline .mt{font-weight:500;margin-right:10px}
+  .mt.get{color:var(--good)} .mt.post{color:var(--gold)} .mt.put{color:var(--accent)} .mt.del{color:var(--warn)}
+  .hdr{font-family:var(--mono);font-size:.74rem;line-height:1.5;color:#bcd0ff;background:#05070e;border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-all}
+  .hdr .x{color:var(--warn);text-decoration:underline}
+  .hdr.none{color:var(--muted);font-style:italic}
+  .rule{font-family:var(--mono);font-size:.78rem;color:var(--muted);line-height:1.5}
+  .rule .lv{display:block;font-family:var(--body);font-size:1rem;color:#fff;margin:2px 0 6px}
+  .rule .an{color:var(--gold)}
+  .rule .wait{color:rgba(132,150,182,.6)}
+  .arrow{display:none}
+
+  .picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:980px;margin:20px auto 0}
+  .pk{font-family:var(--mono);text-align:left;padding:12px 16px;border-radius:14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .pk:hover:not(:disabled){border-color:var(--accent);background:rgba(110,160,255,.1)}
+  .pk .key{display:inline-block;font-size:.66rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:8px;vertical-align:3px}
+  .pk .big{font-family:var(--disp);font-weight:700;font-size:1.5rem}
+  .pk .lbl{display:block;font-family:var(--body);font-size:.84rem;color:var(--muted);margin-top:3px}
+  .pk.ok .big{color:var(--good)} .pk.k401 .big,.pk.k403 .big{color:var(--warn)}
+  .pk:disabled{cursor:default}
+  .pk.right{border-color:rgba(70,217,138,.75);background:rgba(70,217,138,.12)}
+  .pk.wrong{border-color:rgba(255,106,106,.8);background:rgba(255,106,106,.12)}
+  .pk.dim{opacity:.45}
+  .verdict{max-width:980px;margin:16px auto 0;display:flex;align-items:center;gap:14px;min-height:52px}
+  .badge{font-family:var(--disp);font-weight:700;font-size:1.35rem;padding:8px 16px;border-radius:12px;border:1px solid var(--line);white-space:nowrap}
+  .badge.ok{color:var(--good);border-color:rgba(70,217,138,.55);background:rgba(70,217,138,.1)}
+  .badge.no{color:var(--warn);border-color:rgba(255,106,106,.55);background:rgba(255,106,106,.1)}
+  .badge small{font-family:var(--mono);font-weight:400;font-size:.74rem;margin-left:8px;opacity:.85}
+  .verdict .sp{flex:1}
+  .btn{font-family:var(--mono);font-size:.9rem;padding:10px 24px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff;transition:.15s}
+  .btn:hover{background:rgba(110,160,255,.28)}
+  .pop{animation:pop .25s ease-out}
+  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+
+  .end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(6,10,20,.94);border-radius:18px;padding:20px}
+  .end h2{font-family:var(--disp);font-weight:700;font-size:1.6rem;margin:0}
+  .end .big{font-family:var(--disp);font-weight:700;font-size:2.6rem;color:var(--accent)}
+  .end .big.good{color:var(--good)}
+  .end p{margin:0;color:var(--muted);text-align:center;max-width:50ch}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:760px){.scene{grid-template-columns:1fr}.picks{grid-template-columns:1fr}.pk{padding:10px 14px}.pk .big{font-size:1.3rem}
+    .verdict{flex-wrap:wrap}}
+  @media (max-width:640px){.stage{padding:14px}.board{padding:16px 14px}.caption{flex-direction:column}.reqline{font-size:1.1rem}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-which-answer">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 6 &middot; Sections 6-1 and 6-3 &middot; Game</p>
+  <h1>Which Answer?</h1>
+  <p class="lede"><b>A visitor sends a request to the game library. Let them in, or 401, or 403?</b></p>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <div class="hud"><span>round <b id="hRound">1 / 10</b></span><span>score <b id="hScore">0</b></span></div>
+      <div class="scene">
+        <div class="card">
+          <span class="hd">the visitor</span>
+          <div class="who"><div class="av" id="vAv"></div><div><p class="nm" id="vName"></p><p class="sub" id="vSub"></p></div></div>
+          <p class="says" id="vSays"></p>
+        </div>
+        <div class="card">
+          <span class="hd">the request</span>
+          <p class="reqline" id="rLine"></p>
+          <div class="hdr" id="rHdr"></div>
+        </div>
+        <div class="card">
+          <span class="hd">the rule on this endpoint</span>
+          <div class="rule" id="rRule"></div>
+        </div>
+      </div>
+      <div class="picks" id="picks">
+        <button class="pk ok" data-k="ok"><span class="key">1</span><span class="big">2xx</span><span class="lbl">let in</span></button>
+        <button class="pk k401" data-k="401"><span class="key">2</span><span class="big">401</span><span class="lbl">Unauthorized</span></button>
+        <button class="pk k403" data-k="403"><span class="key">3</span><span class="big">403</span><span class="lbl">Forbidden</span></button>
+      </div>
+      <div class="verdict"><span id="badge"></span><span class="sp"></span><button class="btn" id="bNext" hidden>Next round</button></div>
+      <div class="end" id="end" hidden>
+        <h2>Ten requests answered</h2>
+        <div class="big" id="endScore"></div>
+        <p id="endMsg"></p>
+        <button class="btn" id="bAgain">Play again</button>
+      </div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>401 is about the token, 403 is about the role.</b> A public endpoint lets anyone in. A locked one first asks for a good token: none, or a changed one, gets 401. Then a role rule reads the role written in the token, not the one in the table: a USER gets 403 until a new login brings a new token.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var TOTAL=10;
+
+  var TOK="eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJuYWRpYSIs";
+  var VISITORS=[
+    {k:"none",name:"no token",sub:"never logged in",ini:"?",av:"",says:"carries <b>nothing</b>",hdr:null},
+    {k:"nadia",name:"nadia",sub:"logged in, USER token",ini:"N",av:"user",says:"token says <b class=\"r-user\">ROLE_USER</b>",hdr:"Authorization: Bearer "+TOK+"...(nadia)",role:"USER"},
+    {k:"leo",name:"leo",sub:"logged in, ADMIN token",ini:"L",av:"admin",says:"token says <b class=\"r-admin\">ROLE_ADMIN</b>",hdr:"Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJsZW8i...(leo)",role:"ADMIN"},
+    {k:"changed",name:"a changed token",sub:"one letter of nadia's token changed",ini:"!",av:"bad",says:"signature <b class=\"r-bad\">no longer matches</b>",hdr:"CHANGED"},
+    {k:"old",name:"nadia's old token",sub:"made ADMIN in the users table, not logged in again",ini:"N",av:"user",says:"table says ADMIN, token still says <b class=\"r-user\">ROLE_USER</b>",hdr:"Authorization: Bearer "+TOK+"...(old)",role:"USER"}
+  ];
+  var ENDPOINTS=[
+    {k:"list",m:"GET",cls:"get",path:"/games",level:"anyone",lv:"Anyone",rule:"permitAll()",ok:200},
+    {k:"one",m:"GET",cls:"get",path:"/games/5",level:"anyone",lv:"Anyone",rule:"permitAll()",ok:200},
+    {k:"create",m:"POST",cls:"post",path:"/games",level:"login",lv:"Logged in",rule:"isAuthenticated()",ok:201},
+    {k:"update",m:"PUT",cls:"put",path:"/games/5",level:"login",lv:"Logged in",rule:"isAuthenticated()",ok:200},
+    {k:"delete",m:"DELETE",cls:"del",path:"/games/5",level:"admin",lv:"Role ADMIN",rule:"hasRole('ROLE_ADMIN')",ok:204},
+    {k:"profile",m:"GET",cls:"get",path:"/profile",level:"login",lv:"Logged in",rule:"isAuthenticated()",ok:200}
+  ];
+  var TEXT={200:"OK",201:"Created",204:"No Content",401:"Unauthorized",403:"Forbidden"};
+
+  /* the real answer of the game library for one visitor and one endpoint */
+  function answer(v,e){
+    var goodToken=(v.k==="nadia"||v.k==="leo"||v.k==="old");
+    if(e.level==="anyone") return e.ok;
+    if(!goodToken) return 401;
+    if(e.level==="login") return e.ok;
+    return v.role==="ADMIN"?e.ok:403;
+  }
+  function kind(code){ return code===401?"401":code===403?"403":"ok"; }
+
+  function why(v,e,code){
+    var p=e.m+" "+e.path;
+    if(e.level==="anyone"){
+      if(v.k==="changed") return "A changed token counts as no token, and a public endpoint lets anyone in, even with no token: "+code+".";
+      if(v.k==="none") return p+" is public: anyone may read, no token needed. "+code+".";
+      return p+" is public, so the token does not matter here. "+code+".";
+    }
+    if(code===401){
+      if(v.k==="changed") return "A changed token counts as no token: its signature no longer matches, so the server does not know who this is. 401 is about the token.";
+      return "No token, so the server does not know who is asking, and this endpoint needs a login. 401 is about the token.";
+    }
+    if(code===403){
+      if(v.k==="old") return "The token is good, but an old token still carries the old role: it says ROLE_USER, whatever the table says now. Deleting needs ROLE_ADMIN. 403 is about the role. A new login fixes it.";
+      return "The token is good and the server knows nadia, but her role is USER and deleting needs ADMIN. 403 is about the role.";
+    }
+    if(e.level==="admin") return "The token of leo says ROLE_ADMIN, the role this rule asks for. "+code+" "+TEXT[code]+": game 5 is deleted.";
+    var who=v.k==="old"?"The old token of nadia is still a good token":("The token of "+v.name+" is good");
+    if(e.k==="create") return who+", and creating needs only a login. 201 Created: the new game comes back with its id.";
+    if(e.k==="profile") return who+", and the profile needs only a login. 200: the user read from the token comes back.";
+    return who+", and updating needs only a login. 200 OK with the saved game.";
+  }
+
+  /* all thirty pairs */
+  var ALL=[];
+  VISITORS.forEach(function(v){ ENDPOINTS.forEach(function(e){ ALL.push({v:v,e:e,code:answer(v,e)}); }); });
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function covers(set){
+    var vs={},ks={},es={},trick=false;
+    set.forEach(function(r){ vs[r.v.k]=1; ks[kind(r.code)]=1; es[r.e.k]=1; if(r.v.k==="changed"&&r.e.level==="anyone") trick=true; });
+    return Object.keys(vs).length===VISITORS.length&&Object.keys(ks).length===3&&Object.keys(es).length===ENDPOINTS.length&&trick;
+  }
+  /* ten rounds: both 403 pairs, three or four 401 pairs, the rest let in; every visitor, answer kind and endpoint */
+  function draw(){
+    var by={ok:[],"401":[],"403":[]};
+    ALL.forEach(function(r){ by[kind(r.code)].push(r); });
+    for(var tries=0;tries<500;tries++){
+      var n401=3+Math.floor(Math.random()*2);
+      var set=by["403"].slice().concat(shuffle(by["401"]).slice(0,n401)).concat(shuffle(by.ok).slice(0,TOTAL-2-n401));
+      if(covers(set)) return shuffle(set);
+    }
+    return shuffle(set);
+  }
+
+  var rounds=[], round=0, score=0, picked=null, cap=$("#cap"), say=$("#say");
+  function tell(html,tone){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html; }
+
+  function show(){
+    var r=rounds[round], v=r.v, e=r.e; picked=null;
+    $("#vAv").className="av "+v.av; $("#vAv").textContent=v.ini;
+    $("#vName").textContent=v.name; $("#vSub").textContent=v.sub; $("#vSays").innerHTML=v.says;
+    $("#rLine").innerHTML='<span class="mt '+e.cls+'">'+e.m+'</span>'+esc(e.path);
+    var h=$("#rHdr");
+    if(!v.hdr){ h.className="hdr none"; h.textContent="no Authorization header"; }
+    else if(v.hdr==="CHANGED"){ h.className="hdr"; h.innerHTML=esc("Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJuYWRpYSIs")+'<span class="x">Q</span>'+esc("...(nadia, one letter changed)"); }
+    else { h.className="hdr"; h.textContent=v.hdr; }
+    $("#rRule").innerHTML='<span class="lv">'+esc(e.lv)+'</span><span class="an">@PreAuthorize</span><br>'+esc(e.rule);
+    var bs=document.querySelectorAll("#picks .pk");
+    for(var i=0;i<bs.length;i++){ bs[i].disabled=false; bs[i].classList.remove("right","wrong","dim"); }
+    $("#badge").innerHTML=""; $("#bNext").hidden=true;
+    $("#hRound").textContent=(round+1)+" / "+TOTAL; $("#hScore").textContent=String(score);
+    tell("Round "+(round+1)+": <b class=\"a\">"+esc(v.name)+"</b> sends <b class=\"a\">"+esc(e.m+" "+e.path)+"</b>. Which answer comes back? Press 1, 2 or 3.");
+  }
+  function pick(k){
+    if(picked!==null||!$("#end").hidden) return;
+    var r=rounds[round], right=kind(r.code); picked=k;
+    var bs=document.querySelectorAll("#picks .pk");
+    for(var i=0;i<bs.length;i++){ var bk=bs[i].getAttribute("data-k"); bs[i].disabled=true;
+      if(bk===right) bs[i].classList.add("right"); else if(bk===k) bs[i].classList.add("wrong"); else bs[i].classList.add("dim"); }
+    var okCode=r.code<300;
+    $("#badge").innerHTML='<span class="badge '+(okCode?"ok":"no")+(reduce?"":" pop")+'">'+r.code+'<small>'+TEXT[r.code]+'</small></span>';
+    var w=esc(why(r.v,r.e,r.code));
+    if(k===right){ score++; $("#hScore").textContent=String(score); tell("<b class=\"g\">Right.</b> "+w,"g"); }
+    else tell("<b class=\"w\">Not this time: "+r.code+".</b> "+w,"w");
+    $("#bNext").textContent=round<TOTAL-1?"Next round":"See the score"; $("#bNext").hidden=false;
+  }
+  function next(){
+    if(picked===null) return;
+    round++;
+    if(round>=TOTAL){ finish(); return; }
+    show();
+  }
+  function finish(){
+    $("#end").hidden=false; $("#bNext").hidden=true;
+    $("#endScore").textContent=score+" / "+TOTAL;
+    $("#endScore").className="big"+(score===TOTAL?" good":"");
+    $("#endMsg").textContent=score===TOTAL?"Every answer right: token first, then role.":"Play again: new visitors and requests each time.";
+    tell("<b class=\"a\">"+score+" of "+TOTAL+".</b> Press <b class=\"a\">Play again</b> for ten new rounds.",score===TOTAL?"g":"y");
+  }
+  function start(){ rounds=draw(); round=0; score=0; $("#end").hidden=true; show(); }
+
+  $("#picks").addEventListener("click",function(e){ var b=e.target.closest(".pk"); if(!b||b.disabled) return; pick(b.getAttribute("data-k")); });
+  $("#bNext").addEventListener("click",next);
+  $("#bAgain").addEventListener("click",start);
+  $("#bReset").addEventListener("click",start);
+  document.addEventListener("keydown",function(e){
+    if(e.metaKey||e.ctrlKey||e.altKey) return;
+    if(!$("#end").hidden){ if(e.key==="Enter"&&e.target.tagName!=="BUTTON"){ e.preventDefault(); start(); } return; }
+    if(e.key==="1"){ pick("ok"); } else if(e.key==="2"){ pick("401"); } else if(e.key==="3"){ pick("403"); }
+    else if(e.key==="Enter"&&e.target.tagName!=="BUTTON"&&picked!==null){ e.preventDefault(); next(); }
+  });
+  start();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"games",current:"which-answer"});</script>
+</body>
+</html>

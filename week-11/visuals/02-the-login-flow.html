@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Login Flow | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  .steps{display:grid;grid-template-columns:3fr 1fr;gap:12px;margin:0 0 18px}
+  .grp{border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;background:rgba(0,0,0,.2)}
+  .grp>span{display:block;font-size:.9rem;color:var(--muted);margin:0 0 8px}
+  .grp>div{display:grid;gap:10px}
+  .grp.one>div{grid-template-columns:repeat(3,1fr)}
+  .st{display:flex;align-items:center;gap:11px;width:100%;font-family:var(--body);font-weight:500;font-size:1rem;text-align:left;color:#c3d0ea;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;transition:.2s}
+  .st i{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--disp);font-weight:700;font-size:.92rem;background:rgba(255,255,255,.08);color:#fff;transition:.2s}
+  .st:hover{border-color:var(--accent);color:#fff}
+  .st.next{border-color:var(--gold);color:#fff;box-shadow:0 0 18px -6px rgba(255,200,98,.8)}.st.next i{background:var(--gold);color:#2a1d02}
+  .st.done i{background:var(--good);color:#06210f}
+  .st.now{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .flow{position:relative;display:grid;grid-template-columns:270px minmax(0,1fr) 270px;min-height:270px}
+  .side{border:1px solid rgba(110,160,255,.4);border-radius:18px;background:rgba(6,10,20,.6);padding:18px}
+  .side.srv{border-color:rgba(139,123,255,.5)}
+  .side h2{font-family:var(--disp);font-size:1.25rem;margin:0 0 2px;color:#fff}
+  .side .who{font-size:.92rem;color:var(--muted);margin:0 0 16px}
+  .side .lb{display:block;font-size:.86rem;color:var(--muted);margin:0 0 6px}
+  .box{min-height:46px;display:flex;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:9px 13px;margin:0 0 14px;font-size:1rem;color:var(--muted);transition:.3s}
+  .box.full{border-style:solid;border-color:rgba(110,160,255,.5);color:#fff;background:rgba(110,160,255,.08)}
+  .box.tk.full{border-color:var(--gold);color:#ffe2a8;background:rgba(255,200,98,.1)}
+  .box.ok{border-style:solid;border-color:var(--good);color:#b8f5d2;background:rgba(70,217,138,.1)}
+  .wire{position:relative}
+  .wire::before{content:"";position:absolute;left:14px;right:14px;top:50%;border-top:2px dotted rgba(255,255,255,.16)}
+  .pk{position:absolute;left:0;top:0;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;pointer-events:none}
+  .pk.on{opacity:1}
+  .pk span{font-size:1rem;font-weight:500;white-space:nowrap;padding:9px 15px;border-radius:12px;border:1px solid var(--accent);background:#152346;color:#fff}
+  .pk span.t{border-color:var(--gold);background:#3a2d0e;color:#ffe2a8}
+  .pk span.a{border-color:var(--good);background:#0f2a20;color:#b8f5d2}
+  @media (max-width:860px){
+    .steps{grid-template-columns:1fr}
+    .flow{grid-template-columns:1fr}.wire{height:150px}
+    .wire::before{left:50%;right:auto;top:10px;bottom:10px;border-top:0;border-left:2px dotted rgba(255,255,255,.16)}
+  }
+  @media (max-width:600px){.caption{flex-direction:column}.stage{padding:14px}.grp.one>div{grid-template-columns:1fr;gap:8px}.st{padding:8px 11px}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-02-the-login-flow">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 6 &middot; Section 6-1 &middot; The login flow</p>
+  <h1>The Login Flow</h1>
+  <p class="lede"><b>Four steps between a client and a server. Press them in order.</b></p>
+
+  <div class="stage" id="stage">
+    <div class="steps" id="steps">
+      <div class="grp one"><span>Once</span><div>
+        <button class="st" data-s="1"><i>1</i>Register</button>
+        <button class="st" data-s="2"><i>2</i>Log in</button>
+        <button class="st" data-s="3"><i>3</i>Receive a token</button></div></div>
+      <div class="grp"><span>On every request</span><div>
+        <button class="st" data-s="4"><i>4</i>Send the token</button></div></div>
+    </div>
+    <div class="flow" id="flow">
+      <div class="side" id="cl"><h2>Client</h2><p class="who">used by nadia</p>
+        <span class="lb">What nadia knows</span><div class="box full">username and password</div>
+        <span class="lb">What the client holds</span><div class="box tk" id="tok">no token</div></div>
+      <div class="wire"></div>
+      <div class="side srv" id="sv"><h2>Server</h2><p class="who">the game library</p>
+        <span class="lb">Its users</span><div class="box" id="users">no users</div>
+        <span class="lb">This request</span><div class="box" id="chk">nothing arrived</div></div>
+      <div class="pk" id="pk"></div>
+    </div>
+    <div class="caption" id="cap">
+      <div class="t" id="say" aria-live="polite"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>You log in once and receive a token. Every request after that carries the token.</b> When the token runs out, you log in again.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var done=0, sent=0, run=0, busy=false, pk=$("#pk"), btns=document.querySelectorAll(".st");
+
+  function tell(html,tone){ $("#cap").className="caption"+(tone?" "+tone:""); $("#say").innerHTML=html; }
+  function box(id,text,cls){ var b=$(id); b.textContent=text; b.className="box"+(id==="#tok"?" tk":"")+(cls?" "+cls:""); }
+  function paint(now){
+    Array.prototype.forEach.call(btns,function(b,i){
+      var n=i+1; b.className="st"+(n===now?" now":"")+(n<=done&&n<4?" done":"")+(!now&&n===Math.min(done+1,4)?" next":"");
+    });
+  }
+  /* carry something across: from one side's edge to the other's */
+  function carry(html,toServer,id,then){
+    pk.innerHTML=html; pk.style.transition="none";
+    var f=$("#flow").getBoundingClientRect(), w=$(".wire").getBoundingClientRect(), p=pk.getBoundingClientRect(), tall=w.height<200&&w.width>w.height*1.6&&innerWidth<=860;
+    var mid={x:w.left-f.left+(w.width-p.width)/2,y:w.top-f.top+(w.height-p.height)/2}, a, b;
+    if(tall){ a={x:mid.x,y:w.top-f.top-p.height/2}; b={x:mid.x,y:w.bottom-f.top-p.height/2}; }
+    else { a={x:w.left-f.left-p.width*.35,y:mid.y}; b={x:w.right-f.left-p.width*.65,y:mid.y}; }
+    var from=toServer?a:b, to=toServer?b:a;
+    function at(q){ pk.style.transform="translate("+Math.round(q.x)+"px,"+Math.round(q.y)+"px)"; }
+    if(reduce){ at(mid); pk.classList.add("on"); then(); return; }
+    at(from); pk.classList.add("on"); void pk.offsetWidth; pk.style.transition="transform 1.1s cubic-bezier(.45,0,.3,1),opacity .25s"; at(to);
+    setTimeout(function(){ if(run===id) then(); },1150);
+  }
+  function hide(){ if(!reduce) pk.classList.remove("on"); }
+  function finish(n,html){ done=Math.max(done,n); busy=false; paint(0); tell(html,"g"); }
+
+  function step(n){
+    if(busy) return;
+    if(n>done+1){
+      tell(n===2?"The server has no user yet. <b class=\"y\">Register</b> first.":n===3?"The server gives a token only after a login. Press step <b class=\"y\">"+(done+1)+"</b>.":"The client has no token to send yet. Press step <b class=\"y\">"+(done+1)+"</b>.","y"); return;
+    }
+    if(n<=done&&n<4){ tell(n===1?"nadia is already a user. Registering happens once.":n===2?"nadia is already logged in. One login is enough, until the token runs out.":"The client already holds its token.",""); return; }
+    var id=++run; busy=true; paint(n);
+    if(n===1){
+      tell("The client sends a username and a password.");
+      carry('<span>username and password</span>',true,id,function(){ hide(); box("#users","nadia","full"); box("#chk","new user saved","ok"); finish(1,"The server saves a <b class=\"g\">new user</b>: nadia. She registers only once."); });
+    } else if(n===2){
+      tell("The client sends the same username and password.");
+      carry('<span>username and password</span>',true,id,function(){ hide(); box("#chk","password is right","ok"); finish(2,"The server finds nadia, and <b class=\"g\">the password is right</b>. Now it answers."); });
+    } else if(n===3){
+      tell("The server answers with a token.");
+      carry('<span class="t">token</span>',false,id,function(){ hide(); box("#tok","token","full"); box("#chk","answered"); finish(3,"The client now <b class=\"y\">holds a token</b>. From here on, the token says who is asking."); });
+    } else {
+      sent++;
+      box("#chk","nothing arrived"); tell("A request leaves, and the token goes with it.");
+      carry('<span>a request</span><span class="t">token</span>',true,id,function(){
+        box("#chk","the token says: nadia","ok");
+        var back=function(){ if(run!==id) return;
+          carry('<span class="a">the answer</span>',false,id,function(){ hide(); finish(4,sent===1?"The server read the token, knew it was nadia, and answered. <b class=\"g\">No password this time.</b> Press step 4 again.":"Request number "+sent+", and the token went with it <b class=\"g\">again</b>. The server does not remember the request before."); }); };
+        if(reduce) back(); else setTimeout(back,700);
+      });
+    }
+  }
+  function intro(){
+    run++; done=0; sent=0; busy=false; pk.className="pk"; pk.innerHTML="";
+    box("#tok","no token"); box("#users","no users"); box("#chk","nothing arrived"); paint(0);
+    tell("nadia wants to use the game library. Press <b class=\"y\">1, Register</b>.");
+  }
+  $("#steps").addEventListener("click",function(e){ var b=e.target.closest(".st"); if(b) step(+b.getAttribute("data-s")); });
+  $("#bReset").addEventListener("click",intro);
+  intro();
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"visuals",current:"02-the-login-flow"});</script>
+</body>
+</html>

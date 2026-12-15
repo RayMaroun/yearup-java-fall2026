@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inside a Token | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .zone{padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);min-width:0}
+
+  /* the token, letter by letter */
+  .tok{font-family:var(--mono);font-size:clamp(.82rem,1.45vw,1rem);line-height:1.75;overflow-wrap:anywhere;word-break:break-all;user-select:none;font-variant-ligatures:none}
+  .tok span{cursor:pointer;border-radius:3px;transition:background .15s}
+  .tok span:hover{background:rgba(255,255,255,.16)}
+  .tok .p0{color:#d9a6ff} .tok .p1{color:#8fb6ff} .tok .p2{color:var(--gold)}
+  .tok .dot{color:#fff;font-weight:500;cursor:default}
+  .tok .dot:hover{background:none}
+  .tok .chg{background:rgba(255,106,106,.35);color:#fff;outline:1px solid var(--warn)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+  .btn{font-family:var(--mono);font-size:.78rem;padding:7px 12px;border-radius:11px;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent)}
+  .btn.gold{border-color:rgba(255,200,98,.5);color:#ffcb6b;background:rgba(255,200,98,.06)}
+  .btn.gold:hover{border-color:var(--gold)}
+  .btn.acc{border-color:rgba(110,160,255,.55);background:rgba(110,160,255,.14);color:#fff}
+  .btn:disabled{opacity:.35;cursor:default}
+  .note{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+
+  /* the three parts */
+  .parts{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin:14px 0}
+  .part{border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.025);padding:11px 12px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;min-width:0;transition:.2s}
+  .part:hover{border-color:var(--accent)}
+  .part.k0{border-top:3px solid #d9a6ff} .part.k1{border-top:3px solid #8fb6ff} .part.k2{border-top:3px solid var(--gold)}
+  .part .nm{font-family:var(--disp);font-weight:500;font-size:.98rem;margin:0 0 2px}
+  .part .q{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:0 0 8px}
+  .part .raw{font-family:var(--mono);font-size:.7rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;word-break:break-all;max-height:3em;overflow:hidden;margin:0 0 4px}
+  .part .dec{font-family:var(--mono);font-size:.78rem;line-height:1.6;color:#cfe0ff;overflow-wrap:anywhere}
+  .part .dec .k{color:var(--muted)} .part .dec .v{color:#fff} .part .dec .hl{color:var(--gold)}
+  .part .dec .bad{color:#ff9d9d}
+  .part .dec small{display:block;color:var(--muted);font-size:.68rem}
+  .part.open{background:rgba(110,160,255,.06)}
+
+  .ans{display:flex;align-items:baseline;gap:10px;margin-top:10px;font-family:var(--mono);font-size:.78rem;color:var(--muted);min-height:1.8em}
+  .ans b{font-family:var(--disp);font-weight:700;font-size:1.4rem}
+  .ans b.s2{color:var(--good)} .ans b.s4{color:var(--warn)} .ans b.s3{color:var(--gold)}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.parts{grid-template-columns:1fr}}
+  @media (max-width:600px){.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-07-inside-a-token">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 6 &middot; Section 6-2 &middot; The token</p>
+  <h1>Inside a Token</h1>
+  <p class="lede"><b>Open the three parts of nadia's token. Then change one letter and send it.</b></p>
+
+  <div class="stage" id="board">
+    <div class="zone">
+      <span class="hd">the token nadia received at login (press any letter to change it)</span>
+      <div class="tok" id="tok"></div>
+      <div class="tools">
+        <button class="btn" id="bUndo">Undo my changes</button>
+        <span class="note" id="nChg"></span>
+      </div>
+    </div>
+
+    <div class="parts" id="parts">
+      <button class="part k0" data-p="0"><p class="nm">Header</p><p class="q">how it was signed</p><div class="body" id="pb0"></div></button>
+      <button class="part k1" data-p="1"><p class="nm">Payload</p><p class="q">the facts about the user</p><div class="body" id="pb1"></div></button>
+      <button class="part k2" data-p="2"><p class="nm">Signature</p><p class="q">the stamp</p><div class="body" id="pb2"></div></button>
+    </div>
+
+    <div class="zone">
+      <span class="hd">send a request with this token</span>
+      <button class="btn acc" id="bSend">Send POST /games with this token</button>
+      <div class="ans" id="ans"></div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A token is three parts joined by dots: header, payload, signature.</b> Anyone can read the payload: the username, the role and when the token expires. Nobody can change it: change one letter anywhere, and the signature no longer matches, so the server ignores the token: an endpoint that needs a login answers 401, and a public one still answers 200.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var SECRET="game-library-practice-secret-for-this-page-only";
+  var ALPH="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+  /* ---------- making and reading the token (the server's side, not shown) ---------- */
+  function b64url(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  function unb64url(s){
+    var t=s.replace(/-/g,"+").replace(/_/g,"/"); while(t.length%4) t+="=";
+    var bin; try{ bin=atob(t); }catch(e){ return null; }
+    try{ return decodeURIComponent(escape(bin)); }catch(e){ return bin.replace(/[^\x20-\x7e]/g,"?"); }
+  }
+  function bytesB64url(buf){ var b=new Uint8Array(buf), s=""; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  function fallbackSig(data){
+    var out=new Uint8Array(64), h=2166136261;
+    for(var r=0;r<64;r++){ for(var i=0;i<data.length;i++){ h^=data.charCodeAt(i)+r; h=Math.imul(h,16777619)>>>0; } out[r]=h&255; }
+    return Promise.resolve(bytesB64url(out.buffer));
+  }
+  function sign(data){
+    var c=window.crypto&&window.crypto.subtle;
+    if(!c) return fallbackSig(SECRET+data);
+    var enc=new TextEncoder();
+    return c.importKey("raw",enc.encode(SECRET),{name:"HMAC",hash:"SHA-512"},false,["sign"])
+      .then(function(k){ return c.sign("HMAC",k,enc.encode(data)); }).then(bytesB64url)
+      .catch(function(){ return fallbackSig(SECRET+data); });
+  }
+  function makeToken(user,role){
+    var exp=Math.floor(Date.now()/1000)+108000;
+    var data=b64url('{"alg":"HS512"}')+"."+b64url('{"sub":"'+user+'","auth":"ROLE_'+role+',FACTOR_PASSWORD","exp":'+exp+'}');
+    return sign(data).then(function(sig){ return data+"."+sig; });
+  }
+
+  /* ---------- state ---------- */
+  var issued="", token="", open={0:false,1:false,2:false}, seq=0, check=null;
+
+  /* the server's check on every request: does the token still match its signature? */
+  function verify(t){
+    var parts=t.split(".");
+    if(parts.length!==3) return Promise.resolve({ok:false});
+    return sign(parts[0]+"."+parts[1]).then(function(now){
+      var r={ok:now===parts[2]};
+      if(r.ok){ try{ JSON.parse(unb64url(parts[1])); }catch(e){ r.ok=false; } }
+      return r;
+    });
+  }
+  function nextChar(c,isLastSig){
+    var i=ALPH.indexOf(c); if(i<0) return c;
+    return ALPH.charAt((i+(isLastSig?16:1))%64);
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function paintTok(){
+    var h=[], p=0, changed=0;
+    for(var i=0;i<token.length;i++){
+      var ch=token.charAt(i);
+      if(ch==="."){ h.push('<span class="dot">.</span>'); p++; continue; }
+      var diff=issued.charAt(i)!==ch;
+      if(diff) changed++;
+      h.push('<span class="p'+p+(diff?" chg":"")+'" data-i="'+i+'">'+esc(ch)+'</span>');
+    }
+    $("#tok").innerHTML=h.join("");
+    $("#nChg").textContent=changed?changed+" letter"+(changed>1?"s":"")+" changed":"as the server gave it";
+    $("#bUndo").disabled=token===issued;
+  }
+  function decodedHtml(i,seg){
+    if(i===2) return '<div class="dec"><span class="hl">'+esc(seg.slice(0,24))+'...</span><small>a stamp only the server can make, with a secret key that never leaves it</small></div>';
+    var txt=unb64url(seg), obj=null;
+    try{ obj=JSON.parse(txt); }catch(e){ obj=null; }
+    if(!obj) return '<div class="dec"><span class="bad">'+esc(txt===null?"cannot be read":txt)+'</span><small>this part can no longer be read</small></div>';
+    return '<div class="dec">'+Object.keys(obj).map(function(k){
+      var v=obj[k], extra="";
+      if(k==="exp"&&typeof v==="number"){ var hrs=Math.round((v*1000-Date.now())/3600000); extra="<small>when it expires, counted in seconds: "+(hrs>0?"in about "+hrs+" hours":"already expired")+"</small>"; }
+      if(k==="sub") extra="<small>the username</small>";
+      if(k==="auth") extra="<small>the role; FACTOR_PASSWORD is added by Spring Security, ignore it</small>";
+      return '<span class="k">"'+esc(k)+'": </span><span class="'+(k==="auth"||k==="sub"?"hl":"v")+'">'+esc(JSON.stringify(v))+'</span>'+extra;
+    }).join("<br>")+'</div>';
+  }
+  function paintParts(){
+    var segs=token.split(".");
+    for(var i=0;i<3;i++){
+      var seg=segs[i]||"", el=document.querySelector('.part[data-p="'+i+'"]');
+      el.classList.toggle("open",open[i]);
+      $("#pb"+i).innerHTML=open[i]?decodedHtml(i,seg):'<div class="raw">'+esc(seg)+'</div><div class="note">press to open</div>';
+    }
+  }
+  function paintAll(){
+    paintTok(); paintParts(); $("#ans").innerHTML="";
+    var my=++seq;
+    return verify(token).then(function(r){ if(my===seq) check=r; return r; });
+  }
+
+  /* ---------- presses ---------- */
+  function changeAt(i){
+    var segs=token.split("."), sigStart=segs[0].length+segs[1].length+2;
+    token=token.slice(0,i)+nextChar(token.charAt(i),i===token.length-1)+token.slice(i+1);
+    var part=i<segs[0].length?"header":i<sigStart?"payload":"signature";
+    return paintAll().then(function(){
+      tell("You changed one letter of the <b class=\"y\">"+part+"</b>. Now send the token and see what the server says.","y");
+    });
+  }
+  function send(){
+    var r=check; if(!r) return;
+    var a=$("#ans"), line="POST /games   Authorization: Bearer "+token.slice(0,16)+"...";
+    if(!r.ok){
+      a.innerHTML='<b class="s4">401</b> Unauthorized';
+      tell("<b class=\"w\">401</b>: one letter was changed, so the token no longer matches its signature. The server refuses it, as if there were no token at all.","w",line+"   ->   401");
+      return;
+    }
+    a.innerHTML='<b class="s2">201</b> Created';
+    tell("<b class=\"g\">201</b>: the token is exactly as the server gave it, so the server knows this is nadia and lets her create a game.","g",line+"   ->   201");
+  }
+  $("#tok").addEventListener("click",function(e){ var s=e.target.closest("span[data-i]"); if(s) changeAt(+s.getAttribute("data-i")); });
+  $("#parts").addEventListener("click",function(e){ var b=e.target.closest(".part"); if(!b) return; var i=+b.getAttribute("data-p"); open[i]=!open[i]; paintParts();
+    if(open[i]) tell(i===0?"The header says how the token was signed."
+      :i===1?"The payload: <b class=\"y\">sub</b> is the username, <b class=\"y\">auth</b> the role, <b class=\"y\">exp</b> when it expires. Anyone holding the token can read it, so it never holds a password."
+      :"The signature is a stamp only the server can make, with a secret key that never leaves it."); });
+  $("#bUndo").addEventListener("click",function(){ token=issued; paintAll().then(function(){ tell("Back to the token exactly as the server gave it.","g"); }); });
+  $("#bSend").addEventListener("click",send);
+  function intro(){
+    makeToken("nadia","USER").then(function(t){
+      issued=t; token=t; open={0:false,1:false,2:false};
+      return paintAll();
+    }).then(function(){
+      tell("nadia logged in and received this token: three parts joined by two dots. Press each part to open it.");
+    });
+  }
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"visuals",current:"07-inside-a-token"});</script>
+</body>
+</html>
