@@ -18,13 +18,13 @@ window.REST_RUN = {
    "week": 10,
    "first": {
     "file": "01-what-an-api-is.html",
-    "title": "What an API Is"
+    "title": "An API: Client, Server and Database"
    },
    "last": {
-    "file": "26-same-rules-everywhere.html",
-    "title": "Read Any API"
+    "file": "24-five-endpoints.html",
+    "title": "The Five Endpoints"
    },
-   "count": 26
+   "count": 12
   },
   {
    "n": 2,
@@ -32,14 +32,14 @@ window.REST_RUN = {
    "day": "Tue Dec 15",
    "week": 10,
    "first": {
-    "file": "27-why-a-framework.html",
-    "title": "Why You Need a Framework"
+    "file": "28-who-does-the-work.html",
+    "title": "Who Does the Work?"
    },
    "last": {
     "file": "51-spring-starts-up.html",
     "title": "Spring Starts Up"
    },
-   "count": 25
+   "count": 6
   },
   {
    "n": 3,
@@ -47,14 +47,14 @@ window.REST_RUN = {
    "day": "Wed Dec 16",
    "week": 10,
    "first": {
-    "file": "52-objects-and-rows.html",
-    "title": "Objects and Rows"
+    "file": "53-three-names-three-jobs.html",
+    "title": "Three Names, Three Jobs"
    },
    "last": {
     "file": "74-one-request-three-layers.html",
     "title": "One Request, Three Layers"
    },
-   "count": 23
+   "count": 7
   },
   {
    "n": 4,
@@ -62,14 +62,14 @@ window.REST_RUN = {
    "day": "Thu Dec 17",
    "week": 10,
    "first": {
-    "file": "75-a-post-carries-a-game.html",
-    "title": "A POST Carries a Game"
+    "file": "76-json-becomes-a-game.html",
+    "title": "JSON Becomes a Game"
    },
    "last": {
-    "file": "87-choose-the-status.html",
-    "title": "Choose the Status"
+    "file": "86-another-origin.html",
+    "title": "Another Origin"
    },
-   "count": 13
+   "count": 4
   },
   {
    "n": 5,
@@ -81,10 +81,10 @@ window.REST_RUN = {
     "title": "Build a Finder"
    },
    "last": {
-    "file": "99-read-the-400.html",
-    "title": "Read the 400"
+    "file": "98-valid-on-and-off.html",
+    "title": "@Valid On and Off"
    },
-   "count": 12
+   "count": 4
   },
   {
    "n": 6,
@@ -92,14 +92,14 @@ window.REST_RUN = {
    "day": "Mon Dec 21",
    "week": 11,
    "first": {
-    "file": "01-two-questions.html",
-    "title": "Two Questions"
+    "file": "02-the-key-card.html",
+    "title": "The Key Card"
    },
    "last": {
-    "file": "15-the-authorize-button.html",
-    "title": "The Authorize Button"
+    "file": "10-one-rule-per-endpoint.html",
+    "title": "One Rule per Endpoint"
    },
-   "count": 15
+   "count": 5
   },
   {
    "n": 7,
@@ -107,14 +107,14 @@ window.REST_RUN = {
    "day": "Tue Dec 22",
    "week": 11,
    "first": {
-    "file": "16-by-hand-or-by-test.html",
-    "title": "By Hand or by Test"
+    "file": "17-the-kinds-of-test.html",
+    "title": "The Kinds of Test"
    },
    "last": {
-    "file": "29-worth-a-test.html",
-    "title": "Worth a Test?"
+    "file": "28-a-database-just-for-the-test.html",
+    "title": "A Database Just for the Test"
    },
-   "count": 14
+   "count": 5
   }
  ]
 };
