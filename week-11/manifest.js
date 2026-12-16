@@ -30,9 +30,8 @@ window.HUB_MANIFEST = {
     { file: "ticket-2-reviews.html", title: "Ticket 2: Reviews Are in the Database but Not in the API", group: "Mini project · Food Truck API", desc: "Six reviews sit in a table that no code knows about. Build the whole path, starting from the table." },
     { file: "tickets-3-4-search-and-rules.html", title: "Tickets 3 and 4: Search, and Rules on a Truck", group: "Mini project · Food Truck API", desc: "Two features on the same address: find the trucks you want, and refuse the trucks nobody wants." },
     { file: "ticket-5-who-may-change-trucks.html", title: "Ticket 5: Anyone Can Delete a Truck", group: "Mini project · Food Truck API", desc: "The security pieces are in place, but no rule is set. Set the three levels." },
-    { file: "ticket-6-three-bug-reports.html", title: "Ticket 6: Three Bug Reports", group: "Mini project · Food Truck API", desc: "Three users wrote in. For each one: see what they saw, prove it with a red test, then make it green." },
-    { file: "ticket-7-only-my-orders.html", title: "Ticket 7: Every User Sees Everybody's Orders", group: "Mini project · Food Truck API", desc: "An order belongs to the user who placed it. Today everyone sees all of them." },
-    { file: "bonus-all-or-nothing.html", title: "Bonus: An Order That Fails Is Saved Halfway", group: "Mini project · Food Truck API", desc: "An order is saved whole or not at all. Step through it with and without a transaction." }
+    { file: "ticket-6-three-bug-reports.html", title: "Ticket 6: Three Bug Reports", group: "Mini project · Food Truck API", desc: "Three users wrote in. For each one: see what they saw, find the cause, and make the check green." },
+    { file: "ticket-7-only-my-orders.html", title: "Ticket 7: Every User Sees Everybody's Orders", group: "Mini project · Food Truck API", desc: "An order belongs to the user who placed it. Today everyone sees all of them." }
   ],
   games: [
     { file: "which-answer.html", title: "Which Answer?", group: "Module 6 · Security and documentation", desc: "A visitor sends a request to the game library. Let them in, or 401, or 403?" },

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Truck API | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .chip:disabled{opacity:.35;cursor:default}
+  .run{font-family:var(--mono);font-size:.88rem;padding:10px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#d6f8e6;transition:.15s}
+  .run:hover{background:rgba(70,217,138,.22)}
+  .run:disabled{opacity:.35;cursor:default}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+  .take b{color:#fff}
+  .take code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .stage{padding:18px}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code,.note code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .sh{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent;cursor:pointer;padding:0}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .sh:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .step .think{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,200,98,.5);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .grp{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:12px 0 2px}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.76rem;line-height:1.6;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .console .rq{color:#cfe0ff}
+  .console .cok{color:var(--good)} .console .cbad{color:#ffb0b0}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .wide{margin-top:16px}
+
+  .tbls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .tb{border-radius:14px;border:1px solid var(--line);background:rgba(6,10,20,.55);padding:9px 10px;min-width:0}
+  .tb h4{font-family:var(--mono);font-weight:500;font-size:.8rem;margin:0 0 6px;color:#fff}
+  .tb table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.68rem}
+  .tb th{text-align:left;font-weight:400;color:var(--muted);font-size:.6rem;padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .tb td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .tb td.id button{font-family:var(--mono);font-size:.68rem;padding:1px 6px;border-radius:6px;cursor:pointer;border:1px solid rgba(110,160,255,.45);background:rgba(110,160,255,.1);color:#dbe6ff}
+  .tb td.id button:hover{border-color:var(--accent)}
+  .tb td.fk{color:var(--gold)}
+  .tb tr.lit td{background:rgba(255,200,98,.14);color:#fff}
+  .tb tr.src td{background:rgba(110,160,255,.18);color:#fff}
+  .tb .more{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-top:4px}
+  .linkline{font-family:var(--mono);font-size:.76rem;color:#cfe0ff;margin:10px 0 0;min-height:1.4em}
+  .linkline b{color:var(--gold);font-weight:500}
+  .map{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,.8fr));gap:4px;font-family:var(--mono);font-size:.7rem;margin-top:16px}
+  .map .h{color:var(--muted);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:4px}
+  .map .n{padding:6px 4px;color:#fff}
+  .map .c{padding:6px 4px;border-radius:8px;text-align:center}
+  .map .c.g{background:rgba(70,217,138,.12);color:var(--good);border:1px solid rgba(70,217,138,.35)}
+  .map .c.e{background:rgba(255,200,98,.1);color:var(--gold);border:1px dashed rgba(255,200,98,.5)}
+  .map .c.m{background:transparent;color:var(--warn);border:1px dashed rgba(255,106,106,.5)}
+  @media (max-width:900px){.tbls{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.tbls{grid-template-columns:1fr}.map{font-size:.62rem}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-food-truck-api">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Mini project &middot; Run it &middot; Read it</p>
+  <h1>Food Truck API</h1>
+  <p class="lede"><b>A running API you did not write. Get it going, find your way around, then take the tickets.</b></p>
+
+  <div class="stage" id="board">
+    <div class="wide" style="margin:0 0 16px"><p class="lab">The tables, linked by plain ids</p><div class="tbls" id="tbls"></div><p class="linkline" id="linkline">Press an id: every row that carries the same number lights up.</p>
+<div class="map"><span class="h">part of the API</span><span class="h">entity</span><span class="h">repository</span><span class="h">service</span><span class="h">controller</span>
+<span class="n">Trucks</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span>
+<span class="n">Menu items</span><span class="c g">given</span><span class="c g">given</span><span class="c e">empty</span><span class="c e">empty</span>
+<span class="n">Reviews</span><span class="c m">missing</span><span class="c m">missing</span><span class="c m">missing</span><span class="c m">missing</span>
+<span class="n">Orders and lines</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span>
+<span class="n">Users and login</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span><span class="c g">given</span>
+</div><p class="note"><b style="color:var(--good);font-weight:500">given</b>: written, and running for users. <b style="color:var(--gold);font-weight:500">empty</b>: the class exists, its comments describe each method to write. <b style="color:var(--warn);font-weight:500">missing</b>: only the table exists. One controller test is given too: <code>TruckControllerTest</code>.</p></div>
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p>You join the team behind the <b>Food Truck API</b>: trucks, their menus, reviews, and orders that users place. It already runs for its users. Your job is a new back-end developer's job: run it, read it, then work the tickets in order. Some ask for features, some are bug reports from users.</p>
+          <p>The tables come from <code>foodtruck.sql</code>, not from your classes: <b>database first</b>. Hibernate never creates or changes a table here, so your annotations must match the tables as they are. Logins: <code>nadia</code> and <code>leo</code> (user), <code>admin</code> (admin), all with the password <code>password</code>.</p>
+          <p><span class="no">Running foodtruck.sql again deletes the whole database and starts fresh: do it whenever your test rows get in the way.</span></p>
+        </div>
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 14 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+      <div class="side">
+        <div>
+          <p class="lab">A request and the answer it must give</p>
+          <div class="console"><div class="cl">Insomnia, 1.1 GET all trucks</div><span class="rq">GET /trucks</span>
+<span class="cok">200 OK</span>
+[
+  {"truckId": 1, "name": "Taco Loco", "city": "Austin", "foodType": "Mexican", ...},
+  ... eight trucks in all
+]</div><p class="note">Read it is done when you can point at the place in the code for each question. Nothing to write down.</p>
+        </div>
+        <div>
+          <p class="lab">The tickets</p>
+          <div class="links"><a href="ticket-1-menu-items.html">1 Menu items</a><a href="ticket-2-reviews.html">2 Reviews</a><a href="tickets-3-4-search-and-rules.html">3 and 4 Search, rules</a><a href="ticket-5-who-may-change-trucks.html">5 Who may change</a><a href="ticket-6-three-bug-reports.html">6 Bug reports</a><a href="ticket-7-only-my-orders.html">7 My orders</a></div>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck"><li><b>Access denied for user 'root'@'localhost'.</b> The password in application.properties is not your MySQL password.</li><li><b>Unknown database 'foodtruck'.</b> foodtruck.sql was not run, or not to the end.</li><li><b>Port 8080 was already in use.</b> Another API is still running: stop it in IntelliJ first.</li><li><b>4.1 GET my orders answers 401.</b> Send the two logins in folder 0 first: they save the tokens.</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>This is a rehearsal of the capstone:</b> a starter API, a script that builds the database, an Insomnia collection, and a board of tickets. Run it first, read it until you know where each request goes, and only then change anything.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ if(!cap) return; cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+
+  var KEY="hub-ex-w11-food-truck-api";
+  var STEPS=[{"g":"Run it"},{"t":"Run <code>foodtruck.sql</code> in MySQL Workbench.","d":"<b>File > Open SQL Script</b>, pick foodtruck.sql, run the whole script with the lightning bolt. Right-click in the Navigator, <b>Refresh All</b>.","ok":"the foodtruck schema is there, with six tables"},{"t":"Open <code>food-truck-api-starter</code> in IntelliJ.","d":"<b>File > Open</b>, choose the folder, trust the project, and wait until Maven has loaded it (the progress bar at the bottom stops).","ok":"no red imports in TruckController"},{"t":"Check the database username and password in <code>application.properties</code>.","d":"src/main/resources/<b>application.properties</b>: the username and password lines must match your own MySQL.","ok":"they are the ones you use in Workbench"},{"t":"Run <code>FoodTruckApiApplication</code>.","d":"The green arrow next to the class. Read the end of the console.","ok":"the console says the application started on port 8080"},{"t":"Import <code>food-truck.insomnia.yaml</code> in Insomnia.","d":"In Insomnia: <b>Import</b>, choose the file. A collection named <b>Food Truck API</b> appears, with five folders.","ok":"you see the folders 0 to 4"},{"t":"Send <b>0.1 Log in as nadia</b> and <b>0.2 Log in as admin</b>.","d":"Each answers 200 with a token. The collection keeps both tokens for you: every other request that needs a login already carries the right one.","ok":"two answers 200, each with a token"},{"t":"Send <b>1.1 GET all trucks</b>.","d":"Look at the test results after you send it: each request checks its answer. Many other requests are still red: that is the work of the tickets.","ok":"200 with eight trucks"},{"g":"Read it: get to know the project before the tickets. Find each place in the code; nothing to write down"},{"t":"GET /trucks/2: which class and method receive it, and which service method do they call?","d":"Start from the address. Which controller is mapped to it? Then follow the call one layer down.","ok":"a class, a method and a line"},{"t":"GET /trucks/99 answers 404 with \"No truck with id 99\". Find the line that makes this answer.","d":"Send it in Insomnia first and read the whole answer. Then look for where an answer with a status and a message is built.","ok":"a class, a method and a line"},{"t":"Which table does <code>MenuItem</code> map to? Which field holds the truck, and in which column?","d":"Open the entity and read its annotations, then compare with the table in Workbench.","ok":"a table name, a field name and a column name"},{"t":"GET /trucks needs no token, GET /orders without one answers 401. What makes the difference?","d":"Send both. Then look at what decides who may reach an endpoint, in the controllers and in the security code you were given.","ok":"the place that makes the difference"},{"t":"POST /orders has no user id in its body. Where does the API find out who is logged in?","d":"Read the order controller's POST method from its first line.","ok":"a class, a method and a line"},{"t":"<code>findByOrderId</code> has no body and no SQL. Find the statement it ran in the console.","d":"Send <b>4.1 GET my orders</b>, then read the console lines that start with Hibernate.","ok":"the SELECT ... WHERE line it ran"},{"t":"Share the project on GitHub.","d":"A repository of your own, before the first ticket. Then one commit per ticket. No README is asked.","ok":"the project is on GitHub"}];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    var openNow=$$("#steps .step.open").map(function(o){ return o.getAttribute("data-i"); });
+    var n=0, h="";
+    STEPS.forEach(function(s,i){
+      if(s.g){ h+='<p class="grp">'+s.g+'</p>'; return; }
+      n++;
+      h+='<div class="step'+(done.indexOf(i)>=0?" done":"")+(openNow.indexOf(String(i))>=0?" open":"")+'" data-i="'+i+'">'
+        +'<div class="sh"><button class="tick" aria-label="tick">\u2713</button><span class="num">'+n+'</span><span class="txt">'+s.t+(s.think?'<span class="think">think</span>':"")+'</span><span class="more">how</span></div>'
+        +'<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    });
+    stepsEl.innerHTML=h;
+    var total=STEPS.filter(function(s){ return !s.g; }).length, k=done.length;
+    $("#progTxt").textContent=k+" of "+total+" done"; $("#progBar").style.width=(100*k/total)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{ localStorage.setItem(KEY,JSON.stringify(done)); }catch(err){}
+      render();
+    } else if(e.target.closest(".sh")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{ localStorage.removeItem(KEY); }catch(e){} render(); });
+  render();
+
+  var T={
+    users:{cols:["user_id","username","role"],pk:"user_id",rows:[[1,"nadia","ROLE_USER"],[2,"leo","ROLE_USER"],[3,"admin","ROLE_ADMIN"]]},
+    trucks:{cols:["truck_id","name","city"],pk:"truck_id",rows:[[1,"Taco Loco","Austin"],[2,"Smoke Signal BBQ","Austin"],[3,"Green Machine","Austin"],[4,"Burger Barn","Denver"],[5,"Taco Town","Denver"],[6,"Dumpling Wheels","Denver"],[7,"Sweet Ride","Chicago"],[8,"Curry on the Go","Chicago"]]},
+    menu_items:{cols:["menu_item_id","truck_id","name","price"],pk:"menu_item_id",fk:{truck_id:"trucks"},rows:[[1,1,"Street Tacos (3)","9.00"],[2,1,"Elote","4.50"],[3,1,"Burrito Grande","12.50"],[4,1,"Nachos Supreme","11.00"],[5,2,"Brisket Plate","16.00"],[7,2,"Mac and Cheese","5.00"],[17,6,"Pork Dumplings (6)","8.50"],[19,6,"Bubble Tea","5.00"]],more:"8 of 24 rows"},
+    reviews:{cols:["review_id","truck_id","user_id","rating"],pk:"review_id",fk:{truck_id:"trucks",user_id:"users"},rows:[[1,1,1,5],[2,1,2,4],[3,2,1,5],[4,3,2,3],[5,4,1,4],[6,6,2,5]]},
+    orders:{cols:["order_id","user_id","total"],pk:"order_id",fk:{user_id:"users"},rows:[[1,1,"22.50"],[2,1,"21.00"],[3,2,"22.00"]]},
+    order_lines:{cols:["order_line_id","order_id","menu_item_id","quantity"],pk:"order_line_id",fk:{order_id:"orders",menu_item_id:"menu_items"},rows:[[1,1,1,2],[2,1,2,1],[3,2,5,1],[4,2,7,1],[5,3,17,2],[6,3,19,1]]}
+  };
+  var ORDER=["trucks","menu_items","reviews","users","orders","order_lines"];
+  var src=null;
+  function paintT(){
+    $("#tbls").innerHTML=ORDER.map(function(name){
+      var t=T[name];
+      return '<div class="tb"><h4>'+name+'</h4><table><tr>'+t.cols.map(function(c){ return '<th>'+c+'</th>'; }).join("")+'</tr>'
+        +t.rows.map(function(r){
+          var cls="";
+          if(src){ if(src.t===name&&r[0]===src.id) cls="src";
+            else t.cols.forEach(function(c,i){ if(t.fk&&t.fk[c]===src.t&&r[i]===src.id) cls="lit"; }); }
+          return '<tr class="'+cls+'">'+r.map(function(v,i){ var c=t.cols[i];
+            if(i===0) return '<td class="id"><button data-t="'+name+'" data-id="'+v+'">'+v+'</button></td>';
+            return '<td class="'+(t.fk&&t.fk[c]?"fk":"")+'">'+esc(v)+'</td>'; }).join("")+'</tr>';
+        }).join("")+'</table>'+(t.more?'<div class="more">'+t.more+'</div>':"")+'</div>';
+    }).join("");
+  }
+  $("#tbls").addEventListener("click",function(e){
+    var b=e.target.closest("button[data-t]"); if(!b) return;
+    src={t:b.getAttribute("data-t"),id:+b.getAttribute("data-id")};
+    paintT();
+    var refs=[];
+    ORDER.forEach(function(n){ var t=T[n]; if(!t.fk) return; Object.keys(t.fk).forEach(function(c){ if(t.fk[c]===src.t){ var k=t.rows.filter(function(r){ return r[t.cols.indexOf(c)]===src.id; }).length; refs.push(n+"."+c+" = "+src.id+"  ("+k+" row"+(k===1?"":"s")+(t.more?" shown":"")+")"); } }); });
+    $("#linkline").innerHTML="<b>"+src.t+"."+T[src.t].pk+" = "+src.id+"</b>   "+(refs.length?"is carried by: "+esc(refs.join(",   ")):"no other table carries this id");
+  });
+  paintT();
+
+  var cv=$("#amb"),ctx=cv&&cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"exercises",current:"food-truck-api"});</script>
+</body>
+</html>

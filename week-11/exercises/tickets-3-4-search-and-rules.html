@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tickets 3 and 4: Search, and Rules on a Truck | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .chip:disabled{opacity:.35;cursor:default}
+  .run{font-family:var(--mono);font-size:.88rem;padding:10px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#d6f8e6;transition:.15s}
+  .run:hover{background:rgba(70,217,138,.22)}
+  .run:disabled{opacity:.35;cursor:default}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+  .take b{color:#fff}
+  .take code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .stage{padding:18px}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+  @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+  .box{background:rgba(6,10,20,.5);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .brief p{margin:0 0 10px;font-size:1rem;line-height:1.6;color:var(--ink)} .brief p:last-child{margin:0}
+  .brief b{color:#fff} .brief code,.step code,.stuck code,.note code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  .brief .no{color:var(--muted)}
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .step{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);transition:border-color .2s,background .2s}
+  .step.done{border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.05)}
+  .step .sh{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer;user-select:none}
+  .step .tick{flex-shrink:0;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(132,150,182,.6);display:grid;place-items:center;
+    background:rgba(0,0,0,.25);transition:.15s;font-size:.8rem;color:transparent;cursor:pointer;padding:0}
+  .step.done .tick{border-color:var(--good);background:rgba(70,217,138,.2);color:var(--good)}
+  .step .num{font-family:var(--mono);font-size:.68rem;color:var(--accent);min-width:1.4rem}
+  .step .txt{flex:1;min-width:0;overflow-wrap:anywhere;font-size:.98rem;line-height:1.45;color:var(--ink)}
+  .step.done .txt{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(132,150,182,.5)}
+  .step .more{flex-shrink:0;font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);transition:.15s}
+  .step .sh:hover .more{color:var(--accent);border-color:var(--accent)}
+  .step .dt{display:none;padding:0 14px 13px 62px;font-size:.9rem;line-height:1.55;color:var(--muted)}
+  .step.open .dt{display:block}
+  .step .dt b{color:var(--ink);font-weight:500}
+  .step .dt .ok{display:block;margin-top:6px;font-family:var(--mono);font-size:.74rem;color:var(--good)}
+  .step .dt .ok:before{content:"done when  ";color:rgba(70,217,138,.6);letter-spacing:.08em;text-transform:uppercase;font-size:.62rem}
+  .step .think{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(255,200,98,.5);border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .grp{font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:12px 0 2px}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .prog .bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;background:var(--good);transition:width .3s}
+  .prog button{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:transparent;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+  .prog button:hover{color:var(--accent);border-color:var(--accent)}
+  .side{display:flex;flex-direction:column;gap:14px}
+  .console{font-family:var(--mono);font-size:.76rem;line-height:1.6;background:#05070e;border:1px solid var(--line);
+    border-radius:12px;padding:10px 14px;color:#9fe3b6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .console .cl{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(132,150,182,.6);margin-bottom:4px;white-space:normal}
+  .console .mu{color:rgba(132,150,182,.6)}
+  .console .rq{color:#cfe0ff}
+  .console .cok{color:var(--good)} .console .cbad{color:#ffb0b0}
+  .note{font-size:.84rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .stuck{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .stuck li{font-size:.9rem;line-height:1.5;color:var(--ink);padding-left:14px;border-left:2px solid rgba(255,106,106,.5)}
+  .stuck li b{color:var(--warn);font-weight:500}
+  .links{display:flex;flex-wrap:wrap;gap:6px}
+  .links a{font-family:var(--mono);font-size:.72rem;padding:5px 11px;border-radius:999px;border:1px solid var(--line);
+    color:var(--accent);text-decoration:none;background:rgba(110,160,255,.06);transition:.15s}
+  .links a:hover{border-color:var(--accent);background:rgba(110,160,255,.14)}
+  .wide{margin-top:16px}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-tickets-3-4-search-and-rules">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Mini project &middot; Tickets 3 and 4 &middot; feature</p>
+  <h1>Tickets 3 and 4: Search, and Rules on a Truck</h1>
+  <p class="lede"><b>Two features on the same address: find the trucks you want, and refuse the trucks nobody wants.</b></p>
+
+  <div class="stage" id="board">
+    <div class="cols">
+      <div>
+        <p class="lab">What you are building</p>
+        <div class="box brief">
+          <p><b>Ticket 3</b>: users want the trucks in their city, or the trucks that sell the food they like. Today <code>GET /trucks</code> ignores its query string. <b>Ticket 4</b>: an admin saved a truck with an empty name, city and food type, and another saved Taco Loco in Austin a second time. Both went through.</p>
+          <p><span class="no">Same address, /trucks, for both tickets. No new table.</span></p>
+        </div>
+        <p class="lab" style="margin-top:18px">Do these in order</p>
+        <div class="steps" id="steps"></div>
+        <div class="prog"><span id="progTxt">0 of 9 done</span><div class="bar"><i id="progBar"></i></div><button id="bClear">Clear ticks</button></div>
+      </div>
+      <div class="side">
+        <div>
+          <p class="lab">Requests and the answers they must give, with the database fresh from the script</p>
+          <div class="console"><div class="cl">Ticket 3, 1.4</div><span class="rq">GET /trucks?city=Denver&amp;foodType=Mexican</span>
+<span class="cok">200 OK</span>
+[
+  {"truckId": 5, "name": "Taco Town", "city": "Denver", "foodType": "Mexican", ...}
+]</div><div class="console"><div class="cl">Ticket 4, 1.12, as admin</div><span class="rq">POST /trucks
+{"name": "", "city": "Austin", "foodType": "Pizza"}</span>
+<span class="cbad">400 Bad Request</span>
+"errors": [ { "field": "name", "rejectedValue": "", ... } ]</div><div class="console"><div class="cl">Ticket 4, 1.13, as admin</div><span class="rq">POST /trucks
+{"name": "Taco Loco", "city": "Austin", "foodType": "Mexican"}</span>
+<span class="cbad">409 Conflict</span>
+"message": names Taco Loco and Austin</div><p class="note">Your messages are yours to word. What must match: the status, and nothing saved.</p>
+        </div>
+        <div>
+          <p class="lab">Where people get stuck</p>
+          <ul class="stuck"><li><b>?city=austin finds nothing.</b> The comparison cares about case; the ticket says it must not.</li><li><b>A filter left out returns no trucks.</b> A missing filter must mean: do not filter on it.</li><li><b>1.12 still answers 200.</b> The rules are written, but nothing asks for the body to be checked. And PUT needs the same check as POST.</li><li><b>Taco Loco in Chicago answers 409.</b> The duplicate check looks at the name only, not the name in that city.</li></ul>
+        </div>
+        <div>
+          <p class="lab">Pages that help</p>
+          <div class="links"><a href="food-truck-api.html">Food Truck API overview</a><a href="ticket-5-who-may-change-trucks.html">Next: Ticket 5</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>The query string narrows a read, and the rules guard a write.</b> A filter left out changes nothing; a broken rule changes nothing either, and says why in its answer: 400 for a body that breaks a rule, 409 for a clash with what is already stored.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ if(!cap) return; cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+
+  var KEY="hub-ex-w11-tickets-3-4";
+  var STEPS=[{"g":"Ticket 3: users cannot search for trucks"},{"t":"Send <b>1.2</b>, <b>1.3</b> and <b>1.4</b> as they are today.","d":"Run foodtruck.sql again first, so the database is fresh from the script. Each one answers all eight trucks: the API does not look at the query string at all. That is what the users see.","ok":"you saw eight trucks three times"},{"t":"<code>GET /trucks?city=Austin</code> answers the three trucks in Austin.","d":"A filter is optional: <code>GET /trucks</code> with no filter still answers all eight.","ok":"3 trucks for Austin, 8 with no filter"},{"t":"<code>GET /trucks?foodType=Mexican</code> answers the two Mexican trucks.","d":"Each filter works alone.","ok":"Taco Loco and Taco Town"},{"t":"Both filters together: <code>GET /trucks?city=Denver&foodType=Mexican</code> answers one truck.","d":"Together, a truck must match both.","ok":"only Taco Town"},{"t":"Upper and lower case do not matter, and a city with no trucks answers an empty list.","d":"Send <b>1.17</b> and <b>1.18</b>.","ok":"austin finds the same three trucks; Paris answers 200 with []"},{"g":"Ticket 4: the API accepts trucks with no name, and the same truck twice"},{"t":"A truck needs a name, a city and a food type, on POST and on PUT.","d":"Missing or blank, the API answers 400, saves nothing, and the body of the 400 names the field that failed. Send <b>1.12</b>.","ok":"1.12 answers 400, the body names the field name, and the trucks table has no new row"},{"t":"A new truck with the same name as one already in the same city answers 409 and saves nothing.","d":"The message says which truck and which city. Send <b>1.13</b>.","ok":"1.13 answers 409, and Taco Loco is in Austin once"},{"t":"The same name in another city is a different truck.","d":"Send <b>1.19</b>, as admin.","ok":"Taco Loco in Chicago is created: 200 for now (201 once Ticket 6 is done)"},{"t":"Commit and push.","d":"One commit per ticket, each message naming its ticket.","ok":"two commits on GitHub"}];
+  var done=[]; try{ done=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ done=[]; }
+  var stepsEl=$("#steps");
+  function render(){
+    var openNow=$$("#steps .step.open").map(function(o){ return o.getAttribute("data-i"); });
+    var n=0, h="";
+    STEPS.forEach(function(s,i){
+      if(s.g){ h+='<p class="grp">'+s.g+'</p>'; return; }
+      n++;
+      h+='<div class="step'+(done.indexOf(i)>=0?" done":"")+(openNow.indexOf(String(i))>=0?" open":"")+'" data-i="'+i+'">'
+        +'<div class="sh"><button class="tick" aria-label="tick">\u2713</button><span class="num">'+n+'</span><span class="txt">'+s.t+(s.think?'<span class="think">think</span>':"")+'</span><span class="more">how</span></div>'
+        +'<div class="dt">'+s.d+'<span class="ok">'+s.ok+'</span></div></div>';
+    });
+    stepsEl.innerHTML=h;
+    var total=STEPS.filter(function(s){ return !s.g; }).length, k=done.length;
+    $("#progTxt").textContent=k+" of "+total+" done"; $("#progBar").style.width=(100*k/total)+"%";
+  }
+  stepsEl.addEventListener("click",function(e){
+    var st=e.target.closest(".step"); if(!st) return; var i=+st.getAttribute("data-i");
+    if(e.target.closest(".tick")){
+      var k=done.indexOf(i); if(k>=0) done.splice(k,1); else done.push(i);
+      try{ localStorage.setItem(KEY,JSON.stringify(done)); }catch(err){}
+      render();
+    } else if(e.target.closest(".sh")){ st.classList.toggle("open"); }
+  });
+  $("#bClear").addEventListener("click",function(){ done=[]; try{ localStorage.removeItem(KEY); }catch(e){} render(); });
+  render();
+
+  var cv=$("#amb"),ctx=cv&&cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"exercises",current:"tickets-3-4-search-and-rules"});</script>
+</body>
+</html>

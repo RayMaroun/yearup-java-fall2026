@@ -3982,6 +3982,76 @@
   {
     "week": 11,
     "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Food Truck API",
+    "desc": "A running API you did not write. Get it going, find your way around, then take the tickets.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/food-truck-api.html",
+    "text": "← Weeks 10 and 11 index Mini project · Run it · Read it Food Truck API A running API you did not write. Get it going, find your way around, then take the tickets. The tables, linked by plain ids Press an id: every row that carries the same number lights up. part of the API entity repository service controller Trucks given given given given Menu items given given empty empty Reviews missing missing missing missing Orders and lines given given given given Users and login given given given given given : written, and running for users. empty : the class exists, its comments describe each method to write. missing : only the table exists. One controller test is given too: TruckControllerTest . What you are building You join the team behind the Food Truck API : trucks, their menus, reviews, and orders that users place. It already runs for its users. Your job is a new back-end developer's job: run it, read it, then work the tickets in order. Some ask for features, some are bug reports from users. The tables come from foodtruck.sql , not from your classes: database first . Hibernate never creates or changes a table here, so your annotations must match the tables as they are. Logins: nadia and leo (user), admin (admin), all with the password password . Running foodtruck.sql again deletes the whole database and starts fresh: do it whenever your test rows get in the way. Do these in order 0 of 14 done Clear ticks A request and the answer it must give Insomnia, 1.1 GET all trucks GET /tru"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Ticket 1: Menu Items Have No Endpoints",
+    "desc": "The dishes are in the table, and nobody can reach them through the API. Give them five endpoints.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/ticket-1-menu-items.html",
+    "text": "← Weeks 10 and 11 index Mini project · Ticket 1 · feature Ticket 1: Menu Items Have No Endpoints The dishes are in the table, and nobody can reach them through the API. Give them five endpoints. What you are building The menu_items table has rows, and the MenuItem entity and its repository exist. MenuItemService and MenuItemController are empty. You fill them so that a client can read, create, change and delete dishes on /menu-items . No new table, no new entity. Who may create or delete a dish is Ticket 5, not this one. Do these in order 0 of 7 done Clear ticks A request and the answer it must give Insomnia, 2.2 GET one menu item GET /menu-items/3 200 OK { \"menuItemId\": 3, \"truckId\": 1, \"name\": \"Burrito Grande\", \"price\": 12.50, \"vegetarian\": false } And GET /menu-items/999 answers 404, with a message that names 999. Where people get stuck 404 on every /menu-items request. The controller is still not a controller: the class needs its annotations and its address. The POST overwrote a dish. A body that carries an id must still create a new row. The PUT changed only the name. PUT replaces every field: truck, name, price and vegetarian. DELETE answers 204 for an id that does not exist. Check first, then delete. Pages that help Food Truck API overview Next: Ticket 2 The one idea The pattern is already in the project. Trucks have the same five endpoints, in the same layers. Read how the truck classes do it, then write the menu item ones: the service does the work, the controller pi"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Ticket 2: Reviews Are in the Database but Not in the API",
+    "desc": "Six reviews sit in a table that no code knows about. Build the whole path, starting from the table.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/ticket-2-reviews.html",
+    "text": "← Weeks 10 and 11 index Mini project · Ticket 2 · feature Ticket 2: Reviews Are in the Database but Not in the API Six reviews sit in a table that no code knows about. Build the whole path, starting from the table. What you are building The reviews table exists in foodtruck.sql and holds six reviews, but the API has no code for it at all: no entity, no repository, no service, no controller. You build all four, so that anyone can read reviews and a logged-in user can write one. The table does not change. Reviews cannot be changed or deleted in this ticket. Do these in order 0 of 7 done Clear ticks A request and the answer it must give Insomnia, 3.5 POST a review, as nadia POST /reviews {\"truckId\": 5, \"rating\": 4, \"comment\": \"Crispy fish tacos.\"} 201 Created { \"reviewId\": 7, \"truckId\": 5, \"userId\": 1, \"rating\": 4, \"comment\": \"Crispy fish tacos.\" } The userId is nadia's, though the body never said it. Your new id may differ if you posted before. Where people get stuck Unknown column ... in 'field list'. A @Column name does not match the table. Compare letter by letter with Workbench. The review is saved with userId 0. The user was taken from the body, or not at all. A rating of 9 answers 201. The rule is on the class, but the controller does not ask for the body to be checked. ?truckId=1 answers all six. The controller never reads the query string. Pages that help Food Truck API overview Next: Tickets 3 and 4 The one idea Database first means the table is the boss. Read its colu"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Tickets 3 and 4: Search, and Rules on a Truck",
+    "desc": "Two features on the same address: find the trucks you want, and refuse the trucks nobody wants.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/tickets-3-4-search-and-rules.html",
+    "text": "← Weeks 10 and 11 index Mini project · Tickets 3 and 4 · feature Tickets 3 and 4: Search, and Rules on a Truck Two features on the same address: find the trucks you want, and refuse the trucks nobody wants. What you are building Ticket 3 : users want the trucks in their city, or the trucks that sell the food they like. Today GET /trucks ignores its query string. Ticket 4 : an admin saved a truck with an empty name, city and food type, and another saved Taco Loco in Austin a second time. Both went through. Same address, /trucks, for both tickets. No new table. Do these in order 0 of 9 done Clear ticks Requests and the answers they must give, with the database fresh from the script Ticket 3, 1.4 GET /trucks?city=Denver&foodType=Mexican 200 OK [ {\"truckId\": 5, \"name\": \"Taco Town\", \"city\": \"Denver\", \"foodType\": \"Mexican\", ...} ] Ticket 4, 1.12, as admin POST /trucks {\"name\": \"\", \"city\": \"Austin\", \"foodType\": \"Pizza\"} 400 Bad Request \"errors\": [ { \"field\": \"name\", \"rejectedValue\": \"\", ... } ] Ticket 4, 1.13, as admin POST /trucks {\"name\": \"Taco Loco\", \"city\": \"Austin\", \"foodType\": \"Mexican\"} 409 Conflict \"message\": names Taco Loco and Austin Your messages are yours to word. What must match: the status, and nothing saved. Where people get stuck ?city=austin finds nothing. The comparison cares about case; the ticket says it must not. A filter left out returns no trucks. A missing filter must mean: do not filter on it. 1.12 still answers 200. The rules are written, but nothing asks f"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Ticket 5: Anyone Can Delete a Truck",
+    "desc": "The security pieces are in place, but no rule is set. Set the three levels.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/ticket-5-who-may-change-trucks.html",
+    "text": "← Weeks 10 and 11 index Mini project · Ticket 5 · security Ticket 5: Anyone Can Delete a Truck The security pieces are in place, but no rule is set. Set the three levels. The rules to set no token user admin GET trucks, menu items, reviews yes yes yes POST a review 401 yes yes POST, PUT, DELETE trucks 401 403 yes POST, PUT, DELETE menu items 401 403 yes What you are building The users table, the login and the token filter all work, as in Module 6. But trucks and menu items have no access rules, so anyone who can reach the API can change or delete every truck without logging in. Writing a review already needs a login, since Ticket 2. You set the rules in the table above. No new endpoint. The security code itself is given: you only set who may do what. Do these in order 0 of 6 done Clear ticks A request and the answer it must give Insomnia, 1.10 POST a truck as a user (nadia) POST /trucks {\"name\": \"Pizza Pilot\", \"city\": \"Austin\", \"foodType\": \"Pizza\", ...} 403 Forbidden Without a token, the same request (1.9) answers 401. With the admin token (1.11), 200 for now (201 once Ticket 6 is done). Where people get stuck Every GET now answers 401. A rule closed the reads too: reading must stay open. The admin gets 403. Roles are stored with the ROLE_ prefix; check how the rule names the role. A user's token still deletes. One write endpoint has no rule yet: count them, trucks and menu items, POST, PUT and DELETE. The token stopped working. Log in again with 0.1 or 0.2. Pages that help T"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Ticket 6: Three Bug Reports",
+    "desc": "Three users wrote in. For each one: see what they saw, find the cause, and make the check green.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/ticket-6-three-bug-reports.html",
+    "text": "← Weeks 10 and 11 index Mini project · Ticket 6 · bug · hard Ticket 6: Three Bug Reports Three users wrote in. For each one: see what they saw, find the cause, and make the check green. What you are building Three reports from people who use the API. Each one says what they did, what they got and what they expected. For each: send its request in Insomnia and see the red check, find the cause in the code, then fix it and see the check turn green. No unit tests are asked. This page restates the reports. Where each bug hides is the work of the ticket. Do these in order 0 of 10 done Clear ticks What fixed looks like Report A, Omar GET /trucks/1/menu-items?maxPrice=10 200 OK Street Tacos (3) 9.00 Elote 4.50 Not Burrito Grande at 12.50, not Nachos Supreme at 11.00. Report B, Victor, as admin PUT /trucks/2 {... \"foodType\": \"Texas BBQ\" ...} 200 OK \"foodType\": \"Texas BBQ\" and GET /trucks/2 says the same Report C, Felix, as admin POST /trucks 201 Created the new truck, with its new id Where people get stuck The status is 200 but the request is red. Open the test results: another check looks at what is inside the answer. Still red after the fix. Restart the application, then send the request again. 1.11 answers 409. The truck from your last try is still there. Delete it with 1.16, or run foodtruck.sql again. Pages that help Food Truck API overview Next: Ticket 7 The one idea See the bug before you fix it. The red check shows what the user saw. Find the cause, change only that, and the s"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Ticket 7: Every User Sees Everybody's Orders",
+    "desc": "An order belongs to the user who placed it. Today everyone sees all of them.",
+    "group": "Mini project · Food Truck API",
+    "url": "week-11/exercises/ticket-7-only-my-orders.html",
+    "text": "← Weeks 10 and 11 index Mini project · Ticket 7 · security · hard Ticket 7: Every User Sees Everybody's Orders An order belongs to the user who placed it. Today everyone sees all of them. What you are building Leo logged in and sent GET /orders . He got his own order, and nadia's two as well: what she ate, when, and what she paid. After this ticket, each user sees only their own orders. Same address, no new endpoint, and no user id in the address or the query string. Do these in order 0 of 5 done Clear ticks The answers it must give, with the database fresh GET /orders as leo GET /orders 200 OK [ {\"orderId\": 3, \"userId\": 2, \"total\": 22.00, ...} ] GET /orders as nadia GET /orders 200 OK [ {\"orderId\": 1, \"userId\": 1, ...}, {\"orderId\": 2, \"userId\": 1, ...} ] GET /orders as admin GET /orders 200 OK [] The admin has placed no orders. Where people get stuck Everyone gets an empty list. The orders are looked up with the wrong id: compare the user id in the orders table with the one you search for. Leo still sees three orders. The application was not restarted after the change. A user id in the query string. Then anyone could ask for anyone's orders: the id must come from the token. Pages that help Food Truck API overview The one idea The token says who is asking, so the answer can depend on it. Same address, same method: each logged-in user gets a different list, and nobody can ask for someone else's."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
     "section": "Games",
     "title": "Which Answer?",
     "desc": "A visitor sends a request to the game library. Let them in, or 401, or 403?",
