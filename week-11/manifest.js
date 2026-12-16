@@ -24,8 +24,7 @@ window.HUB_MANIFEST = {
   ],
   exercises: [
     { file: "lock-it.html", title: "Lock It", group: "Module 6 · Security and documentation", desc: "Close the open door of Sneaker Drops, then prove each lock refuses and accepts." },
-    { file: "test-your-service.html", title: "Test Your Service", group: "Module 7 · Testing", desc: "Three tests for SneakerService that need no MySQL, no server and no Spring." },
-    { file: "one-test-per-layer.html", title: "One Test per Layer", group: "Module 7 · Testing", desc: "A controller test and a repository test join your service tests, and none of them needs MySQL." },
+    { file: "test-each-layer.html", title: "Test Each Layer", group: "Module 7 · Testing", desc: "Six short tests for Sneaker Drops: three for the service, two for the controller, one for the repository." },
     { file: "food-truck-api.html", title: "Food Truck API", group: "Mini project · Food Truck API", desc: "A running API you did not write. Get it going, find your way around, then take the tickets." },
     { file: "ticket-1-menu-items.html", title: "Ticket 1: Menu Items Have No Endpoints", group: "Mini project · Food Truck API", desc: "The dishes are in the table, and nobody can reach them through the API. Give them five endpoints." },
     { file: "ticket-2-reviews.html", title: "Ticket 2: Reviews Are in the Database but Not in the API", group: "Mini project · Food Truck API", desc: "Six reviews sit in a table that no code knows about. Build the whole path, starting from the table." },

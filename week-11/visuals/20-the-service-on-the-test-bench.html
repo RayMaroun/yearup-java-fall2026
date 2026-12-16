@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Service on the Test Bench | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+
+  .top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:0 0 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .chip.pass{box-shadow:inset 0 -2px 0 var(--good)} .chip.fail{box-shadow:inset 0 -2px 0 var(--warn)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+  .seg button{font-family:var(--mono);font-size:.74rem;padding:6px 12px;border-radius:999px;cursor:pointer;border:0;background:transparent;color:var(--muted);transition:.15s}
+  .seg button.on{background:rgba(255,200,98,.2);color:#fff}
+
+  /* the bench */
+  .bench{display:grid;grid-template-columns:minmax(0,1.15fr) 24px minmax(0,1fr) 24px minmax(0,1.1fr);align-items:stretch}
+  .ar{display:flex;align-items:center;justify-content:center;color:var(--muted);font-family:var(--mono);font-size:1rem}
+  .card{border-radius:18px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:13px;min-width:0;transition:border-color .3s,background .3s}
+  .card .nm{font-family:var(--disp);font-weight:500;font-size:1rem;margin:0 0 8px}
+  .card.test{border-color:rgba(110,160,255,.35)}
+  .card.svc{border-color:rgba(139,123,255,.35)}
+  .card.mock{border-color:rgba(255,200,98,.5);background:rgba(255,200,98,.04)}
+  .card.real{border-color:rgba(132,150,182,.45)}
+  .card.hot{box-shadow:0 0 0 2px rgba(255,200,98,.35)}
+  .aaa{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:8px 8px;font-size:.84rem;line-height:1.45}
+  .aaa .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+  .aaa .v{min-width:0}
+  .aaa .v .mono{font-family:var(--mono);font-size:.78rem;color:#bcd0ff}
+  .tname{font-family:var(--mono);font-size:.74rem;color:var(--gold);margin:0 0 10px;overflow-wrap:anywhere}
+  .rows{display:flex;flex-direction:column;gap:6px;font-size:.82rem;line-height:1.45}
+  .rows .r{padding:6px 8px;border-radius:10px;border:1px solid var(--line);transition:.2s}
+  .rows .r.lit{border-color:rgba(255,200,98,.55);background:rgba(255,200,98,.07)}
+  .rows .r.off{opacity:.4;text-decoration:line-through}
+  .rows .mono{font-family:var(--mono);font-size:.76rem;color:#bcd0ff}
+  .brk{display:flex;align-items:center;gap:8px;margin-top:10px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+  .sw{position:relative;width:36px;height:20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;flex-shrink:0;padding:0;transition:.2s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw.on{background:rgba(70,217,138,.25);border-color:var(--good)}
+  .sw.on::after{left:18px;background:var(--good)}
+  .sw.off2{background:rgba(255,106,106,.2);border-color:var(--warn)}
+  .sw.off2::after{background:var(--warn)}
+
+  .ask{font-family:var(--mono);font-size:.76rem;color:#fff;margin:0 0 6px}
+  .opts{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .opt{font-family:var(--mono);font-size:.72rem;padding:5px 9px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .opt:hover{border-color:var(--gold);color:var(--ink)}
+  .opt.on{background:rgba(255,200,98,.18);border-color:var(--gold);color:#fff}
+  .calls{border-top:1px dashed var(--line);padding-top:8px;font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:1.6}
+  .calls b{font-weight:500;color:var(--gold)}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.72rem;margin:6px 0 8px}
+  td{padding:4px 5px;border-bottom:1px solid var(--line)}
+  tr.gone td{opacity:.35;text-decoration:line-through}
+  tr.added td{background:rgba(255,106,106,.12);color:#ffb0b0}
+  .mini{font-family:var(--mono);font-size:.72rem;padding:5px 9px;border-radius:9px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted)}
+  .mini:hover{border-color:var(--warn);color:var(--ink)}
+  .db{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:0 0 6px}
+
+  .runrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}
+  .run{font-family:var(--mono);font-size:.9rem;padding:10px 22px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#d6f8e6;transition:.15s}
+  .run:hover{background:rgba(70,217,138,.22)}
+  .res{flex:1;min-width:260px;display:flex;gap:14px;align-items:center;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.3);min-height:58px}
+  .res .big{font-family:var(--disp);font-weight:700;font-size:1.5rem;color:var(--muted)}
+  .res .big.pass{color:var(--good)} .res .big.fail{color:var(--warn)}
+  .res .det{font-family:var(--mono);font-size:.74rem;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+  .res .det b{font-weight:500;color:var(--ink)}
+  .res.flash{animation:flash .5s ease}
+  @keyframes flash{from{box-shadow:0 0 0 3px rgba(255,200,98,.45)}to{box-shadow:none}}
+
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+  .take b{color:#fff}
+  @media (max-width:900px){.bench{grid-template-columns:1fr}.ar{transform:rotate(90deg);height:24px}}
+  @media (max-width:600px){.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-20-the-service-on-the-test-bench">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 7 &middot; Section 7-1 &middot; A mock</p>
+  <h1>The Service on the Test Bench</h1>
+  <p class="lede"><b>Put a stand-in where the repository was, tell it what to answer, and run the test.</b></p>
+
+  <div class="stage" id="board">
+    <div class="top">
+      <div><span class="hd">the test</span><div class="chips" id="tests"></div></div>
+      <div><span class="hd">behind the service</span><div class="seg" id="mode"><button data-m="real">the real repository</button><button data-m="mock">a stand-in</button></div></div>
+    </div>
+
+    <div class="bench">
+      <div class="card test" id="cTest"></div>
+      <div class="ar">&#8594;</div>
+      <div class="card svc" id="cSvc"></div>
+      <div class="ar">&#8594;</div>
+      <div class="card" id="cRepo"></div>
+    </div>
+
+    <div class="runrow">
+      <button class="run" id="bRun">&#9654; Run the test</button>
+      <div class="res" id="res"><span class="big" id="big">not run</span><span class="det" id="det">Press Run.</span></div>
+    </div>
+
+    <div class="caption" id="cap">
+      <div class="t" id="say"></div>
+      <button class="reset" id="bReset">Reset</button>
+    </div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A unit test checks the service alone.</b> A mock stands in for the repository: it answers exactly what the test tells it, and it records every call. No MySQL, no Spring, nothing that changes from one day to the next, so the only thing the test can fail on is the service. when sets the answers; verify checks the calls, such as a save that must never happen.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var TESTS=[
+    {k:"found",name:"getById_ExistingId_ReturnsGame",act:"getById(2)",assert:"the title that comes back is Hades",ask:"findById(2) answers",def:"box"},
+    {k:"missing",name:"getById_UnknownId_ReturnsNull",act:"getById(9999)",assert:"the result is null",ask:"findById(9999) answers",def:"empty"},
+    {k:"dup",name:"create_DuplicateTitle_ReturnsNullAndSavesNothing",act:"create(a copy of Hades)",assert:"the result is null, and save was never called",ask:"existsByTitle(\"Hades\") answers",def:"true"}
+  ];
+  var FIND_OPTS=[["box","a box with Hades"],["empty","an empty box"],["untold","not told"]];
+  var EXISTS_OPTS=[["true","true"],["false","false"],["untold","not told"]];
+  var REAL_START=[[1,"Stardew Valley"],[2,"Hades"],[3,"Minecraft"]];
+
+  var test=TESTS[0], mode="mock", answer={}, dupCheck=true, mysqlOn=true, table=[], results={};
+
+  /* ---------- the service, as written in the demo ---------- */
+  /* repo: {findById(id), existsByTitle(t), save(g)} ; returns {result, error} */
+  function service(repo,kind){
+    if(kind==="found"||kind==="missing"){
+      var id=kind==="found"?2:9999;
+      var box=repo.findById(id);                       /* getById: findById(id).orElse(null) */
+      return box&&box.game?box.game:null;
+    }
+    if(dupCheck&&repo.existsByTitle("Hades")) return null; /* create: refuse a title that exists */
+    return repo.save({gameId:0,title:"Hades"});           /* id 0, then save */
+  }
+
+  /* ---------- a stand-in: answers what it was told, records every call ---------- */
+  function makeMock(){
+    var calls=[];
+    var told=answer[test.k];
+    return {
+      calls:calls,
+      findById:function(id){ var a=told==="box"?{game:{gameId:id,title:"Hades"}}:{game:null};
+        calls.push("findById("+id+") answered "+(told==="box"?"a box with Hades":told==="empty"?"an empty box":"an empty box (not told)")); return a; },
+      existsByTitle:function(t){ var a=told==="true";
+        calls.push("existsByTitle(\""+t+"\") answered "+a+(told==="untold"?" (not told)":"")); return a; },
+      save:function(g){ calls.push("save(...) answered null (not told)"); return null; }
+    };
+  }
+  /* ---------- the real repository: whatever MySQL holds today ---------- */
+  function makeReal(){
+    var calls=[];
+    function need(){ if(!mysqlOn) throw {db:true}; }
+    return {
+      calls:calls,
+      findById:function(id){ need(); var row=null; table.forEach(function(r){ if(r[0]===id&&!r.gone) row=r; }); calls.push("SELECT ... WHERE game_id = "+id); return {game:row?{gameId:row[0],title:row[1]}:null}; },
+      existsByTitle:function(t){ need(); var y=table.some(function(r){ return r[1]===t&&!r.gone; }); calls.push("SELECT ... WHERE title = 'Hades'"); return y; },
+      save:function(g){ need(); var id=table.reduce(function(m,r){ return Math.max(m,r[0]); },0)+1; var row=[id,g.title]; row.added=true; table.push(row); calls.push("INSERT INTO games ... (a real row "+id+")"); return {gameId:id,title:g.title}; }
+    };
+  }
+
+  /* ---------- running one test: {pass, error, expected, actual, why, calls} ---------- */
+  function runTest(){
+    var repo=mode==="mock"?makeMock():makeReal(), out={calls:repo.calls};
+    var result;
+    try{ result=service(repo,test.k); }
+    catch(e){ if(e&&e.db){ out.pass=false; out.error="CannotCreateTransactionException: Communications link failure"; out.why="db"; return out; } throw e; }
+    if(test.k==="found"){
+      if(result===null){ out.pass=false; out.error="NullPointerException: Cannot invoke \"getTitle()\" because \"actual\" is null"; out.why="npe"; }
+      else { out.pass=result.title==="Hades"; out.expected="Hades"; out.actual=result.title; }
+      return out;
+    }
+    if(test.k==="missing"){
+      out.pass=result===null; out.expected="null"; out.actual=result===null?"null":"a game: "+result.title;
+      if(!out.pass) out.why="assert";
+      return out;
+    }
+    /* duplicate: assertNull, then verify(never).save */
+    if(result!==null){ out.pass=false; out.expected="null"; out.actual="a game"; out.why="assert"; return out; }
+    if(mode==="real"){ out.pass=false; out.error="NotAMockException: Argument passed to verify() is not a mock!"; out.why="notmock"; return out; }
+    var saves=repo.calls.filter(function(c){ return c.indexOf("save(")===0; }).length;
+    out.nullOk=true;
+    if(saves>0){ out.pass=false; out.why="verify"; out.error="NeverWantedButInvoked: save(...) was never wanted, but was called 1 time"; return out; }
+    out.pass=true; return out;
+  }
+
+  /* ---------- painting ---------- */
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+  function paintTop(){
+    $("#tests").innerHTML=TESTS.map(function(t){ var r=results[t.k+"|"+mode];
+      return '<button class="chip'+(t===test?" on":"")+(r?(r.pass?" pass":" fail"):"")+'" data-t="'+t.k+'">'+(t.k==="found"?"found":t.k==="missing"?"not found":"refused duplicate")+'</button>'; }).join("");
+    var ms=document.querySelectorAll("#mode button"); for(var i=0;i<ms.length;i++) ms[i].classList.toggle("on",ms[i].getAttribute("data-m")===mode);
+  }
+  function paintTest(){
+    var arrange=mode==="mock"
+      ?'the stand-in: <span class="mono">'+esc(test.ask)+'</span> '+esc(label(test.k))
+      :'nothing to arrange: whatever MySQL holds today';
+    $("#cTest").innerHTML='<p class="nm">The test</p><p class="tname">'+esc(test.name).replace(/_/g,"_<wbr>")+'</p>'
+      +'<div class="aaa"><span class="k">Arrange</span><span class="v">'+arrange+'</span>'
+      +'<span class="k">Act</span><span class="v"><span class="mono">'+esc(test.act)+'</span></span>'
+      +'<span class="k">Assert</span><span class="v">'+esc(test.assert)+'</span></div>';
+  }
+  function label(k){
+    var a=answer[k];
+    if(k==="dup") return a==="untold"?"(not told: false)":a;
+    return a==="box"?"a box with Hades":a==="empty"?"an empty box":"(not told: an empty box)";
+  }
+  function paintSvc(lit){
+    var get=test.k!=="dup";
+    var rows=get
+      ?['<div class="r'+(lit?" lit":"")+'">asks the repository: <span class="mono">findById(id)</span></div>',
+        '<div class="r'+(lit?" lit":"")+'">opens the box: the game, or null when it is empty</div>']
+      :['<div class="r'+(lit?" lit":"")+'">asks <span class="mono">existsByTitle(title)</span>: if true, returns null</div>',
+        '<div class="r'+(lit?" lit":"")+'">sets the id to 0, then <span class="mono">save(game)</span></div>'];
+    $("#cSvc").innerHTML='<p class="nm">GameService</p><div class="rows">'+rows.join("")+'</div>';
+
+  }
+  function paintRepo(calls){
+    var c=$("#cRepo");
+    if(mode==="mock"){
+      c.className="card mock";
+      var opts=test.k==="dup"?EXISTS_OPTS:FIND_OPTS;
+      c.innerHTML='<p class="nm">A stand-in GameRepository</p><p class="ask">'+esc(test.ask)+':</p>'
+        +'<div class="opts" id="opts">'+opts.map(function(o){ return '<button class="opt'+(answer[test.k]===o[0]?" on":"")+'" data-a="'+o[0]+'">'+esc(o[1])+'</button>'; }).join("")+'</div>'
+        +(test.k==="dup"?'<p class="ask" style="color:var(--muted)">save(...) answers: not told, so null</p>':"")
+        +'<div class="calls"><b>calls it recorded</b><br>'+(calls&&calls.length?calls.map(esc).join("<br>"):"none yet")+'</div>';
+    } else {
+      c.className="card real";
+      c.innerHTML='<p class="nm">The real GameRepository</p>'
+        +'<div class="db"><button class="sw '+(mysqlOn?"on":"off2")+'" id="swDb" aria-label="MySQL running"></button><span>MySQL '+(mysqlOn?"running":"stopped")+'</span></div>'
+        +'<table>'+table.map(function(r){ return '<tr class="'+(r.gone?"gone":r.added?"added":"")+'"><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>'; }).join("")+'</table>'
+        +'<button class="mini" id="bDel"'+(table[1].gone?" disabled":"")+'>someone deletes game 2</button>'
+        +'<div class="calls" style="margin-top:8px"><b>what reached MySQL</b><br>'+(calls&&calls.length?calls.map(esc).join("<br>"):"nothing yet")+'</div>';
+    }
+  }
+  function paintRes(r){
+    var big=$("#big"), det=$("#det"), box=$("#res");
+    if(!r){ big.className="big"; big.textContent="not run"; det.textContent="Press Run."; return; }
+    big.className="big "+(r.pass?"pass":"fail"); big.textContent=r.pass?"PASSED":"FAILED";
+    var d;
+    if(r.pass) d=test.k==="dup"?"<b>assertNull</b> held, and <b>verify</b> found no call to save.":"expected <b>"+esc(r.expected)+"</b>, actual <b>"+esc(r.actual)+"</b>";
+    else if(r.error) d=esc(r.error);
+    else d="expected <b>"+esc(r.expected)+"</b>, actual <b>"+esc(r.actual)+"</b>";
+    det.innerHTML=d;
+    box.classList.remove("flash"); void box.offsetWidth; if(!reduce) box.classList.add("flash");
+  }
+  function paintAll(calls,lit){ paintTop(); paintTest(); paintSvc(lit); paintRepo(calls); }
+
+  /* ---------- the sentence after a run ---------- */
+  function explain(r){
+    var line=test.name+"   ->   "+(r.pass?"passed":"failed");
+    if(mode==="real"){
+      if(r.why==="db") return tell("<b class=\"w\">Failed, and the service is fine.</b> MySQL is stopped, so the test never reached the service's decision. A test on the real repository depends on everything below it.","w",line);
+      if(r.why==="npe") return tell("<b class=\"w\">Failed, and the service is fine.</b> Someone deleted game 2, so the real table answered an empty box. The test broke because of yesterday's data, not because of the code.","w",line);
+      if(r.why==="notmock") return tell("<b class=\"w\">Failed.</b> verify can only ask a stand-in what calls it received; a real repository records nothing."+(table.some(function(x){ return x.added; })?" Worse, this run added a real row to the table.":"")+" Switch to a stand-in.","w",line);
+      if(r.why==="assert"&&test.k==="dup") return tell("<b class=\"w\">Failed.</b> Hades is no longer in the real table, so the service saved it: a <b class=\"w\">real row was added</b> by a test. A test should never change real data.","w",line);
+      return tell("<b class=\"g\">Passed</b>, today. It needed MySQL running"+(test.k==="found"?" and game 2 in the table: stop MySQL or delete game 2 and it fails":": stop MySQL and it fails")+", with the service unchanged.","g",line);
+    }
+    if(r.pass){
+      if(test.k==="dup") return tell("<b class=\"g\">Passed.</b> The stand-in said the title exists, the service returned null, and verify checked the stand-in's record: <b class=\"y\">save was never called</b>. No database was touched.","g",line);
+      if(test.k==="found") return tell("<b class=\"g\">Passed</b> in a fraction of a second. The stand-in handed over a box with Hades, and the service opened it and returned the game. You chose the answer, so only the service was tested.","g",line);
+      return tell("<b class=\"g\">Passed.</b> The stand-in answered an empty box for 9999, and the service turned it into null, as it should.","g",line);
+    }
+    if(r.why==="npe") return tell("<b class=\"w\">Failed</b> with a NullPointerException in the test itself. The stand-in "+(answer.found==="untold"?"was never told what to answer, so it answered an empty box":"answered an empty box")+"; the service returned null and the test called getTitle on it. The Arrange does not match what this test proves.","w",line);
+    if(r.why==="assert"&&test.k==="missing") return tell("<b class=\"w\">Failed:</b> expected null, but the stand-in handed over a game for 9999, so the service returned it. To prove not found, Arrange an empty box.","w",line);
+    if(r.why==="verify") return tell("<b class=\"w\">Failed:</b> the stand-in said the title does not exist, so the service saved. The result is still null, because save was not told what to answer; verify is what saw the save. To prove a refused duplicate, answer true.","w",line);
+    return tell("<b class=\"w\">Failed.</b>","w",line);
+  }
+
+  /* ---------- presses ---------- */
+  function run(){
+    var r=runTest();
+    results[test.k+"|"+mode]=r;
+    paintAll(r.calls,true); paintRes(r); explain(r);
+  }
+  $("#board").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-t")){ test=TESTS.filter(function(t){ return t.k===b.getAttribute("data-t"); })[0]; paintAll(); paintRes(null);
+      tell(mode==="mock"?"This test proves: "+esc(test.assert)+". The stand-in's answer is set to match. Press <b class=\"g\">Run</b>, then try another answer.":"This test now runs against the real repository and MySQL. Press <b class=\"g\">Run</b>."); return; }
+    if(b.hasAttribute("data-m")){ mode=b.getAttribute("data-m"); paintAll(); paintRes(null);
+      tell(mode==="mock"?"A stand-in sits where the repository was. The service cannot tell: it received it in its constructor, exactly as Spring hands it the real one.":"The real repository, and MySQL behind it. Run a test, then stop MySQL or delete game 2 and run it again.",mode==="mock"?"y":""); return; }
+    if(b.hasAttribute("data-a")){ answer[test.k]=b.getAttribute("data-a"); paintAll(); paintRes(null);
+      tell("Arrange changed: "+esc(test.ask)+" "+esc(label(test.k))+". The test decides every answer. Run it.","y"); return; }
+    if(b.id==="swDb"){ mysqlOn=!mysqlOn; paintAll(); paintRes(null); tell(mysqlOn?"MySQL is running again.":"MySQL is stopped. Nothing in the service changed. Run the test.","y"); return; }
+    if(b.id==="bDel"){ table[1].gone=true; paintAll(); paintRes(null); tell("Someone deleted game 2 from the real table. Nothing in the service changed. Run the test.","y"); return; }
+    if(b.id==="bRun") run();
+  });
+  function intro(){
+    test=TESTS[0]; mode="mock"; dupCheck=true; mysqlOn=true; results={};
+    TESTS.forEach(function(t){ answer[t.k]=t.def; });
+    table=REAL_START.map(function(r){ return [r[0],r[1]]; });
+    paintAll(); paintRes(null);
+    tell("The service sits on the bench with a stand-in behind it. Pick a test, look at what the stand-in will answer, and press <b class=\"g\">Run</b>.");
+  }
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  /* ambient canvas */
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"visuals",current:"20-the-service-on-the-test-bench"});</script>
+</body>
+</html>

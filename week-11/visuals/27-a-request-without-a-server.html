@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Request Without a Server | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .chip:disabled{opacity:.35;cursor:default}
+  .run{font-family:var(--mono);font-size:.88rem;padding:10px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#d6f8e6;transition:.15s}
+  .run:hover{background:rgba(70,217,138,.22)}
+  .run:disabled{opacity:.35;cursor:default}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+  .take b{color:#fff}
+  .take code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin:0 0 14px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+  .seg button{font-family:var(--mono);font-size:.76rem;padding:7px 12px;border-radius:999px;cursor:pointer;border:0;background:transparent;color:var(--muted);transition:.15s}
+  .seg button.on{background:rgba(110,160,255,.2);color:#fff}
+  .seg.gold button.on{background:rgba(255,200,98,.2)}
+  .flow{display:grid;grid-template-columns:minmax(0,.9fr) 34px minmax(0,1.8fr);align-items:center}
+  .ar{text-align:center;color:var(--muted);font-family:var(--mono);transition:color .3s}
+  .ar.lit{color:var(--gold)}
+  .bx{border-radius:16px;border:1px solid var(--line);background:rgba(6,10,20,.5);padding:12px}
+  .bx h3{font-family:var(--disp);font-weight:500;font-size:.98rem;margin:0 0 6px}
+  .bx .r{font-size:.8rem;color:var(--muted);line-height:1.45;margin:0}
+  .req{font-family:var(--mono);font-size:.9rem;color:#fff;margin:6px 0}
+  .frame{position:relative;border-radius:16px;border:1.5px dashed rgba(110,160,255,.5);padding:26px 10px 10px;display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center}
+  .frame .fl{position:absolute;top:7px;left:12px;font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;color:var(--accent)}
+  .ctrl{border-color:rgba(139,123,255,.6);background:rgba(139,123,255,.1)}
+  .stand{border:1.5px dashed rgba(255,200,98,.65);background:rgba(255,200,98,.04)}
+  .ans{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:14px}
+  .resp{border-radius:16px;border:1px solid var(--line);background:#070b16;padding:12px;font-family:var(--mono);font-size:.76rem;line-height:1.6;min-height:120px}
+  .resp .k{color:var(--muted)}
+  .resp .big{font-family:var(--disp);font-size:1.3rem}
+  .resp .big.g{color:var(--good)} .resp .big.w{color:var(--warn)}
+  .resp pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfe0ff;font-family:var(--mono)}
+  .resp .hl{background:rgba(255,200,98,.25);color:#fff;border-radius:4px;padding:0 2px}
+  .checks{display:flex;flex-direction:column;gap:6px}
+  .ck{overflow-wrap:anywhere;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);font-family:var(--mono);font-size:.74rem;align-items:center}
+  .ck .dot{width:11px;height:11px;border-radius:50%;background:rgba(132,150,182,.35)}
+  .ck .m{grid-column:2;font-size:.7rem;color:#ffb0b0;overflow-wrap:anywhere}
+  .ck.p{border-color:rgba(70,217,138,.55)} .ck.p .dot{background:var(--good)}
+  .ck.f{border-color:rgba(255,106,106,.6);background:rgba(255,106,106,.06)} .ck.f .dot{background:var(--warn)}
+  .ck.skip{opacity:.4}
+  .ck .x{grid-column:2;font-size:.66rem;color:var(--muted)}
+  .tog{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:4px}
+  .sw{position:relative;width:36px;height:20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;flex-shrink:0;padding:0;transition:.2s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:.2s}
+  .sw.on{background:rgba(70,217,138,.25);border-color:var(--good)}
+  .sw.on::after{left:18px;background:var(--good)}
+  @media (max-width:900px){.frame .fl{position:static;display:block;margin:-16px 0 8px}.flow,.frame{grid-template-columns:1fr}.ar{transform:rotate(90deg);height:26px}.ans{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-27-a-request-without-a-server">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 7 &middot; Section 7-2 &middot; A controller test</p>
+  <h1>A Request Without a Server</h1>
+  <p class="lede"><b>Send a request straight into the controller, then check the status and the JSON.</b></p>
+
+  <div class="stage" id="board">
+    <div class="top">
+      <div><span class="hd">the request</span><div class="seg" id="pReq"></div></div>
+      <div><span class="hd">the stand-in service answers getById with</span><div class="seg gold" id="pAns"></div></div>
+    </div>
+    <div class="flow">
+      <div class="bx"><h3>The test</h3><p class="r">MockMvc sends:</p><div class="req" id="reqT"></div><button class="run" id="bRun">&#9654; perform</button></div>
+      <div class="ar" id="a1">&#8594;</div>
+      <div class="frame"><span class="fl">@WebMvcTest(GameController.class): no server, no port</span>
+        <div class="bx ctrl"><h3>GameController</h3><p class="r">The real one. Asks the service, then decides the status: a game is 200, null is 404.</p></div>
+        <div class="ar" id="a2">&#8594;</div>
+        <div class="bx stand"><h3>GameService</h3><p class="r">A stand-in, from @MockitoBean. Answers: <b id="ansT" style="color:#fff;font-weight:500"></b></p></div>
+      </div>
+    </div>
+    <div class="ans">
+      <div class="resp" id="resp"></div>
+      <div><span class="hd">the checks, in order</span><div class="checks" id="checks"></div>
+        <div class="tog"><button class="sw" id="swJson" aria-label="jsonPath check"></button><span>check the JSON too</span></div>
+        <div class="tog"><span>expected status:</span><div class="seg" id="pSt"></div></div>
+      </div>
+    </div>
+    <div class="caption" id="cap"><div class="t" id="say"></div><button class="reset" id="bReset">Reset</button></div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A controller test sends a request into the controller without starting the server:</b> no port, no network, no Insomnia. @WebMvcTest starts only the web part, the service is a stand-in, and MockMvc sends the request. Each andExpect is one check on the answer: the status, and one value read out of the JSON with jsonPath.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ if(!cap) return; cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+
+  var GAMES={Hades:{gameId:2,title:"Hades",genre:"Action",price:"24.99",releaseYear:2020,multiplayer:false},
+             Celeste:{gameId:4,title:"Celeste",genre:"Platformer",price:"19.99",releaseYear:2018,multiplayer:false}};
+  var REQ=[2,9999], ANS=["Hades","Celeste","null"];
+  var reqId=2, ans="Hades", expect="ok", json=true, resp=null, results=null;
+  function jsonText(g,hl){
+    var t='{"gameId":'+g.gameId+',"title":"'+g.title+'","genre":"'+g.genre+'","price":'+g.price+',"releaseYear":'+g.releaseYear+',"multiplayer":'+g.multiplayer+'}';
+    var e=esc(t);
+    return hl?e.replace(esc('"title":"'+g.title+'"'),'<b class="hl">'+esc('"title":"'+g.title+'"')+'</b>'):e;
+  }
+  function checkList(){
+    var l=[{k:"st",t:expect==="ok"?"andExpect(status().isOk())":"andExpect(status().isNotFound())"}];
+    if(json) l.push({k:"js",t:"andExpect(jsonPath(\"$.title\").value(\"Hades\"))"});
+    return l;
+  }
+  function paint(){
+    $("#pReq").innerHTML=REQ.map(function(r){ return '<button data-req="'+r+'" class="'+(r===reqId?"on":"")+'">GET /games/'+r+'</button>'; }).join("");
+    $("#pAns").innerHTML=ANS.map(function(a){ return '<button data-ans="'+a+'" class="'+(a===ans?"on":"")+'">'+a+'</button>'; }).join("");
+    $("#pSt").innerHTML='<button data-st="ok" class="'+(expect==="ok"?"on":"")+'">isOk()</button><button data-st="nf" class="'+(expect==="nf"?"on":"")+'">isNotFound()</button>';
+    $("#reqT").textContent="GET /games/"+reqId;
+    $("#ansT").textContent=ans==="null"?"null":"the game "+ans;
+    $("#swJson").className="sw"+(json?" on":"");
+    var R=$("#resp");
+    if(!resp) R.innerHTML='<span class="k">The answer appears here. Nothing went over a network.</span>';
+    else if(resp.status===200) R.innerHTML='<span class="k">Status</span> <span class="big g">200</span><br><span class="k">Body</span><pre>'+jsonText(GAMES[ans],json)+'</pre>';
+    else R.innerHTML='<span class="k">Status</span> <span class="big w">404</span><br><span class="k">Error message</span> No game with id '+reqId+'<br><span class="k">Body</span> <span class="k">(empty)</span>';
+    $("#checks").innerHTML=checkList().map(function(c,i){
+      var r=results?results[i]:undefined;
+      var cls="ck"+(r===undefined?"":r==="skip"?" skip":r.pass?" p":" f");
+      return '<div class="'+cls+'"><span class="dot"></span><span>'+esc(c.t)+'</span>'
+        +(r&&r!=="skip"&&!r.pass?'<span class="m">'+esc(r.msg)+'</span>':"")+(r==="skip"?'<span class="x">not reached: the chain stopped at the first failure</span>':"")+'</div>';
+    }).join("");
+  }
+  function lit(on){ $("#a1").classList.toggle("lit",on); $("#a2").classList.toggle("lit",on); }
+  function stale(){ resp=null; results=null; lit(false); }
+  function run(){
+    var g=ans==="null"?null:GAMES[ans];
+    resp={status:g?200:404};
+    var list=checkList(); results=[]; var stopped=false, firstFail=null;
+    list.forEach(function(c){
+      if(stopped){ results.push("skip"); return; }
+      var r;
+      if(c.k==="st"){ var want=expect==="ok"?200:404; r=resp.status===want?{pass:true}:{pass:false,msg:"Status expected:<"+want+"> but was:<"+resp.status+">"}; }
+      else { if(!g) r={pass:false,msg:"No value at JSON path \"$.title\""}; else r=g.title==="Hades"?{pass:true}:{pass:false,msg:"JSON path \"$.title\" expected:<Hades> but was:<"+g.title+">"}; }
+      results.push(r); if(!r.pass){ stopped=true; firstFail=r; }
+    });
+    paint(); lit(true);
+    var line="mockMvc.perform(get(\"/games/"+reqId+"\"))";
+    if(!firstFail){
+      if(resp.status===200) return tell("<b class=\"g\">Passed.</b> The request went straight into the controller, the stand-in handed over "+esc(ans)+", and the answer was 200 with <b>\"title\": \"Hades\"</b> in the JSON. jsonPath read one value: <b>$</b> is the whole body, <b>$.title</b> its key title.","g",line);
+      return tell("<b class=\"g\">Passed.</b> The stand-in answered null, and the controller\u2019s own <b>if</b> turned that null into a 404. That <b>if</b> is what this test proves.","g",line);
+    }
+    if(firstFail.msg.indexOf("Status")===0) return tell("<b class=\"w\">Failed on the status.</b> The controller answered "+resp.status+", the test expected "+(expect==="ok"?200:404)+". The checks after it never ran.","w",firstFail.msg);
+    if(!g) return tell("<b class=\"w\">Failed on the JSON.</b> A 404 has no game in its body, so there is no title to read.","w",firstFail.msg);
+    return tell("<b class=\"w\">Failed on the JSON.</b> The status was right, but the body holds "+esc(ans)+". jsonPath read the value of the key title and compared it.","w",firstFail.msg);
+  }
+  $("#board").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.hasAttribute("data-req")){ reqId=+b.getAttribute("data-req"); stale(); paint(); tell("The request is now <b>GET /games/"+reqId+"</b>. Press <b class=\"g\">perform</b>.",""); return; }
+    if(b.hasAttribute("data-ans")){ ans=b.getAttribute("data-ans"); stale(); paint(); tell("Arrange: the stand-in service now answers <b class=\"y\">"+esc(ans==="null"?"null":"the game "+ans)+"</b>.","y","when(gameService.getById("+reqId+")).thenReturn("+(ans==="null"?"null":ans.toLowerCase())+");"); return; }
+    if(b.hasAttribute("data-st")){ expect=b.getAttribute("data-st"); stale(); paint(); tell("The status check now expects <b>"+(expect==="ok"?"200, isOk()":"404, isNotFound()")+"</b>.",""); return; }
+    if(b.id==="swJson"){ json=!json; stale(); paint(); tell(json?"The JSON check is back: the title must be Hades.":"Only the status is checked now.",""); return; }
+    if(b.id==="bRun") run();
+  });
+  function intro(){ reqId=2; ans="Hades"; expect="ok"; json=true; stale(); paint();
+    tell("A controller test for <b>GET /games/2</b>: the stand-in service answers Hades, and the test expects 200 and the title Hades. Press <b class=\"g\">perform</b>."); }
+  $("#bReset").addEventListener("click",intro);
+  intro();
+
+  var cv=$("#amb"),ctx=cv&&cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"visuals",current:"27-a-request-without-a-server"});</script>
+</body>
+</html>

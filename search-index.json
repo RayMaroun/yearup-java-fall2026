@@ -3882,6 +3882,56 @@
   {
     "week": 11,
     "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "The Kinds of Test",
+    "desc": "Pick a kind of test to see which layers it really runs, then hide a bug in one layer or stop MySQL and run all four.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/visuals/17-the-kinds-of-test.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · The kinds of test The Kinds of Test Pick a kind of test and see which layers it really runs. Then hide a bug, or stop MySQL. no server started a request Controller bug here ↓ Service bug here ↓ Repository bug here MySQL your real data H2 for tests it checks size and speed run all four MySQL running ▶ Run all four Reset The one idea Each kind of test runs a different slice of the API. A unit test runs the service alone and is the smallest and fastest. A controller test and a repository test each run one more layer for real. Only the whole-application test starts all three layers together, so only it needs MySQL. A bug turns red only the test that runs its layer for real."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "The Service on the Test Bench",
+    "desc": "Swap the real repository for a stand-in, tell it what to answer, and run the test: found, not found, and a refused duplicate with nothing saved.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/visuals/20-the-service-on-the-test-bench.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · A mock The Service on the Test Bench Put a stand-in where the repository was, tell it what to answer, and run the test. the test behind the service the real repository a stand-in → → ▶ Run the test not run Press Run. Reset The one idea A unit test checks the service alone. A mock stands in for the repository: it answers exactly what the test tells it, and it records every call. No MySQL, no Spring, nothing that changes from one day to the next, so the only thing the test can fail on is the service. when sets the answers; verify checks the calls, such as a save that must never happen."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "A Stand-In",
+    "desc": "Write answers on the stand-in's card, run getById on it, then use verify to ask which calls it received.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/visuals/21-a-stand-in.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · A mock A Stand-In Write lines on the stand-in's card, run the service on it, then ask what it was asked. A stand-in GameRepository Same methods as the real one. No database behind it. the call your card says it answers What it remembers Every call it received, in order. Act: the test calls the service getById(2) getById(9999) Afterwards: verify asks the stand-in Reset The one idea A mock is a stand-in with the same methods as the real repository and no database behind it. It answers exactly what your test wrote on its card: when it is asked this, thenReturn that. Told nothing, it answers empty: null, 0, false, an empty list, an empty box. And it remembers every call, so after the Act, verify asks it which calls it received."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "A Request Without a Server",
+    "desc": "Send a request straight into the controller, then check the status and the JSON.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/visuals/27-a-request-without-a-server.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A controller test A Request Without a Server Send a request straight into the controller, then check the status and the JSON. the request the stand-in service answers getById with The test MockMvc sends: ▶ perform → @WebMvcTest(GameController.class): no server, no port GameController The real one. Asks the service, then decides the status: a game is 200, null is 404. → GameService A stand-in, from @MockitoBean. Answers: the checks, in order check the JSON too expected status: Reset The one idea A controller test sends a request into the controller without starting the server: no port, no network, no Insomnia. @WebMvcTest starts only the web part, the service is a stand-in, and MockMvc sends the request. Each andExpect is one check on the answer: the status, and one value read out of the JSON with jsonPath."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Visuals",
+    "title": "A Database Just for the Test",
+    "desc": "Run the repository tests one step at a time, and keep an eye on MySQL.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/visuals/28-a-database-just-for-the-test.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A repository test, on a test database A Database Just for the Test Run the repository tests one step at a time, and keep an eye on MySQL. MySQL: gamelibrary Your real data, in Workbench. 10 games Not connected to by these tests. Reset The one idea A repository test runs your real queries on a database that exists only for the test. @DataJpaTest starts H2 in memory, Hibernate builds the tables from your entities, @Sql loads the rows you chose before every test, and every change is undone after it. You know exactly which rows are there, so you know exactly what the answer must be. MySQL is never touched."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
     "section": "Reference",
     "title": "Week 11 Cheat Sheet",
     "desc": "The patterns of the week on one page: the token flow, register and log in, the Authorization header, one rule per endpoint, Swagger, a service test with a stand-in, a controller test and a repository test.",
@@ -3922,11 +3972,31 @@
   {
     "week": 11,
     "weekLabel": "Week 11",
+    "section": "Exercises",
+    "title": "Test Each Layer",
+    "desc": "Six short tests for Sneaker Drops: three for the service, two for the controller, one for the repository.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/exercises/test-each-layer.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Sections 7-1 and 7-2 · Exercise 11 Test Each Layer Six short tests for Sneaker Drops: three for the service, two for the controller, one for the repository. Your three test classes, one per layer each layer, its test Controller ← SneakerControllerTest a request goes in without a server; the service is a stand-in Service ← SneakerServiceTest your decisions; the repository is a stand-in Repository ← SneakerRepositoryTest real queries, on H2 in memory MySQL not used by any of the three What you are building You write three test classes, one per layer. Each test follows one your instructor showed on the game library, so keep the lesson open next to you. Nothing changes in the API itself: no new endpoint, no new class in src/main. Do these in order Before task 1: create sneaker-drops-8 with Spring Web, Spring Data JPA, Validation and MySQL Driver, and copy your classes and the lines of application.properties from sneaker-drops-7, or from the solution your instructor shared if you did not finish it. If your project does not refuse a duplicate sneaker yet (Exercise 9, tasks 6 to 8), add that first, or start from the solution. New Project, Old Code shows how. 0 of 19 done Clear ticks A request and the answer it must give in SneakerControllerTest, sent by MockMvc GET /sneakers/1 200 {\"sneakerId\":1,\"brand\":\"...\",\"model\":\"...\", ...} The model in the JSON must be the model of the sneaker your stand-in handed over. For GET /sneakers/999 the status must b"
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
     "section": "Games",
     "title": "Which Answer?",
     "desc": "A visitor sends a request to the game library. Let them in, or 401, or 403?",
     "group": "Module 6 · Security and documentation",
     "url": "week-11/games/which-answer.html",
     "text": "← Weeks 10 and 11 index Module 6 · Sections 6-1 and 6-3 · Game Which Answer? A visitor sends a request to the game library. Let them in, or 401, or 403? round 1 / 10 score 0 the visitor the request the rule on this endpoint 1 2xx let in 2 401 Unauthorized 3 403 Forbidden Next round Ten requests answered Play again Reset The one idea 401 is about the token, 403 is about the role. A public endpoint lets anyone in. A locked one first asks for a good token: none, or a changed one, gets 401. Then a role rule reads the role written in the token, not the one in the table: a USER gets 403 until a new login brings a new token."
+  },
+  {
+    "week": 11,
+    "weekLabel": "Week 11",
+    "section": "Games",
+    "title": "Read the Red",
+    "desc": "A test went red. Read its message and pick what it tells you. Ten rounds.",
+    "group": "Module 7 · Testing",
+    "url": "week-11/games/read-the-red.html",
+    "text": "← Weeks 10 and 11 index Module 7 · Game Read the Red A test went red. Read its message and pick what it tells you. Ten rounds. round 0 / 10 score 0 Next Read the Red Every message below is one a test on the game library can print. Each one says what went wrong, if you read it. Pick what it tells you. Start Round over Play again The one idea A red test is a message, not a mystery. Expected and actual show the difference between what the test said and what the code did. A NullPointerException names the thing that was null. A Spring message names the bean or the file it could not find. Read it before you touch the code."
   }
 ]

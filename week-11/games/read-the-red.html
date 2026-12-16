@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Read the Red | Week 11 Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+  code{font-family:var(--mono);font-size:.92em;color:#bcd0ff}
+  [hidden]{display:none!important}
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:22px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .hd{display:block;font-family:var(--mono);font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  .chip{font-family:var(--mono);font-size:.76rem;padding:7px 11px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s}
+  .chip:hover{border-color:var(--accent);color:var(--ink)}
+  .chip.on{background:rgba(110,160,255,.18);border-color:var(--accent);color:#fff}
+  .chip:disabled{opacity:.35;cursor:default}
+  .run{font-family:var(--mono);font-size:.88rem;padding:10px 20px;border-radius:11px;cursor:pointer;border:1px solid rgba(70,217,138,.55);background:rgba(70,217,138,.12);color:#d6f8e6;transition:.15s}
+  .run:hover{background:rgba(70,217,138,.22)}
+  .run:disabled{opacity:.35;cursor:default}
+  .caption{display:flex;gap:14px;align-items:flex-start;margin:18px 2px 0;padding-top:16px;border-top:1px solid var(--line)}
+  .caption .t{flex:1;min-width:0;font-size:1.05rem;line-height:1.55;color:var(--ink);padding-left:16px;border-left:3px solid var(--accent);transition:border-color .3s}
+  .caption .t .line{display:block;margin-top:6px;font-family:var(--mono);font-size:.8rem;color:#bcd0ff;opacity:.9;overflow-wrap:anywhere;white-space:pre-wrap}
+  .caption.y .t{border-left-color:var(--gold)} .caption.g .t{border-left-color:var(--good)} .caption.w .t{border-left-color:var(--warn)}
+  .caption.w .t .line{color:#ffb0b0}
+  .caption b.a{color:var(--accent)} .caption b.y{color:var(--gold)} .caption b.g{color:var(--good)} .caption b.w{color:var(--warn)}
+  .reset{font-family:var(--body);font-weight:500;font-size:.84rem;padding:8px 14px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--muted);transition:.15s;flex-shrink:0}
+  .reset:hover{border-color:var(--accent);color:var(--accent)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+  .take b{color:#fff}
+  .take code{font-family:var(--mono);font-size:.9em;color:#bcd0ff}
+  @media (max-width:600px){.stage{padding:14px}.caption{flex-direction:column}}
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}#amb{display:none}}
+
+  .pic{position:relative;min-height:380px}
+  .hud{display:flex;gap:18px;font-family:var(--mono);font-size:.78rem;color:var(--muted);margin:0 0 12px}
+  .hud b{color:#fff;font-weight:500}
+  .red{border-radius:16px;border:1px solid rgba(255,106,106,.55);background:#0a0710;padding:14px;margin:0 0 14px}
+  .red .tn{display:flex;gap:9px;align-items:center;font-family:var(--mono);font-size:.82rem;color:#fff;margin:0 0 4px;overflow-wrap:anywhere}
+  .red .tn i{flex-shrink:0;width:11px;height:11px;border-radius:50%;background:var(--warn)}
+  .red .kind{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+  .red pre{margin:0;font-family:var(--mono);font-size:.78rem;line-height:1.6;color:#ffc2c2;white-space:pre-wrap;overflow-wrap:anywhere}
+  .opts{display:flex;flex-direction:column;gap:7px}
+  .op{text-align:left;font-family:var(--body);font-size:.94rem;line-height:1.4;padding:11px 14px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:rgba(6,10,20,.55);color:var(--ink);transition:.15s}
+  .op:hover{border-color:var(--accent)}
+  .op.ok{border-color:var(--good);background:rgba(70,217,138,.12)}
+  .op.no{border-color:var(--warn);background:rgba(255,106,106,.1)}
+  .op:disabled{cursor:default}
+  .row{display:flex;gap:10px;align-items:center;margin-top:12px}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;border-radius:18px;background:rgba(8,12,23,.96);padding:20px}
+  .screen h2{font-family:var(--disp);font-size:1.8rem;margin:0}
+  .screen p{color:var(--muted);max-width:52ch;margin:0;line-height:1.5}
+  .screen .big{font-family:var(--disp);font-weight:700;font-size:3rem;color:#fff}
+  .misses{font-size:.84rem;color:var(--muted);max-width:60ch;text-align:left}
+  .misses div{margin:4px 0}
+  .go{font-family:var(--mono);font-size:.9rem;padding:10px 22px;border-radius:11px;cursor:pointer;border:1px solid rgba(110,160,255,.55);background:rgba(110,160,255,.16);color:#fff}
+  .go:hover{background:rgba(110,160,255,.28)}
+  </style>
+</head>
+<body>
+<a class="back" href="../../week-10/index.html#w11-read-the-red">&#8592; Weeks 10 and 11 index</a>
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Module 7 &middot; Game</p>
+  <h1>Read the Red</h1>
+  <p class="lede"><b>A test went red. Read its message and pick what it tells you.</b> Ten rounds.</p>
+
+  <div class="stage" id="board">
+    <div class="pic">
+      <div class="hud"><span>round <b id="hRound">0</b> / 10</span><span>score <b id="hScore">0</b></span></div>
+      <div class="red"><div class="tn"><i></i><span id="tn"></span></div><p class="kind" id="kind"></p><pre id="msg"></pre></div>
+      <div class="opts" id="opts"></div>
+      <div class="row"><button class="go" id="bNext" hidden>Next</button></div>
+      <div class="screen" id="startScr"><h2>Read the Red</h2><p>Every message below is one a test on the game library can print. Each one says what went wrong, if you read it. Pick what it tells you.</p><button class="go" id="bStart">Start</button></div>
+      <div class="screen" id="endScr" hidden><h2>Round over</h2><div class="big" id="endScore"></div><p id="endMsg"></p><div class="misses" id="endMiss"></div><button class="go" id="bAgain">Play again</button></div>
+    </div>
+    <div class="caption" id="cap"><div class="t" id="say"></div></div>
+  </div>
+
+  <div class="take">
+    <p class="tk">The one idea</p>
+    <p><b>A red test is a message, not a mystery.</b> Expected and actual show the difference between what the test said and what the code did. A NullPointerException names the thing that was null. A Spring message names the bean or the file it could not find. Read it before you touch the code.</p>
+  </div>
+  <div id="rail"></div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+  var AMP=String.fromCharCode(38);
+  function esc(s){ return String(s).replace(/&/g,AMP+"amp;").replace(/</g,AMP+"lt;").replace(/>/g,AMP+"gt;").replace(/"/g,AMP+"quot;"); }
+  var reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cap=$("#cap"), say=$("#say");
+  function tell(html,tone,line){ if(!cap) return; cap.className="caption"+(tone?" "+tone:""); say.innerHTML=html+(line?'<span class="line">'+esc(line)+'</span>':""); }
+
+  var R=[
+    {tn:"GameServiceTest.getById_ExistingId_ReturnsGame",kind:"service test, error",
+     msg:"java.lang.NullPointerException: Cannot invoke \"com.pluralsight.gamelibrary.repository.GameRepository.findById(Object)\" because \"this.gameRepository\" is null",
+     o:["The stand-in was never made: @ExtendWith(MockitoExtension.class) is missing, so @Mock did nothing","The game with id 2 is not in MySQL","The service returned the wrong game"],ok:0},
+    {tn:"GameServiceTest.getById_ExistingId_ReturnsGame",kind:"service test, error",
+     msg:"PotentialStubbingProblem:\nStrict stubbing argument mismatch. Please check:\n - this invocation of 'findById' method:\n    gameRepository.findById(3);\n - has following stubbing(s) with different arguments:\n    1. gameRepository.findById(2);",
+     o:["The stand-in has no findById method","The test told the stand-in about id 2, but the service asked for id 3","Game 3 was deleted from the table"],ok:1},
+    {tn:"GameServiceTest.getById_ExistingId_ReturnsGame",kind:"service test, error",
+     msg:"java.lang.NullPointerException: Cannot invoke \"com.pluralsight.gamelibrary.models.Game.getTitle()\" because \"actual\" is null",
+     o:["The Game class has no getTitle method","MySQL is stopped","The stand-in was never told what to answer, so the service returned null"],ok:2},
+    {tn:"GameServiceTest.getById_ExistingId_ReturnsGame",kind:"service test, failure",
+     msg:"org.opentest4j.AssertionFailedError: expected: <Hades> but was: <Celeste>",
+     o:["The test expected Hades, and the code gave back Celeste","The test expected Celeste, and the code gave back Hades","Both games have the same id"],ok:0},
+    {tn:"GameServiceTest.create_NewTitle_ReturnsSavedGame",kind:"service test, failure",
+     msg:"Wanted but not invoked:\ngameRepository.save(\n    <any com.pluralsight.gamelibrary.models.Game>\n);\nHowever, there was exactly 1 interaction with this mock:\ngameRepository.existsByTitle(\"Hades\");",
+     o:["save was called twice","The repository was never asked anything","The test expected one call to save, but the service only checked the title and stopped"],ok:2},
+    {tn:"GameControllerTest.getById_ExistingId_Returns200WithGame",kind:"controller test, failure",
+     msg:"java.lang.AssertionError: Status expected:<200> but was:<404>",
+     o:["The controller answered 404 where the test expected 200: the stand-in service answered null for that id","The server is not running on port 8080","The JSON has no title"],ok:0},
+    {tn:"GameControllerTest.getById_ExistingId_Returns200WithGame",kind:"controller test, failure",
+     msg:"java.lang.AssertionError: JSON path \"$.title\" expected:<Hades> but was:<Celeste>",
+     o:["The status was wrong","The body has a title, but its value is Celeste, not Hades","The body has no key called title"],ok:1},
+    {tn:"GameControllerTest.getById_ExistingId_Returns200WithGame",kind:"controller test, failure",
+     msg:"java.lang.AssertionError: No value at JSON path \"$.name\"",
+     o:["The game is named Hades, not name","The body has no key called name: the key is title","The status was 404"],ok:1},
+    {tn:"GameControllerTest.getById_ExistingId_Returns200WithGame",kind:"controller test, error",
+     msg:"No qualifying bean of type 'com.pluralsight.gamelibrary.service.GameService' available: expected at least 1 bean which qualifies as autowire candidate.",
+     o:["The @MockitoBean field for the service is missing, so the controller has nothing to receive","GameService has a typo in its name","MySQL refused the connection"],ok:0},
+    {tn:"GameRepositoryTest.findByGenre_ExistingGenre_ReturnsOnlyThatGenre",kind:"repository test, failure",
+     msg:"org.opentest4j.AssertionFailedError: expected: <3> but was: <2>",
+     o:["The finder ran a wrong query and found nothing","The test rows hold two action games, and the test expected three","The test database could not start"],ok:1},
+    {tn:"GameRepositoryTest.findByGenre_ExistingGenre_ReturnsOnlyThatGenre",kind:"repository test, error",
+     msg:"Cannot read SQL script from class path resource [test-gamse.sql]",
+     o:["The name in @Sql does not match the file in src/test/resources","The script has an SQL syntax error","H2 is missing from the pom.xml"],ok:0}
+  ];
+  var N=10, round=[], at=0, score=0, misses=[], answered=false;
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function show(){
+    var r=round[at]; answered=false;
+    $("#hRound").textContent=String(at+1); $("#hScore").textContent=String(score);
+    $("#tn").textContent=r.tn; $("#kind").textContent=r.kind; $("#msg").textContent=r.msg;
+    r.order=shuffle([0,1,2]);
+    $("#opts").innerHTML=r.order.map(function(i){ return '<button class="op" data-o="'+i+'">'+esc(r.o[i])+'</button>'; }).join("");
+    $("#bNext").hidden=true;
+    tell("Read the message, then pick what it tells you.","");
+  }
+  function start(){ round=shuffle(R).slice(0,N); at=0; score=0; misses=[]; $("#startScr").hidden=true; $("#endScr").hidden=true; show(); }
+  function end(){
+    $("#endScr").hidden=false; $("#endScore").textContent=score+" / "+N;
+    $("#endMsg").textContent=score===N?"Every message read right.":score>=8?"Solid reading.":"Keep going: the messages get familiar fast.";
+    $("#endMiss").innerHTML=misses.length?misses.map(function(m){ return '<div>'+esc(m)+'</div>'; }).join(""):"";
+    tell("Round over: "+score+" of "+N+". Press Play again for a new mix.",score>=8?"g":"y");
+  }
+  $("#board").addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    if(b.id==="bStart"||b.id==="bAgain") return start();
+    if(b.id==="bNext"){ at++; if(at>=N) return end(); return show(); }
+    if(b.hasAttribute("data-o")&&!answered){
+      answered=true; var r=round[at], i=+b.getAttribute("data-o"), good=i===r.ok;
+      if(good) score++; else misses.push(r.msg.split("\n")[0].slice(0,90)+"  ->  "+r.o[r.ok]);
+      $$("#opts .op").forEach(function(x){ var k=+x.getAttribute("data-o"); x.disabled=true; if(k===r.ok) x.classList.add("ok"); else if(k===i) x.classList.add("no"); });
+      $("#hScore").textContent=String(score);
+      $("#bNext").hidden=false; $("#bNext").textContent=at===N-1?"See the score":"Next";
+      tell(good?"<b class=\"g\">Right.</b> "+esc(r.o[r.ok])+".":"<b class=\"w\">Not this one.</b> The message says: "+esc(r.o[r.ok])+".",good?"g":"w");
+    }
+  });
+  document.addEventListener("keydown",function(e){ if(e.key==="Enter"&&!$("#bNext").hidden){ $("#bNext").click(); } });
+  tell("Press <b class=\"a\">Start</b>.");
+
+  var cv=$("#amb"),ctx=cv&&cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var n=0;n<46;n++)parts.push({x:Math.random(),y:Math.random(),
+    r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;
+      ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});
+    requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+<script src="../manifest.js"></script>
+<script src="../../assets/rest-run.js"></script>
+<script src="../../assets/rail.js"></script>
+<script>Rail.render(document.getElementById("rail"),{week:11,kind:"games",current:"read-the-red"});</script>
+</body>
+</html>
