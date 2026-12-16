@@ -3884,50 +3884,50 @@
     "weekLabel": "Week 11",
     "section": "Visuals",
     "title": "The Kinds of Test",
-    "desc": "Pick a kind of test to see which layers it really runs, then hide a bug in one layer or stop MySQL and run all four.",
+    "desc": "Press a kind of test and see which parts of the API it runs, and where a stand-in takes over.",
     "group": "Module 7 · Testing",
     "url": "week-11/visuals/17-the-kinds-of-test.html",
-    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · The kinds of test The Kinds of Test Pick a kind of test and see which layers it really runs. Then hide a bug, or stop MySQL. no server started a request Controller bug here ↓ Service bug here ↓ Repository bug here MySQL your real data H2 for tests it checks size and speed run all four MySQL running ▶ Run all four Reset The one idea Each kind of test runs a different slice of the API. A unit test runs the service alone and is the smallest and fastest. A controller test and a repository test each run one more layer for real. Only the whole-application test starts all three layers together, so only it needs MySQL. A bug turns red only the test that runs its layer for real."
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · The kinds of test The Kinds of Test Four kinds of test. Press one and see which parts it runs. Unit test Controller test Repository test Whole application Controller → Service → Repository → Database Reset The one idea Each kind of test runs a different part of the API. The smaller the part, the faster the test, and the easier it is to find what broke."
   },
   {
     "week": 11,
     "weekLabel": "Week 11",
     "section": "Visuals",
     "title": "The Service on the Test Bench",
-    "desc": "Swap the real repository for a stand-in, tell it what to answer, and run the test: found, not found, and a refused duplicate with nothing saved.",
+    "desc": "One test, run three times: with the real repository, after a row is deleted, and with a stand-in.",
     "group": "Module 7 · Testing",
     "url": "week-11/visuals/20-the-service-on-the-test-bench.html",
-    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · A mock The Service on the Test Bench Put a stand-in where the repository was, tell it what to answer, and run the test. the test behind the service the real repository a stand-in → → ▶ Run the test not run Press Run. Reset The one idea A unit test checks the service alone. A mock stands in for the repository: it answers exactly what the test tells it, and it records every call. No MySQL, no Spring, nothing that changes from one day to the next, so the only thing the test can fail on is the service. when sets the answers; verify checks the calls, such as a save that must never happen."
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · Why a stand-in The Service on the Test Bench One test, run three times. The service never changes. 1 Run the test 2 Delete game 2, run again 3 Use a stand-in, run again The test getById(2) must return Hades Result → GameService the class we test It returns → GameRepository Asked for game 2, it answers Reset The one idea With a stand-in, the test can only fail because of the service. It does not matter if MySQL is stopped, or which rows are in the table today."
   },
   {
     "week": 11,
     "weekLabel": "Week 11",
     "section": "Visuals",
     "title": "A Stand-In",
-    "desc": "Write answers on the stand-in's card, run getById on it, then use verify to ask which calls it received.",
+    "desc": "Three steps: tell the stand-in what to answer, call the service, then ask which calls it received.",
     "group": "Module 7 · Testing",
     "url": "week-11/visuals/21-a-stand-in.html",
-    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · A mock A Stand-In Write lines on the stand-in's card, run the service on it, then ask what it was asked. A stand-in GameRepository Same methods as the real one. No database behind it. the call your card says it answers What it remembers Every call it received, in order. Act: the test calls the service getById(2) getById(9999) Afterwards: verify asks the stand-in Reset The one idea A mock is a stand-in with the same methods as the real repository and no database behind it. It answers exactly what your test wrote on its card: when it is asked this, thenReturn that. Told nothing, it answers empty: null, 0, false, an empty list, an empty box. And it remembers every call, so after the Act, verify asks it which calls it received."
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-1 · A mock A Stand-In Tell it what to answer, use it, then ask what it was asked. 1 when: tell it what to answer 2 Call the service 3 verify: ask what it was asked GameService create(a second Hades) It returns → GameRepository a stand-in (a mock), no database What you told it What it was asked verify: was save called? Reset The one idea A mock does two things: it answers what you told it, and it remembers every call. when sets the answer. verify checks the calls."
   },
   {
     "week": 11,
     "weekLabel": "Week 11",
     "section": "Visuals",
     "title": "A Request Without a Server",
-    "desc": "Send a request straight into the controller, then check the status and the JSON.",
+    "desc": "Send one of two requests into the controller and see why it answers 200 or 404.",
     "group": "Module 7 · Testing",
     "url": "week-11/visuals/27-a-request-without-a-server.html",
-    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A controller test A Request Without a Server Send a request straight into the controller, then check the status and the JSON. the request the stand-in service answers getById with The test MockMvc sends: ▶ perform → @WebMvcTest(GameController.class): no server, no port GameController The real one. Asks the service, then decides the status: a game is 200, null is 404. → GameService A stand-in, from @MockitoBean. Answers: the checks, in order check the JSON too expected status: Reset The one idea A controller test sends a request into the controller without starting the server: no port, no network, no Insomnia. @WebMvcTest starts only the web part, the service is a stand-in, and MockMvc sends the request. Each andExpect is one check on the answer: the status, and one value read out of the JSON with jsonPath."
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A controller test A Request Without a Server Pick a request. It goes straight into the controller. GET /games/2 GET /games/9999 The test sends the request, checks the answer Expects Result → GameController the real one It answers → GameService a stand-in It returns Reset The one idea A controller test checks the status and the JSON, without starting the server. No port, no Insomnia, no database."
   },
   {
     "week": 11,
     "weekLabel": "Week 11",
     "section": "Visuals",
     "title": "A Database Just for the Test",
-    "desc": "Run the repository tests one step at a time, and keep an eye on MySQL.",
+    "desc": "Four steps of a repository test: an empty database, four games, the query, and the clean-up.",
     "group": "Module 7 · Testing",
     "url": "week-11/visuals/28-a-database-just-for-the-test.html",
-    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A repository test, on a test database A Database Just for the Test Run the repository tests one step at a time, and keep an eye on MySQL. MySQL: gamelibrary Your real data, in Workbench. 10 games Not connected to by these tests. Reset The one idea A repository test runs your real queries on a database that exists only for the test. @DataJpaTest starts H2 in memory, Hibernate builds the tables from your entities, @Sql loads the rows you chose before every test, and every change is undone after it. You know exactly which rows are there, so you know exactly what the answer must be. MySQL is never touched."
+    "text": "← Weeks 10 and 11 index Module 7 · Section 7-2 · A repository test A Database Just for the Test Four steps of a repository test. Keep an eye on MySQL. 1 Start an empty database 2 Load four games 3 Run the test 4 The test ends MySQL your real data 10 games never touched by this test The test database (H2) Reset The one idea A repository test runs your real query on a database made only for the test. You choose the rows, so you know what the answer must be."
   },
   {
     "week": 11,
