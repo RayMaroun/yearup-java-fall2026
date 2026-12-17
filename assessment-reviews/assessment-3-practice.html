@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assessment 3 Practice | Visual Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --bg:#080c17; --bg2:#0c1428; --surface:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
+    --ink:#eef2fb; --muted:#8496b6; --accent:#6ea0ff; --accent2:#8b7bff; --good:#46d98a; --warn:#ff6a6a;
+    --gold:#ffc862; --disp:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;color:var(--ink);font-family:var(--body);
+    background:radial-gradient(1200px 700px at 70% -10%,#141d38 0%,transparent 55%),
+               radial-gradient(900px 600px at 10% 110%,#161233 0%,transparent 50%),#080c17;
+    overflow-x:hidden}
+  #amb{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+  .back{position:relative;z-index:2;display:block;max-width:1120px;margin:0 auto;padding:26px 24px 0;
+    width:100%;font-family:var(--mono);font-size:.8rem;letter-spacing:.04em;color:var(--muted);
+    text-decoration:none;transition:color .15s}
+  .back:hover{color:var(--accent)}
+  .wrap{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:22px 24px 70px}
+  .tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,6vw,3.6rem);line-height:1;margin:0 0 12px;
+    letter-spacing:-.03em;background:linear-gradient(180deg,#fff,#b9c6e6);-webkit-background-clip:text;
+    background-clip:text;color:transparent}
+  .lede{color:var(--muted);max-width:64ch;font-size:1.05rem;margin:0 0 26px;line-height:1.5}
+  .lede b{color:var(--ink)}
+
+  .stage{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01));
+    border:1px solid var(--line);border-radius:24px;padding:18px 18px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 30px 80px -30px rgba(0,0,0,.8)}
+  .lab{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .lab b{color:var(--ink);font-weight:500}
+  .pic{position:relative;min-height:380px;border:1px solid var(--line);border-radius:18px;background:rgba(6,10,20,.5);padding:26px 26px 24px}
+  .pic.start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+  .mono{font-family:var(--mono);font-size:.8rem;color:var(--muted);line-height:1.6;margin:0}
+  .btn{font-family:var(--body);font-weight:500;font-size:.86rem;padding:9px 16px;border-radius:11px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{border-color:rgba(110,160,255,.5);background:rgba(110,160,255,.12);padding:9px 22px}
+  .btn.big{font-size:1rem;padding:13px 30px}
+  .btn:disabled{opacity:.35;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btn:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .qtext{font-size:1.1rem;line-height:1.55;margin:0 0 16px;color:var(--ink)}
+  pre.code{font-family:var(--mono);font-size:.86rem;line-height:1.6;color:#c9d4ea;margin:0 0 18px;padding:12px 16px;
+    border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.3);overflow-x:auto;white-space:pre;tab-size:4}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 14px;border-radius:14px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);font-family:var(--mono);font-size:.9rem;line-height:1.45;transition:.15s}
+  .opt:hover{border-color:rgba(110,160,255,.45)}
+  .opt[aria-pressed="true"]{border-color:var(--accent);background:rgba(110,160,255,.12);box-shadow:0 0 0 1px var(--accent) inset}
+  .opt .t{white-space:pre-wrap;word-break:break-word}
+  .num{flex-shrink:0;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;
+    font-size:.95rem;background:rgba(110,160,255,.14);color:var(--accent);border:1px solid rgba(110,160,255,.3)}
+  .opt[aria-pressed="true"] .num{background:var(--accent);color:#0a1020}
+  .toolbar{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+  .toolbar .right{margin-left:auto;display:flex;gap:10px}
+
+  .score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:4px 4px 18px}
+  .score .v{font-family:var(--disp);font-weight:700;font-size:2.6rem;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1}
+  .score .m{font-family:var(--mono);font-size:.82rem;color:var(--muted)}
+  .review{display:flex;flex-direction:column;gap:8px}
+  .item{border:1px solid var(--line);border-radius:14px;background:rgba(6,10,20,.5);padding:14px 18px 16px;border-left:3px solid var(--good)}
+  .item.bad{border-left-color:var(--warn)}
+  .item .lab{margin:0 0 8px}
+  .item.bad .lab b{color:var(--warn)} .item.ok .lab b{color:var(--good)}
+  .item .qtext{font-size:1rem;margin:0 0 12px}
+  .item pre.code{margin-bottom:12px}
+  .ans{display:grid;gap:6px;margin:0 0 12px}
+  .ans div{display:flex;gap:10px;align-items:baseline;font-family:var(--mono);font-size:.84rem;padding:6px 10px;border-radius:10px;
+    border:1px solid transparent;color:var(--muted)}
+  .ans .l{flex-shrink:0;font-family:var(--disp);font-weight:700}
+  .ans .t{white-space:pre-wrap;word-break:break-word;flex:1}
+  .ans .tg{flex-shrink:0;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase}
+  .ans .right{color:var(--ink);border-color:rgba(70,217,138,.45);background:rgba(70,217,138,.08)}
+  .ans .right .tg,.ans .right .l{color:var(--good)}
+  .ans .wrong{color:var(--ink);border-color:rgba(255,106,106,.45);background:rgba(255,106,106,.08)}
+  .ans .wrong .tg,.ans .wrong .l{color:var(--warn)}
+  .why{margin:0;font-size:.95rem;line-height:1.55;color:var(--ink);padding-left:14px;border-left:3px solid var(--accent)}
+
+  .take{margin-top:22px;background:linear-gradient(180deg,rgba(110,160,255,.08),rgba(139,123,255,.04));
+    border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px}
+  .take .tk{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+  .take p{margin:0;font-size:.95rem;color:var(--ink);line-height:1.55}
+
+  @media (max-width:760px){
+    .wrap{padding:18px 16px 60px} .back{padding:22px 16px 0}
+    .stage{padding:12px 10px 12px} .pic{padding:18px 14px}
+    .toolbar{flex-wrap:wrap} .toolbar .right{margin-left:0;width:100%} .toolbar .right .btn{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}#amb{display:none}}
+</style>
+</head>
+<body>
+
+<a class="back" href="../index.html">← All weeks</a>
+
+<canvas id="amb"></canvas>
+<div class="wrap">
+  <p class="tag">Knowledge Assessment 3 · SQL, JDBC and Spring Boot</p>
+  <h1>Assessment 3 Practice</h1>
+  <p class="lede"><b>25 questions, like the real one.</b> Answers at the end.</p>
+
+  <div class="stage">
+
+    <section id="sStart">
+      <div class="pic start">
+        <p class="mono">A different mix each time. Nothing is saved or sent anywhere.</p>
+        <button class="btn primary big" id="bStart">Start</button>
+      </div>
+    </section>
+
+    <section id="sPaper" hidden>
+      <p class="lab">Question <b id="qn"></b></p>
+      <div class="pic" id="card"></div>
+      <div class="toolbar">
+        <button class="btn ghost" id="bBack">Back</button>
+        <div class="right"><button class="btn primary" id="bNext">Next</button></div>
+      </div>
+    </section>
+
+    <section id="sDone" hidden>
+      <div class="score"><span class="v" id="scoreV"></span><span class="m" id="scoreM"></span></div>
+      <div class="review" id="review"></div>
+      <div class="toolbar"><div class="right"><button class="btn primary" id="bNew">New paper</button></div></div>
+    </section>
+
+  </div>
+
+  <div class="take">
+    <p class="tk">How to use this</p>
+    <p>Do a paper with the Assessment 3 review sheet next to you, the way you will on Monday. Read the answers you got wrong, find that topic on the sheet, then do another paper. Two or three papers over the weekend is plenty.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s);};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var BANK={"topics": {"select": "SELECT, WHERE and ORDER BY", "like": "LIKE", "agg": "COUNT, SUM and the others", "join": "GROUP BY and joins", "change": "INSERT, UPDATE, DELETE", "jdbc": "JDBC: connecting and reading", "inject": "PreparedStatement and injection", "ctrl": "Controllers and addresses", "verb": "HTTP methods", "status": "Status codes and ResponseEntity", "entity": "Entities", "repo": "Repositories"}, "questions": [{"id": "se01", "topic": "select", "q": "What does this statement return?", "opts": ["The name and city of hotels with more than 4 stars", "The name and city of every hotel", "The number of hotels with more than 4 stars", "Every column of the hotels with more than 4 stars"], "a": 0, "why": "SELECT picks the two columns. WHERE keeps only the rows with more than 4 stars.", "code": "SELECT name, city\nFROM hotels\nWHERE stars > 4;"}, {"id": "se02", "topic": "select", "q": "Which keyword completes the query so that it returns only the trains faster than 200?", "opts": ["WHEN", "WHERE", "IF", "FILTER"], "a": 1, "why": "WHERE filters rows. WHEN, IF and FILTER do not go in that place.", "code": "SELECT number, speed\nFROM trains\n________ speed > 200;"}, {"id": "se03", "topic": "select", "q": "Which keyword pair completes the query so that the cheapest bike comes first?", "opts": ["GROUP BY", "SORT BY", "ORDER BY", "ARRANGE BY"], "a": 2, "why": "ORDER BY sorts the result, and ASC means lowest first. SORT BY and ARRANGE BY do not exist.", "code": "SELECT model, price\nFROM bikes\n________ price ASC;"}, {"id": "se04", "topic": "select", "q": "Which row comes first in the result?", "opts": ["The oldest song", "The newest song", "The song with the longest title", "The first song that was added"], "a": 1, "why": "DESC means highest first, so the highest year comes first: the newest song.", "code": "SELECT title, year\nFROM songs\nORDER BY year DESC;"}, {"id": "se05", "topic": "select", "q": "What does the * mean here?", "opts": ["Every row", "Every column", "Every table", "The number of rows"], "a": 1, "why": "* after SELECT means all the columns. WHERE, or its absence, decides the rows.", "code": "SELECT *\nFROM plants;"}, {"id": "se06", "topic": "select", "q": "Which query returns the plants that need between 2 and 5 liters of water, both included?", "opts": ["SELECT name FROM plants WHERE liters BETWEEN 2 AND 5;", "SELECT name FROM plants WHERE liters = 2 AND 5;", "SELECT name FROM plants WHERE liters > 2 AND liters < 5;", "SELECT name FROM plants BETWEEN 2 AND 5;"], "a": 0, "why": "BETWEEN includes both ends. With > and <, the plants at exactly 2 and 5 are left out."}, {"id": "se07", "topic": "select", "q": "True or False: ORDER BY removes the rows that do not match.", "opts": ["True", "False"], "a": 1, "why": "ORDER BY only changes the order of the rows. WHERE is what removes rows."}, {"id": "se08", "topic": "select", "q": "How many rows come back if the table rooms has 40 rows and 12 of them are free?", "opts": ["12", "28", "40", "1"], "a": 0, "why": "WHERE keeps the rows where the condition is true: the 12 free rooms.", "code": "SELECT room_number\nFROM rooms\nWHERE status = 'free';"}, {"id": "li01", "topic": "like", "q": "Which statement finds every city whose name starts with San?", "opts": ["SELECT * FROM cities WHERE name LIKE 'San%';", "SELECT * FROM cities WHERE name = 'San*';", "SELECT * FROM cities WHERE name.startsWith('San');", "SELECT * FROM cities WHERE name = 'San';"], "a": 0, "why": "LIKE matches a pattern, and % stands for anything after San. * is not an SQL wildcard, and startsWith is Java."}, {"id": "li02", "topic": "like", "q": "Which pattern matches every title that ends with Blues?", "opts": ["'Blues%'", "'%Blues'", "'Blues'", "'*Blues'"], "a": 1, "why": "% goes where the unknown part is: before Blues."}, {"id": "li03", "topic": "like", "q": "Which pattern finds the word river anywhere in the text?", "opts": ["'river%'", "'%river'", "'%river%'", "'river'"], "a": 2, "why": "Anything before, river, anything after: a % on both sides."}, {"id": "li04", "topic": "like", "q": "Which of these names does the query return?", "opts": ["Maple Street", "Old Maple", "Red Map", "Street Maple"], "a": 0, "why": "'Maple%' means the text starts with Maple. Only Maple Street does.", "code": "SELECT name\nFROM streets\nWHERE name LIKE 'Maple%';"}, {"id": "li05", "topic": "like", "q": "True or False: WHERE name = 'Al%' finds every name that starts with Al.", "opts": ["True", "False"], "a": 1, "why": "With =, the % is an ordinary character. The query looks for the exact text Al%. Patterns need LIKE."}, {"id": "li06", "topic": "like", "q": "What does % stand for in a LIKE pattern?", "opts": ["Exactly one character", "Any number of characters, zero included", "A number", "A space"], "a": 1, "why": "Zero or more characters, so 'Sun%' also matches Sun itself."}, {"id": "ag01", "topic": "agg", "q": "True or False: this statement returns the number of rows in the table boats.", "opts": ["True", "False"], "a": 1, "why": "COUNT(*) counts rows. SUM needs a column of numbers, so SUM(*) is an error.", "code": "SELECT SUM(*)\nFROM boats;"}, {"id": "ag02", "topic": "agg", "q": "True or False: this statement returns the number of rows in the table airports.", "opts": ["True", "False"], "a": 0, "why": "COUNT(*) counts every row of the table.", "code": "SELECT COUNT(*)\nFROM airports;"}, {"id": "ag03", "topic": "agg", "q": "Which query returns the total weight of all the parcels?", "opts": ["SELECT COUNT(weight) FROM parcels;", "SELECT SUM(weight) FROM parcels;", "SELECT TOTAL(*) FROM parcels;", "SELECT weight FROM parcels;"], "a": 1, "why": "SUM adds the values of a column. COUNT only says how many there are."}, {"id": "ag04", "topic": "agg", "q": "How many rows does this query return if the table runners has 60 rows?", "opts": ["60", "1", "0", "2"], "a": 1, "why": "An aggregate without GROUP BY reads all the rows and gives back one row.", "code": "SELECT AVG(minutes)\nFROM runners;"}, {"id": "ag05", "topic": "agg", "q": "The table tickets holds four prices: 10, 20, 30 and 40. What does the query return?", "opts": ["4", "40", "100", "25"], "a": 2, "why": "SUM adds the values: 10 + 20 + 30 + 40.", "code": "SELECT SUM(price)\nFROM tickets;"}, {"id": "ag06", "topic": "agg", "q": "Which function gives the highest value of a column?", "opts": ["MAX", "TOP", "HIGH", "COUNT"], "a": 0, "why": "MAX gives the largest value, MIN the smallest. TOP and HIGH are not functions."}, {"id": "ag07", "topic": "agg", "q": "What does AS do here?", "opts": ["It sorts the result", "It names the result column", "It filters the rows", "It creates a table"], "a": 1, "why": "AS gives the column of the result a name: bird_count.", "code": "SELECT COUNT(*) AS bird_count\nFROM birds;"}, {"id": "jo01", "topic": "join", "q": "Which query returns each team name with the number of players in that team? Both tables have a column team_id.", "opts": ["SELECT t.name, COUNT(*) FROM teams t INNER JOIN players p ON t.team_id = p.team_id GROUP BY t.name;", "SELECT t.name, SUM(*) FROM teams t INNER JOIN players p ON t.team_id = p.team_id GROUP BY t.name;", "SELECT t.name, COUNT(*) FROM teams t INNER JOIN players p GROUP BY t.name HAVING t.team_id = p.team_id;", "SELECT t.name, ROWS(*) FROM teams t INNER JOIN players p ON t.team_id = p.team_id GROUP BY t.name;"], "a": 0, "why": "COUNT(*) counts the rows of each group, and ON says which columns match. SUM(*) and ROWS(*) do not exist, and the join condition never goes in HAVING."}, {"id": "jo02", "topic": "join", "q": "What does this statement return?", "opts": ["The name, date and dish for the guests who made a booking", "Every guest, with or without a booking", "Every dish of the restaurant", "The number of bookings for each guest"], "a": 0, "why": "Each INNER JOIN keeps only the rows that match, so a guest with no booking does not appear.", "code": "SELECT guests.name, bookings.day, dishes.dish\nFROM guests\nINNER JOIN bookings ON guests.id = bookings.guest_id\nINNER JOIN dishes ON bookings.id = dishes.booking_id;"}, {"id": "jo03", "topic": "join", "q": "What does the ON line of a join say?", "opts": ["Which columns of the two tables must match", "Which rows come first", "Which columns are shown", "Which table is deleted"], "a": 0, "why": "ON holds the matching condition, usually a foreign key against a primary key."}, {"id": "jo04", "topic": "join", "q": "How many rows does this query return if the shops are in 5 different cities?", "opts": ["1", "5", "One for each shop", "0"], "a": 1, "why": "GROUP BY makes one group for each city, and each group gives one row.", "code": "SELECT city, COUNT(*)\nFROM shops\nGROUP BY city;"}, {"id": "jo05", "topic": "join", "q": "Which line keeps only the genres with more than 10 movies?", "opts": ["WHERE COUNT(*) > 10", "HAVING COUNT(*) > 10", "ORDER BY COUNT(*) > 10", "ON COUNT(*) > 10"], "a": 1, "why": "HAVING filters groups after they are counted. WHERE filters single rows, before the groups exist.", "code": "SELECT genre, COUNT(*)\nFROM movies\nGROUP BY genre\n________;"}, {"id": "jo06", "topic": "join", "q": "True or False: JOIN written alone means the same as INNER JOIN.", "opts": ["True", "False"], "a": 0, "why": "INNER is the default. Both keep only the rows that match in both tables."}, {"id": "jo07", "topic": "join", "q": "An author has no book in the table books. Does the author appear in the result?", "opts": ["Yes, with an empty title", "No", "Yes, once for each book", "It is a syntax error"], "a": 1, "why": "An INNER JOIN keeps only the rows that match on both sides. A LEFT JOIN would keep the author.", "code": "SELECT a.name, b.title\nFROM authors a\nINNER JOIN books b ON a.author_id = b.author_id;"}, {"id": "ch01", "topic": "change", "q": "What does this statement do?", "opts": ["It shows the tickets from before 2020", "It removes every ticket from before 2020", "It changes the date of the old tickets", "It removes the whole table"], "a": 1, "why": "DELETE FROM removes rows, and WHERE says which ones.", "code": "DELETE FROM tickets\nWHERE show_date < '2020-01-01';"}, {"id": "ch02", "topic": "change", "q": "What does this statement do?", "opts": ["It sets the price of every room to 80", "It sets the price of the rooms on floor 2 to 80", "It shows the rooms that cost 80", "It adds a new room"], "a": 1, "why": "UPDATE changes existing rows. WHERE limits the change to floor 2.", "code": "UPDATE rooms\nSET price = 80\nWHERE floor = 2;"}, {"id": "ch03", "topic": "change", "q": "Which keyword pair completes the statement so that it adds a row to the table drivers?", "opts": ["ADD TO", "INSERT INTO", "APPEND TO", "CREATE IN"], "a": 1, "why": "New rows are added with INSERT INTO ... VALUES. The others are not SQL.", "code": "________ drivers (name, license)\nVALUES ('Omar', 'B2');"}, {"id": "ch04", "topic": "change", "q": "Which keyword completes the statement?", "opts": ["SET", "CHANGE", "LET", "TO"], "a": 0, "why": "The pattern is UPDATE table SET column = value.", "code": "UPDATE lamps\n________ watts = 40\nWHERE lamp_id = 3;"}, {"id": "ch05", "topic": "change", "q": "Which keyword pair completes the statement so that it removes the broken chairs?", "opts": ["REMOVE FROM", "DROP FROM", "DELETE FROM", "ERASE FROM"], "a": 2, "why": "DELETE FROM removes rows. DROP exists in SQL, but it removes a whole table, and it is written DROP TABLE.", "code": "________ chairs\nWHERE status = 'broken';"}, {"id": "ch06", "topic": "change", "q": "What happens when this statement runs?", "opts": ["Nothing, because there is no WHERE", "The first row is changed", "Every row of the table is changed", "It is a syntax error"], "a": 2, "why": "Without WHERE, UPDATE applies to every row.", "code": "UPDATE songs\nSET plays = 0;"}, {"id": "ch07", "topic": "change", "q": "What is wrong with this statement?", "opts": ["There are two columns and three values", "INSERT INTO needs a WHERE", "The text should have no quotes", "Nothing is wrong"], "a": 0, "why": "The values must match the list of columns, in number and in order.", "code": "INSERT INTO pets (name, age)\nVALUES ('Biscuit', 4, 'dog');"}, {"id": "jd01", "topic": "jdbc", "q": "Which connection string connects to a MySQL database named zoo on your own machine?", "opts": ["jdbc:mysql://localhost:3306/zoo", "jdbc://localhost:3306/zoo", "mysql://localhost:3306/zoo", "zoo://localhost:3306/dbms=mysql"], "a": 0, "why": "The shape is always jdbc: then the kind of database, then ://host:port/name."}, {"id": "jd02", "topic": "jdbc", "q": "In this address, what is 3306?", "opts": ["The password", "The port", "The database name", "The number of tables"], "a": 1, "why": "The port comes after the host and the colon. 3306 is the default port of MySQL.", "code": "jdbc:mysql://localhost:3306/garden"}, {"id": "jd03", "topic": "jdbc", "q": "Which code runs the query and goes through every row?", "opts": ["ResultSet rows = statement.executeQuery();\nwhile (rows.next()) { ... }", "ResultList rows = statement.executeQuery();\nwhile (rows.hasRow()) { ... }", "Recordset rows = statement.executeQuery();\nwhile (rows.read()) { ... }", "QueryResults rows = statement.executeQuery();\nwhile (rows.find()) { ... }"], "a": 0, "why": "executeQuery gives a ResultSet, and next() moves to the next row until it returns false."}, {"id": "jd04", "topic": "jdbc", "q": "What does results.next() give back when there are no more rows?", "opts": ["null", "0", "false", "An exception"], "a": 2, "why": "next() returns true while there is a row to read and false at the end, so the while loop stops."}, {"id": "jd05", "topic": "jdbc", "q": "Which method runs an INSERT, an UPDATE or a DELETE?", "opts": ["executeQuery()", "executeUpdate()", "next()", "getString()"], "a": 1, "why": "executeUpdate is for statements that change data. executeQuery is for SELECT."}, {"id": "jd06", "topic": "jdbc", "q": "What does this line give you?", "opts": ["The number of rows that were changed", "The rows of the table", "The id of the first row", "true or false"], "a": 0, "why": "executeUpdate returns an int: how many rows the statement changed.", "code": "int count = statement.executeUpdate();"}, {"id": "jd07", "topic": "jdbc", "q": "Which line reads the column city of the current row?", "opts": ["String city = results.getString(\"city\");", "String city = results.next(\"city\");", "String city = results.city;", "String city = statement.getString(\"city\");"], "a": 0, "why": "The getter is on the ResultSet, with the name of the column."}, {"id": "in01", "topic": "inject", "q": "What is the risk of this code?", "opts": ["The query always returns zero rows", "A user can type SQL that changes what the query does", "The query throws a ClassCastException", "There is no risk"], "a": 1, "why": "The text of the user becomes part of the SQL, so it is read as code: SQL injection.", "code": "String sql = \"SELECT * FROM members WHERE email = '\" + input + \"'\";"}, {"id": "in02", "topic": "inject", "q": "The user types 0 OR 1=1. What happens?", "opts": ["No row is deleted", "Only row 0 is deleted", "Every row of the table can be deleted", "A compiler error"], "a": 2, "why": "The statement becomes DELETE FROM notes WHERE note_id = 0 OR 1=1, and 1=1 is true for every row.", "code": "String sql = \"DELETE FROM notes WHERE note_id = \" + input;"}, {"id": "in03", "topic": "inject", "q": "Why is a PreparedStatement safer than a Statement when a user types the value?", "opts": ["It encrypts the connection", "It does not need a password", "The ? keeps the value apart from the SQL, so it is never read as code", "It checks that the value exists in the table"], "a": 2, "why": "The SQL is fixed first. The value only fills the ?, as plain data."}, {"id": "in04", "topic": "inject", "q": "What does this code read from the table?", "opts": ["Every player", "The players with more than 50 points", "The first 50 players", "The players with exactly 1 point"], "a": 1, "why": "setInt(1, 50) puts 50 in the first ?. The 1 is the position of the ?, not a value.", "code": "String sql = \"SELECT * FROM players WHERE points > ?\";\nPreparedStatement statement = connection.prepareStatement(sql);\nstatement.setInt(1, 50);\nResultSet results = statement.executeQuery();"}, {"id": "in05", "topic": "inject", "q": "What does this code read from the table?", "opts": ["Every song", "The songs whose artist is Nadia Reed", "The first song of the table", "The songs whose artist is not Nadia Reed"], "a": 1, "why": "The ? is replaced by the text, so the condition is artist = 'Nadia Reed'.", "code": "PreparedStatement statement = connection.prepareStatement(\n    \"SELECT * FROM songs WHERE artist = ?\");\nstatement.setString(1, \"Nadia Reed\");\nResultSet results = statement.executeQuery();"}, {"id": "in06", "topic": "inject", "q": "What number does the first ? have?", "opts": ["0", "1", "-1", "It depends on the table"], "a": 1, "why": "Placeholders are counted from 1, not from 0 like a list."}, {"id": "in07", "topic": "inject", "q": "Which lines fill the two placeholders correctly?", "opts": ["statement.setString(1, \"Oslo\");\nstatement.setInt(2, 3);", "statement.setString(0, \"Oslo\");\nstatement.setInt(1, 3);", "statement.setInt(1, \"Oslo\");\nstatement.setString(2, 3);", "statement.set(\"Oslo\", 3);"], "a": 0, "why": "The first ? is number 1 and takes text, the second is number 2 and takes an int.", "code": "SELECT * FROM hotels WHERE city = ? AND stars > ?"}, {"id": "ct01", "topic": "ctrl", "q": "What does @RestController do?", "opts": ["It maps a class to a table", "It marks a class that receives HTTP requests and sends data back", "It opens the connection to the database", "It creates the primary key"], "a": 1, "why": "What the methods of a @RestController return is the answer itself, as JSON."}, {"id": "ct02", "topic": "ctrl", "q": "Which address runs the method getTrain()?", "opts": ["/getTrain/7", "/trains", "/trains/7", "/id"], "a": 2, "why": "The base address of the class, /trains, plus /{id} on the method. The name of the method is never in the address.", "code": "@RestController\n@RequestMapping(\"/trains\")\npublic class TrainController {\n\n    @GetMapping(\"/{id}\")\n    public Train getTrain(@PathVariable int id) {\n        // implementation not shown\n    }\n}"}, {"id": "ct03", "topic": "ctrl", "q": "This method has a bug. What is it?", "opts": ["It should be @PostMapping", "The parameter id needs @PathVariable, so that it takes its value from the address", "noContent() is not a method", "There is no bug"], "a": 1, "why": "Without @PathVariable, nothing connects {id} in the address to the parameter.", "code": "@DeleteMapping(\"/hotels/{id}\")\npublic ResponseEntity<Void> deleteHotel(int id) {\n    hotelService.delete(id);\n    return ResponseEntity.noContent().build();\n}"}, {"id": "ct04", "topic": "ctrl", "q": "Which request runs the method getAll()?", "opts": ["GET /plants", "GET /plants/getAll", "POST /plants", "GET /getAll"], "a": 0, "why": "@GetMapping with no address of its own answers a GET on the base address of the class.", "code": "@RestController\n@RequestMapping(\"/plants\")\npublic class PlantController {\n\n    @GetMapping\n    public List<Plant> getAll() { ... }\n}"}, {"id": "ct05", "topic": "ctrl", "q": "What does @RequestBody do?", "opts": ["It turns the JSON of the request into a Java object", "It reads the id from the address", "It chooses the status code", "It writes to the database"], "a": 0, "why": "The body of the request arrives as JSON, and Spring builds the object from it.", "code": "@PostMapping\npublic ResponseEntity<Boat> create(@RequestBody Boat boat) { ... }"}, {"id": "ct06", "topic": "ctrl", "q": "For the request GET /songs/12, what is the value of id?", "opts": ["0", "12", "\"id\"", "null"], "a": 1, "why": "@PathVariable takes the part of the address that stands where {id} is.", "code": "@GetMapping(\"/{id}\")\npublic Song getById(@PathVariable int id) { ... }"}, {"id": "ct07", "topic": "ctrl", "q": "What does @RequestMapping(\"/museums\") on a class do?", "opts": ["It gives the base address of every method in the class", "It creates a table named museums", "It makes the class public", "It runs the class once at startup"], "a": 0, "why": "Each method adds its own part, if it has one, to this base address."}, {"id": "ve01", "topic": "verb", "q": "An endpoint adds a new recipe. Which annotation goes on the method?", "opts": ["@GetMapping", "@PutMapping", "@PostMapping", "@DeleteMapping"], "a": 2, "why": "POST creates something new."}, {"id": "ve02", "topic": "verb", "q": "An endpoint removes a photo by its id. Which annotation goes on the method?", "opts": ["@DeleteMapping", "@PostMapping", "@GetMapping", "@PutMapping"], "a": 0, "why": "DELETE removes the resource that the address names."}, {"id": "ve03", "topic": "verb", "q": "An endpoint replaces an existing address book entry. Which choice is the best?", "opts": ["@PostMapping, because data is sent", "@GetMapping, because the entry is read first", "@PutMapping, because it replaces something that exists", "@DeleteMapping, because the old version goes away"], "a": 2, "why": "PUT replaces an existing resource. POST is for a new one, even though both send a body."}, {"id": "ve04", "topic": "verb", "q": "Which request only reads data and changes nothing?", "opts": ["GET /films/3", "POST /films", "PUT /films/3", "DELETE /films/3"], "a": 0, "why": "GET reads. The other three change data."}, {"id": "ve05", "topic": "verb", "q": "Which pair is right?", "opts": ["POST = update, PUT = create", "POST = create, PUT = update", "GET = create, POST = read", "DELETE = update, PUT = remove"], "a": 1, "why": "POST adds a new resource, PUT replaces one that exists."}, {"id": "ve06", "topic": "verb", "q": "Which request updates the concert with the id 8?", "opts": ["PUT /concerts/8", "PUT /updateConcert/8", "POST /concerts/update/8", "GET /concerts/8"], "a": 0, "why": "The address names the resource, the HTTP method says what to do with it."}, {"id": "st01", "topic": "status", "q": "A client asks for the museum with the id 88, and no such museum exists. Which status should the answer have?", "opts": ["200", "201", "404", "500"], "a": 2, "why": "404 Not Found: the request was fine, but the resource is not there. 500 means that the server itself failed."}, {"id": "st02", "topic": "status", "q": "A POST saved a new boat and sends it back. Which status fits best?", "opts": ["200", "201", "400", "404"], "a": 1, "why": "201 Created says that a new resource was made."}, {"id": "st03", "topic": "status", "q": "A PUT changed a garden and sends the new version back. Which status fits best?", "opts": ["200", "201", "404", "500"], "a": 0, "why": "It worked and there is something to send back: 200 OK. Nothing new was created, so not 201."}, {"id": "st04", "topic": "status", "q": "A DELETE worked and there is nothing to send back. Which status fits best?", "opts": ["201", "204", "400", "404"], "a": 1, "why": "204 No Content: it worked, with an empty body."}, {"id": "st05", "topic": "status", "q": "What do you gain by returning a ResponseEntity instead of the object itself?", "opts": ["The object is saved in the database", "The method chooses the status code as well as the body", "The class needs no @RestController", "The object becomes SQL"], "a": 1, "why": "ResponseEntity holds both: the status and the body."}, {"id": "st06", "topic": "status", "q": "This method has a problem. What is it?", "opts": ["It should be @PutMapping", "The method never returns anything", "findById does not exist", "There is no bug"], "a": 1, "why": "The method promises a ResponseEntity<Plant> but has no return, so it does not compile.", "code": "@GetMapping(\"/plants/{id}\")\npublic ResponseEntity<Plant> getPlant(@PathVariable int id) {\n    Plant plant = plantRepository.findById(id).orElse(null);\n}"}, {"id": "st07", "topic": "status", "q": "Which line answers 201 with the saved object?", "opts": ["return ResponseEntity.ok(saved);", "return ResponseEntity.noContent().build();", "return ResponseEntity.status(HttpStatus.CREATED).body(saved);", "return saved;"], "a": 2, "why": "CREATED is the 201. ok and a plain return answer 200, noContent answers 204."}, {"id": "st08", "topic": "status", "q": "What do the status codes that start with 4 have in common?", "opts": ["The server failed", "The request could not be accepted as it was sent", "Everything worked", "The answer is empty"], "a": 1, "why": "4xx points at the request, 5xx at the server, 2xx means it worked."}, {"id": "en01", "topic": "entity", "q": "What does @Entity say about a class?", "opts": ["It is a controller", "It is a class that JPA maps to a database table", "It is the primary key", "It runs when the application starts"], "a": 1, "why": "One entity class is one table, and one object is one row."}, {"id": "en02", "topic": "entity", "q": "This class should be a JPA entity, but it is not. What is missing?", "opts": ["The @Entity annotation on the class", "A String id", "@Id must go on a method", "Nothing is missing"], "a": 0, "why": "Without @Entity, JPA does not manage the class, even with @Id inside.", "code": "public class Museum {\n\n    @Id\n    private int id;\n\n    private String name;\n}"}, {"id": "en03", "topic": "entity", "q": "This entity does not work. What is missing?", "opts": ["@RestController on the class", "@Id on the field id", "@GetMapping on the field name", "Nothing is missing"], "a": 1, "why": "Every entity needs a field with @Id. The name id alone does not make it the primary key.", "code": "@Entity\npublic class Train {\n\n    private int id;\n    private String number;\n}"}, {"id": "en04", "topic": "entity", "q": "Which annotation marks the primary key?", "opts": ["@Key", "@Id", "@Primary", "@Entity"], "a": 1, "why": "@Id goes on the field that identifies each row."}, {"id": "en05", "topic": "entity", "q": "What does @GeneratedValue(strategy = GenerationType.IDENTITY) say?", "opts": ["The database gives the number of each new row", "The id is a random text", "The id can be empty for ever", "The class has no id"], "a": 0, "why": "It is the auto-increment of MySQL: you do not choose the id yourself."}, {"id": "en06", "topic": "entity", "q": "Which annotation gives the name of the column for a field?", "opts": ["@Table", "@Column", "@Entity", "@PathVariable"], "a": 1, "why": "@Column(name = \"...\") is for a field, @Table(name = \"...\") is for the class."}, {"id": "en07", "topic": "entity", "q": "True or False: JPA needs the entity to have a constructor with no parameters.", "opts": ["True", "False"], "a": 0, "why": "JPA creates the empty object first and then fills the fields from the row."}, {"id": "re01", "topic": "repo", "q": "Which call returns every row of the table as a list?", "opts": ["boatRepository.getAll();", "boatRepository.findAll();", "boatRepository.selectAll();", "boatRepository.fetchAll();"], "a": 1, "why": "The name is fixed by Spring Data: findAll. The others do not exist on a JpaRepository."}, {"id": "re02", "topic": "repo", "q": "Which call saves a new Recipe object to the database?", "opts": ["recipeRepository.add(recipe);", "recipeRepository.insert(recipe);", "recipeRepository.save(recipe);", "recipeRepository.store(recipe);"], "a": 2, "why": "save inserts a new row, and it also updates an existing one."}, {"id": "re03", "topic": "repo", "q": "Which call removes the row with a known id?", "opts": ["songRepository.deleteById(id);", "songRepository.removeRow(id);", "songRepository.drop(id);", "songRepository.destroy(id);"], "a": 0, "why": "deleteById is the method you get for free. The others do not exist."}, {"id": "re04", "topic": "repo", "q": "What does findById give back?", "opts": ["A list", "An Optional, which may be empty", "true or false", "The number of rows"], "a": 1, "why": "There may be no row with that id, so the result is a box that can be empty. orElse(null) opens it."}, {"id": "re05", "topic": "repo", "q": "What is the value of hotel when no row has the id 70?", "opts": ["An empty Hotel", "null", "0", "An error at compile time"], "a": 1, "why": "The Optional is empty, so orElse gives back the value you passed to it: null.", "code": "Hotel hotel = hotelRepository.findById(70).orElse(null);"}, {"id": "re06", "topic": "repo", "q": "In this line, what is Integer?", "opts": ["The number of rows", "The type of the id of Plant", "The type of every column", "The name of the table"], "a": 1, "why": "The two types are the entity and the type of its primary key.", "code": "public interface PlantRepository extends JpaRepository<Plant, Integer> {\n}"}, {"id": "re07", "topic": "repo", "q": "True or False: save is used both for a new row and for a change to an existing row.", "opts": ["True", "False"], "a": 0, "why": "save looks at the id: a new object is inserted, an existing one is updated."}]};
+  var QS=BANK.questions, TOPICS=Object.keys(BANK.topics), N=25, PER_TOPIC=2;
+  var seen={}, paper=[], at=0;
+
+  function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function el(tag,cls,text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+  // a paper: 25 questions, at least two from every topic, the rest at random, none repeated in this session until the bank runs out
+  function draw(pool){
+    var used={}, out=[];
+    TOPICS.forEach(function(t){
+      shuffle(pool.filter(function(q){ return q.topic===t; })).slice(0,PER_TOPIC).forEach(function(q){ used[q.id]=1; out.push(q); });
+    });
+    shuffle(pool.filter(function(q){ return !used[q.id]; })).slice(0,N-out.length).forEach(function(q){ out.push(q); });
+    return shuffle(out);
+  }
+  function buildPaper(){
+    var fresh=QS.filter(function(q){ return !seen[q.id]; });
+    if(fresh.length<N){ seen={}; fresh=QS; }
+    var p=draw(fresh);
+    p.forEach(function(q){ seen[q.id]=1; });
+    return p.map(arrange);
+  }
+  // option order is shuffled, except True/False and answers like "Nothing..." or "There is no bug..." which stay last
+  function pinned(o){ return o.indexOf("Nothing")===0||o.indexOf("There is no bug")===0; }
+  function arrange(q){
+    var idx=q.opts.map(function(_,i){ return i; });
+    if(q.opts.length>2){
+      var free=idx.filter(function(i){ return !pinned(q.opts[i]); }), pin=idx.filter(function(i){ return pinned(q.opts[i]); });
+      idx=shuffle(free).concat(pin);
+    }
+    return { q:q, opts:idx.map(function(i){ return q.opts[i]; }), a:idx.indexOf(q.a), pick:-1 };
+  }
+
+  // screens
+  var sStart=$("#sStart"), sPaper=$("#sPaper"), sDone=$("#sDone");
+  function show(s){ [sStart,sPaper,sDone].forEach(function(x){ x.hidden=(x!==s); }); window.scrollTo({top:0,behavior:reduce?"auto":"smooth"}); }
+
+  function renderQ(){
+    var it=paper[at], card=$("#card");
+    card.innerHTML="";
+    $("#qn").textContent=(at+1)+" of "+N;
+    card.appendChild(el("p","qtext",it.q.q));
+    if(it.q.code){ var pre=el("pre","code"); pre.textContent=it.q.code; card.appendChild(pre); }
+    var opts=el("div","opts");
+    it.opts.forEach(function(o,i){
+      var b=el("button","opt"); b.type="button"; b.setAttribute("aria-pressed",it.pick===i?"true":"false");
+      b.appendChild(el("span","num",String.fromCharCode(65+i)));
+      b.appendChild(el("span","t",o));
+      b.addEventListener("click",function(){ it.pick=i; renderQ(); });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts);
+    $("#bBack").disabled=(at===0);
+    $("#bNext").textContent=(at===N-1)?"Finish":"Next";
+  }
+  function next(){ if(at<N-1){ at++; renderQ(); } else finish(); }
+  function back(){ if(at>0){ at--; renderQ(); } }
+
+  function finish(){
+    var right=paper.filter(function(it){ return it.pick===it.a; }).length;
+    $("#scoreV").textContent=right+" / "+N;
+    $("#scoreM").textContent=(N-right)===0?"all correct":(N-right)+" to read below";
+    var rv=$("#review"); rv.innerHTML="";
+    paper.forEach(function(it,n){
+      var ok=it.pick===it.a, box=el("div","item "+(ok?"ok":"bad"));
+      var lab=el("p","lab"); lab.appendChild(document.createTextNode("Question "+(n+1)+" · "+BANK.topics[it.q.topic]+" · "));
+      lab.appendChild(el("b",null,ok?"correct":(it.pick<0?"left blank":"wrong"))); box.appendChild(lab);
+      box.appendChild(el("p","qtext",it.q.q));
+      if(it.q.code){ var pre=el("pre","code"); pre.textContent=it.q.code; box.appendChild(pre); }
+      var ans=el("div","ans");
+      it.opts.forEach(function(o,i){
+        var row=el("div",i===it.a?"right":(i===it.pick?"wrong":""));
+        row.appendChild(el("span","l",String.fromCharCode(65+i)));
+        row.appendChild(el("span","t",o));
+        if(i===it.a) row.appendChild(el("span","tg","answer"));
+        else if(i===it.pick) row.appendChild(el("span","tg","your pick"));
+        ans.appendChild(row);
+      });
+      box.appendChild(ans);
+      box.appendChild(el("p","why",it.q.why));
+      rv.appendChild(box);
+    });
+    show(sDone);
+  }
+  function start(){ paper=buildPaper(); at=0; renderQ(); show(sPaper); }
+
+  $("#bStart").addEventListener("click",start);
+  $("#bNew").addEventListener("click",start);
+  $("#bNext").addEventListener("click",next);
+  $("#bBack").addEventListener("click",back);
+  document.addEventListener("keydown",function(e){
+    if(sPaper.hidden||e.metaKey||e.ctrlKey||e.altKey) return;
+    var it=paper[at], k=e.key;
+    if(k>="1"&&k<="4"&&Number(k)<=it.opts.length){ it.pick=Number(k)-1; renderQ(); }
+    else if(k==="ArrowRight"){ next(); } else if(k==="ArrowLeft"){ back(); }
+  });
+
+  // ambient canvas
+  var cv=$("#amb"),ctx=cv.getContext&&cv.getContext("2d"),parts=[];
+  function sizeC(){if(!ctx)return;cv.width=innerWidth;cv.height=innerHeight;}
+  function initParts(){parts=[];for(var i=0;i<46;i++)parts.push({x:Math.random(),y:Math.random(),r:Math.random()*1.6+.3,s:Math.random()*.02+.004,o:Math.random()*.4+.1});}
+  function drawC(){if(!ctx)return;ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(function(p){p.y-=p.s/60;if(p.y<-.02)p.y=1.02;ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);
+      ctx.fillStyle="rgba(140,170,255,"+p.o+")";ctx.fill();});requestAnimationFrame(drawC);}
+  if(ctx&&!reduce){sizeC();initParts();drawC();addEventListener("resize",sizeC);}
+})();
+</script>
+</body>
+</html>
